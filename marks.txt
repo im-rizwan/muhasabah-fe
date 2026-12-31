@@ -1,0 +1,1568 @@
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 0, watched 0
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+-- slow glide Today to Rhythm
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+-- tap Plan
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+-- glide Plan to Worship
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+-- glide off the bar
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to off
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+-- counted
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 0
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 4
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+-- tap Quick
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 0, watched 0
+bars 1, watched 1
+has UIFeedbackGenerator dealloc v16@0:8
+has UIFeedbackGenerator description @16@0:8
+has UIFeedbackGenerator init @16@0:8
+has UIFeedbackGenerator .cxx_destruct v16@0:8
+has UIFeedbackGenerator isActive B16@0:8
+has UIFeedbackGenerator initWithConfiguration: @24@0:8@16
+has UIFeedbackGenerator view @16@0:8
+has UIFeedbackGenerator setView: v24@0:8@16
+has UIFeedbackGenerator _autoDeactivate v16@0:8
+has UIFeedbackGenerator activationCount q16@0:8
+has UIFeedbackGenerator coordinateSpace @16@0:8
+has UIFeedbackGenerator engines @16@0:8
+has UIFeedbackGenerator _setOutputMode: v24@0:8q16
+has UIFeedbackGenerator _stats_prepared v16@0:8
+has UIFeedbackGenerator prepare v16@0:8
+has UIFeedbackGenerator willMoveToView: v24@0:8@16
+has UIFeedbackGenerator __activateWithStyle:forFeedback:completionBlock: v40@0:8q16@24@?32
+has UIFeedbackGenerator __deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _activateWithStyle:completionBlock: v32@0:8q16@?24
+has UIFeedbackGenerator _activated v16@0:8
+has UIFeedbackGenerator _activationCountStatistics @16@0:8
+has UIFeedbackGenerator _activationDurationStatistics @16@0:8
+has UIFeedbackGenerator _activationTimeOutCountStatistics @16@0:8
+has UIFeedbackGenerator _autoDeactivationTimeout d16@0:8
+has UIFeedbackGenerator _clientDidUpdateGeneratorWithSelector: v24@0:8:16
+has UIFeedbackGenerator _configuration @16@0:8
+has UIFeedbackGenerator _deactivateWithStyle: v24@0:8q16
+has UIFeedbackGenerator _deactivated v16@0:8
+has UIFeedbackGenerator _forceDeactivationForStyle: v24@0:8q16
+has UIFeedbackGenerator _isAutoDeactivated B16@0:8
+has UIFeedbackGenerator _isEnabled B16@0:8
+has UIFeedbackGenerator _isMuted B16@0:8
+has UIFeedbackGenerator _outputMode q16@0:8
+has UIFeedbackGenerator _playCountStatistics @16@0:8
+has UIFeedbackGenerator _playFeedback: v24@0:8@16
+has UIFeedbackGenerator _playFeedback:atLocation: v40@0:8@16{CGPoint=dd}24
+has UIFeedbackGenerator _playFeedback:withMinimumIntervalPassed:since:prefersRegularPace:atLocation: v60@0:8@16d24^d32B40{CGPoint=dd}44
+has UIFeedbackGenerator _preparationCountStatistics @16@0:8
+has UIFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UIFeedbackGenerator _preparationTimerForStyle: @24@0:8q16
+has UIFeedbackGenerator _prepareWithStyle: v24@0:8q16
+has UIFeedbackGenerator _resetAutoDeactivationTimeout v16@0:8
+has UIFeedbackGenerator _scheduleFeedbackWarming v16@0:8
+has UIFeedbackGenerator _setConfiguration: v24@0:8@16
+has UIFeedbackGenerator _setMuted: v20@0:8B16
+has UIFeedbackGenerator _setPreparationTimer:forStyle: v32@0:8@16q24
+has UIFeedbackGenerator _setupAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _setupEnginesIfNeededForFeedback: v24@0:8@16
+has UIFeedbackGenerator _setupForFeedback: v24@0:8@16
+has UIFeedbackGenerator _startFeedbackWarming v16@0:8
+has UIFeedbackGenerator _statsSuffix @16@0:8
+has UIFeedbackGenerator _stats_activationDidChangeTo: v20@0:8B16
+has UIFeedbackGenerator _stats_activationTimedOut v16@0:8
+has UIFeedbackGenerator _stats_key @16@0:8
+has UIFeedbackGenerator _stats_playedFeedback v16@0:8
+has UIFeedbackGenerator _stopAutoDeactivateTimer v16@0:8
+has UIFeedbackGenerator _stopFeedback: v24@0:8@16
+has UIFeedbackGenerator _stopFeedbackWarming v16@0:8
+has UIFeedbackGenerator _stopPreparationForAllStyles v16@0:8
+has UIFeedbackGenerator _stopPreparationForStyle: v24@0:8q16
+has UIFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIFeedbackGenerator _updateActivationStateForRemovedEngines:addedEngines:prewarmCount:turnOnCount: v48@0:8@16@24q32q40
+has UIFeedbackGenerator _updateForViewUserInterfaceIdiom v16@0:8
+has UIFeedbackGenerator _updatePreparationTimer:withTimeout: v32@0:8@16d24
+has UIFeedbackGenerator activateWithCompletionBlock: v24@0:8@?16
+has UIFeedbackGenerator deactivate v16@0:8
+has UIFeedbackGenerator didMoveToView: v24@0:8@16
+has UIFeedbackGenerator externalActivationCount q16@0:8
+has UIFeedbackGenerator initWithConfiguration:coordinateSpace: @32@0:8@16@24
+has UIFeedbackGenerator initWithConfiguration:view: @32@0:8@16@24
+has UIFeedbackGenerator initWithCoordinateSpace: @24@0:8@16
+has UIFeedbackGenerator initWithView: @24@0:8@16
+has UIFeedbackGenerator performFeedbackWithDelay:insideBlock: v32@0:8d16@?24
+has UIFeedbackGenerator setActivationCount: v24@0:8q16
+has UIFeedbackGenerator setExternalActivationCount: v24@0:8q16
+has UIFeedbackGenerator setUsesCustomActivation: v20@0:8B16
+has UIFeedbackGenerator usesCustomActivation B16@0:8
+has UISelectionFeedbackGenerator userInteractionEndedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _deactivated v16@0:8
+has UISelectionFeedbackGenerator _selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator _selectionConfiguration @16@0:8
+has UISelectionFeedbackGenerator _stats_key @16@0:8
+has UISelectionFeedbackGenerator lastSelectionChangeTime d16@0:8
+has UISelectionFeedbackGenerator selectionChanged v16@0:8
+has UISelectionFeedbackGenerator selectionChangedAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator setLastSelectionChangeTime: v24@0:8d16
+has UISelectionFeedbackGenerator userInteractionCancelled v16@0:8
+has UISelectionFeedbackGenerator userInteractionCancelledAtLocation: v32@0:8{CGPoint=dd}16
+has UISelectionFeedbackGenerator userInteractionEnded v16@0:8
+has UISelectionFeedbackGenerator userInteractionStarted v16@0:8
+has UISelectionFeedbackGenerator userInteractionStartedAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator _impactConfiguration @16@0:8
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator _impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator _stats_key @16@0:8
+has UIImpactFeedbackGenerator _styleString @16@0:8
+has UIImpactFeedbackGenerator _ui_descriptionBuilder @16@0:8
+has UIImpactFeedbackGenerator impactOccurred v16@0:8
+has UIImpactFeedbackGenerator impactOccurredAtLocation: v32@0:8{CGPoint=dd}16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity: v24@0:8d16
+has UIImpactFeedbackGenerator impactOccurredWithIntensity:atLocation: v40@0:8d16{CGPoint=dd}24
+has UIImpactFeedbackGenerator initWithStyle: @24@0:8q16
+has UIImpactFeedbackGenerator initWithStyle:coordinateSpace: @32@0:8q16@24
+has UIImpactFeedbackGenerator initWithStyle:view: @32@0:8q16@24
+has UINotificationFeedbackGenerator _stopEventType: v24@0:8q16
+has UINotificationFeedbackGenerator _categoryForType: @24@0:8q16
+has UINotificationFeedbackGenerator _eventConfiguration @16@0:8
+has UINotificationFeedbackGenerator _notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _playEventType:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _preparationTimeoutForStyle: d24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationInterrupted: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:powerSourceID: v48@0:8q16{CGPoint=dd}24@40
+has UINotificationFeedbackGenerator _privateNotificationOccurred:atLocation:senderID: v48@0:8q16{CGPoint=dd}24Q40
+has UINotificationFeedbackGenerator _stats_key @16@0:8
+has UINotificationFeedbackGenerator notificationOccurred: v24@0:8q16
+has UINotificationFeedbackGenerator notificationOccurred:atLocation: v40@0:8q16{CGPoint=dd}24
+bars 0, watched 0
+bars 1, watched 1
+bars 1, watched 1
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 3
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+passes to 2
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+passes to 1
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < UIKitCore < Gestures
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < UIKitCore < Gestures
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChanged by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UISelectionFeedbackGenerator.selectionChangedAtLocation: by Muhasabah < ExpoModulesCore < libdispatch.dylib
+felt UIImpactFeedbackGenerator.impactOccurred by Muhasabah < ExpoModulesCore < libdispatch.dylib

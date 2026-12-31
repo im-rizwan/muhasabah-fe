@@ -1,0 +1,89 @@
+light: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+dark: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+plain: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+large-text: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+Attributes: TabBar, 0x10225a0a0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+Element subtree:
+ →TabBar, 0x10225a0a0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+    Other, 0x102158110, {{21.0, 791.0}, {290.0, 62.0}}
+      Other, 0x102158230, {{21.0, 791.0}, {76.0, 54.0}}
+      Other, 0x102158350, {{21.0, 791.0}, {290.0, 62.0}}
+        Button, 0x102158470, {{25.0, 795.0}, {76.0, 54.0}}, label: 'Today', Selected
+          Image, 0x102158620, {{51.0, 803.0}, {24.0, 24.0}}, identifier: 'assets/assets/tab-icons/today@3x.png'
+        Button, 0x102158740, {{93.7, 795.0}, {76.0, 54.0}}, label: 'Plan'
+          Image, 0x102158860, {{119.7, 803.0}, {24.0, 24.0}}, identifier: 'assets/assets/tab-icons/tasks@3x.png'
+        Button, 0x102158980, {{162.3, 795.0}, {76.0, 54.0}}, label: 'Worship'
+          Image, 0x102158aa0, {{188.3, 803.0}, {24.0, 24.0}}, identifier: 'assets/assets/tab-icons/salah@3x.png'
+        Button, 0x102158bc0, {{231.0, 795.0}, {76.0, 54.0}}, label: 'Rhythm'
+          Image, 0x102158ce0, {{257.0, 803.0}, {24.0, 24.0}}, identifier: 'assets/assets/tab-icons/rhythm@3x.png'
+      Other, 0x102158e00, {{25.0, 795.0}, {76.0, 54.0}}
+        Other, 0x102158f20, {{25.0, 795.0}, {76.0, 54.0}}
+          Other, 0x102159040, {{25.0, 795.0}, {76.0, 54.0}}
+          Other, 0x102159160, {{25.0, 795.0}, {76.0, 54.0}}
+            Other, 0x102159280, {{25.0, 795.0}, {76.0, 54.0}}
+              Other, 0x1021593a0, {{25.0, 795.0}, {76.0, 54.0}}
+                Other, 0x1021594c0, {{25.0, 795.0}, {76.0, 54.0}}
+              Other, 0x1021595e0, {{25.0, 795.0}, {76.0, 54.0}}
+            Other, 0x102159700, {{25.0, 795.0}, {76.0, 54.0}}
+    Other, 0x102159820, {{319.0, 791.0}, {62.0, 62.0}}
+      Other, 0x102159940, {{319.0, 791.0}, {62.0, 62.0}}
+        Other, 0x102159a60, {{319.0, 791.0}, {62.0, 62.0}}
+          Button, 0x102159b80, {{319.0, 791.0}, {62.0, 62.0}}, label: 'Quick'
+            Image, 0x102159ca0, {{323.0, 795.0}, {54.0, 54.0}}, identifier: 'assets/assets/tab-icons/quick-round-light@3x.png'
+Path to element:
+ →Application, 0x10223df90, pid: 69309, label: 'Muhasabah'
+  ↳Window (Main), 0x1022450a0, {{0.0, 0.0}, {402.0, 874.0}}
+   ↳Other, 0x10223d200, {{0.0, 0.0}, {402.0, 874.0}}
+    ↳Other, 0x10223e9a0, {{0.0, 0.0}, {402.0, 874.0}}
+     ↳Other, 0x10223e2f0, {{0.0, 0.0}, {402.0, 874.0}}
+      ↳Other, 0x10223e650, {{0.0, 0.0}, {402.0, 874.0}}
+       ↳Other, 0x10223f3f0, {{0.0, 0.0}, {402.0, 874.0}}
+        ↳Other, 0x10223f770, {{0.0, 0.0}, {402.0, 874.0}}
+         ↳Other, 0x10223cb30, {{0.0, 0.0}, {402.0, 874.0}}
+          ↳Other, 0x10223fe20, {{0.0, 0.0}, {402.0, 874.0}}
+           ↳Other, 0x10223f0a0, {{0.0, 0.0}, {402.0, 874.0}}
+            ↳Other, 0x10223ce80, {{0.0, 0.0}, {402.0, 874.0}}
+             ↳Other, 0x10223c7b0, {{0.0, 0.0}, {402.0, 874.0}}
+              ↳Other, 0x10223d8b0, {{0.0, 0.0}, {402.0, 874.0}}
+               ↳Other, 0x10223fac0, {{0.0, 0.0}, {402.0, 874.0}}
+                ↳Other, 0x10223ed30, {{0.0, 0.0}, {402.0, 874.0}}
+                 ↳Other, 0x102240170, {{0.0, 0.0}, {402.0, 874.0}}
+                  ↳Other, 0x1022404c0, {{0.0, 0.0}, {402.0, 874.0}}
+                   ↳Other, 0x102240850, {{0.0, 0.0}, {402.0, 874.0}}
+                    ↳Other, 0x102240bb0, {{0.0, 0.0}, {402.0, 874.0}}
+                     ↳Other, 0x102240f00, {{0.0, 0.0}, {402.0, 874.0}}
+                      ↳Other, 0x102241280, {{0.0, 0.0}, {402.0, 874.0}}
+                       ↳Other, 0x102242700, {{0.0, 0.0}, {402.0, 874.0}}
+                        ↳Other, 0x1022423c0, {{0.0, 0.0}, {402.0, 874.0}}
+                         ↳Other, 0x102241990, {{0.0, 0.0}, {402.0, 874.0}}
+                          ↳Other, 0x10223ba00, {{0.0, 0.0}, {402.0, 874.0}}
+                           ↳Other, 0x102259980, {{0.0, 791.0}, {402.0, 83.0}}
+                            ↳Other, 0x102259d00, {{0.0, 0.0}, {402.0, 874.0}}
+                             ↳TabBar, 0x10225a0a0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+Query chain:
+ →Find: Application 'com.muhasabah.app'
+  Output: {
+    Application, 0x10225d3e0, pid: 69309, label: 'Muhasabah'
+  }
+  ↪︎Find: Descendants matching type TabBar
+    Output: {
+      TabBar, 0x1024bc5a0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+    }
+    ↪︎Find: First Match
+      Output: {
+        TabBar, 0x1021a2340, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+      }
+
+bar 1 of Apple’s, Today at (25.0, 795.0, 76.0, 54.0), Quick at (319.0, 791.0, 62.0, 62.0)
+PASS let go on Rhythm, Rhythm opens (Rhythm)
+PASS a tap opens Plan (Plan)
+PASS let go on Worship (Worship)
+let go high over the bar, it is on Today
+PASS glides on the bar, 0 wrong
+FAIL let go on Quick 16 times, 1 wrong (0: Today to Rhythm)
+PASS a tap on Quick opens it (Quick | Quick | Right now | Log | Right now | Log | Rhythm | December 2026 | You logged something on 14 of 14 days. | Press a day to open it | Going well | One thing to try)
+Plan’s sections: on 3 after a glide to 3
+PASS Plan’s sections: 18 glides and 6 scrolls, 0 wrong
+Rhythm’s period: on 0 after a glide to 2
+FAIL Rhythm’s period: 18 glides and 6 scrolls, 12 wrong (0: 0 to 1 is 0; 1: 2 to 1 is 0; 3: 0 to 1 is 0; 4: 2 to 1 is 0)
+FAIL the bar is there (Quran | Quran)
