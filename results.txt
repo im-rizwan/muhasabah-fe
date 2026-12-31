@@ -1,0 +1,8 @@
+PASS four tabs (4)
+PASS the bar opens where it is let go (http://localhost:8123/rhythm)
+PASS let go on Quick: 12 times, 0 wrong
+PASS a tap opens its page (http://localhost:8123/plan)
+PASS up and down is the page’s
+PASS the period changes where it is let go
+PASS the day changes where it is let go
+PASS no errors on the page
