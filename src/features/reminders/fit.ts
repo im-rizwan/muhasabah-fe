@@ -37,6 +37,8 @@ export interface Habit {
 
 const MEDICINE = /\b(medicines?|medications?|meds|pills?|tablets?|capsules?|vitamins?|supplements?|insulin|antibiotics?|inhaler|eye drops)\b/i;
 const DRINK = /\b(water|glass(es)?|cups?|bottles?|lit(re|er)s?|ml|ounces?|oz)\b/i;
+/** Counted food is kept as a habit of their own (routine/draft.ts), so its kind doesn't always say so. */
+const FOOD = /\b(eat(ing)?|drink(ing)?|foods?|fruits?|vegetables?|veg(gies)?|meals?|snacks?|breakfast|lunch|salads?|soups?|nuts|protein|calories|servings?|portions?|coffee|tea|juice|milk|smoothies?)\b/i;
 const LITRES = /^(l|lit(re|er)s?)$/i;
 const AVOIDS = /^(no|not|never|avoid(ing)?|quit(ting)?|stop(ping)?|don[’']?t|without|less|stay(ing)? (away|off|clear)|giv(e|ing) up|cut(ting)? (out|down)|limit(ing)?)\b/i;
 
@@ -44,7 +46,7 @@ const AVOIDS = /^(no|not|never|avoid(ing)?|quit(ting)?|stop(ping)?|don[’']?t|w
 export const isToAvoid = ({ name, unit, target }: Pick<Habit, 'name' | 'unit' | 'target'>): boolean => unit === 'TIMES' && target === 1 && AVOIDS.test(name.trim());
 export const isDrink = ({ name, word }: Pick<Habit, 'name' | 'word'>): boolean => DRINK.test(word ?? '') || DRINK.test(name);
 /** Eaten or drunk: on a day of fasting it waits for Maghrib. */
-export const isFood = (h: Pick<Habit, 'kind' | 'name' | 'word'>): boolean => h.kind === 'FOOD' || isDrink(h);
+export const isFood = (h: Pick<Habit, 'kind' | 'name' | 'word'>): boolean => h.kind === 'FOOD' || isDrink(h) || FOOD.test(h.word ?? '') || FOOD.test(h.name);
 
 /** In a glass of the usual size. */
 const GLASSES_IN_A_LITRE = 4;
