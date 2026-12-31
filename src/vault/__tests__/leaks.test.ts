@@ -50,9 +50,9 @@ jest.mock('@/services/secure-storage', () => ({
 const EMAIL = 'someone@example.org';
 const PASSWORD = 'Correct-horse-9';
 /** Words only this person would write. */
-const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword', 'qzclinic', 'qztablet', 'qzunit', 'qzfeeling', 'qzverse'];
+const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword', 'qzclinic', 'qztablet', 'qzunit', 'qzfeeling', 'qzverse', 'qzphone', '08:07'];
 /** Words that would show what kind of thing a box holds, and numbers that say where or who someone is. */
-const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'surah', 'verseNotes', 'marks', '"place"', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar', 'perWeek', 'version', 'movedFor', 'ISLAMIC', 'AMOUNT', 'perDay', '118.25'];
+const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'surah', 'verseNotes', 'marks', '"place"', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'reminder', 'steady', '7d0f1c52', 'calendar', 'perWeek', 'version', 'movedFor', 'ISLAMIC', 'AMOUNT', 'perDay', '118.25'];
 
 /** Every address the app may call, with the names of what may be in the body and in our own headers. */
 const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
@@ -178,6 +178,7 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   const inIt = async (body: object) => ((await request('POST /own/lists/{id}/items', { path: { id: clinic }, body } as never)) as { id: string }).id;
   const tablet = await inIt({ name: 'qztablet', kind: 'AMOUNT', word: 'qzunit', when: { days: [0, 1, 2, 3, 4, 5, 6] }, perDay: 2 });
   await add('/own/entries', { itemId: tablet, date: today, n: 118.25, notes: 'qzfeeling' });
+  await request('PUT /reminders', { body: { how: { level: 'steady' }, own: [{ id: tablet, reminder: { way: 'TIMES', at: ['08:07'] } }], phone: { id: '7d0f1c52-88aa-4a6e-9b7e-0c1d2e3f4a5b', name: 'qzphone', on: true, seen: today } } } as never);
   await keep.send();
   expect(keep.state.getState()).toMatchObject({ standing: 'open', waiting: 0, failed: false });
 
@@ -218,6 +219,7 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // All of it came back from the server, so all of it was in what left
   expect(await request('GET /routine/calendar')).toMatchObject({ versions: [{ name: 'qzversion' }], switches: [{ versionId: version }], excused: [{ startDate: today }] });
   expect(await request('GET /routine/items')).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'qzlaps', spans: [expect.objectContaining({ perWeek: 3, word: 'qzword' })] })]));
+  expect(await request('GET /reminders')).toMatchObject({ how: { level: 'steady' }, own: [{ id: tablet, reminder: { at: ['08:07'] } }], phones: [{ name: 'qzphone' }] });
   expect(await request('GET /own/lists')).toMatchObject([{ name: 'qzclinic', items: [{ name: 'qztablet', word: 'qzunit', perDay: 2, uses: 1, last: { n: 118.25, notes: 'qzfeeling' } }] }]);
 
   expect(await request('GET /quran/kept')).toMatchObject({ places: [{ surah: 67, verse: 16 }], marks: [{ surah: 67, verse: 13 }], notes: [{ text: 'qzverse, before I speak' }] });
