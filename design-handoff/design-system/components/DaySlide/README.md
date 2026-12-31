@@ -2,7 +2,7 @@
 
 The whole day as one bar to slide along. Each thing of the day is a piece of it: the five prayers tall, what the routine asks and the day's tasks small. Chosen by Rizwan on 27 December from three bars to try, in place of the DayArc on Today.
 
-**Provide:** `pieces` in the order the day goes (`{ id, name, prayer, state, amount, words, action, options }`), `onPress(piece)` (pulled up, or a screen reader's action), `onOpen(piece)` (what a tap on the piece opens), `next` (the prayer that comes next, top left), `count` ("7 left", top right) and `whole` (the words once everything is done).
+**Provide:** `pieces` in the order the day goes (`{ id, name, prayer, state, amount, words, action, options }`), `onPress(piece)` (pulled up, or a screen reader's action), `onOpen(piece)` (what a tap on the piece opens), `next` (the prayer that comes next, top left), `count` ("7 left", top right) and `whole` (the words once everything is done). `aside` stands at the right of the name, for one button of the page's own.
 
 **How it is used**
 - Slide: the pieces grow under the finger and the title over the bar names the one it's on. Sliding never does anything by itself.

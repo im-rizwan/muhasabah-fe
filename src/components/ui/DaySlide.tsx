@@ -59,6 +59,8 @@ export interface DaySlideProps<P extends SlidePiece> {
   after?: DayBeside | null;
   /** Beside the count: what else can be done with the bar. */
   more?: ReactNode;
+  /** At the right of the name, while a day's things are shown. */
+  aside?: ReactNode;
   /** The day's things, in the order the day goes. */
   pieces: readonly P[];
   /** The same as pressing its circle in the list. */
@@ -94,7 +96,7 @@ const WHOLE_LOCK_MS = 1500;
 const WHOLE_BUZZ_MS = 480;
 const SETTLE = Easing.bezier(0.3, 1.7, 0.45, 1);
 /** A name longer than this takes the smaller title, in two lines. */
-const LONG_NAME = 20;
+const LONG_NAME = 16;
 /** The names under the bar grow this far with the system's text; the title over it says the chosen one at any size. */
 const NAMES_GROW = 1.35;
 /** Taller than any piece can get: what fills a piece is drawn whole and moved up in it. */
@@ -114,7 +116,7 @@ const FILL_HEIGHT = 220;
  * where each thing stands, a double tap opens it, and doing it is among its
  * actions.
  */
-export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = null, onToday, waits = false, days = null, onRoll, before = null, after = null, more, onPress, onOpen, onFill, onSeveral, onMove, next, count, whole }: DaySlideProps<P>) {
+export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = null, onToday, waits = false, days = null, onRoll, before = null, after = null, more, aside, onPress, onOpen, onFill, onSeveral, onMove, next, count, whole }: DaySlideProps<P>) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -342,7 +344,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
             </Text>
           </Turn>
         </Called>
-        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : null}
+        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : aside}
       </Dim>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (pieces.length > 0 || days) ? (
