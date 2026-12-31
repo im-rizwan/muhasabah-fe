@@ -5,8 +5,8 @@ import { openApp, press, settle, tearDown, useSmokeClock } from '../__testutils_
 import { phone } from '../__testutils__/phone';
 
 /**
- * What a hand does on the day's bar on Today (pull up to fill, sweep over
- * several, take one out and move it), on the real screens with the counting
+ * What a hand does on the day's bar on Today (pull up to fill, take
+ * one out and move it), on the real screens with the counting
  * that is on the phone behind them: what is logged, and that one Undo takes
  * all of it back.
  */
@@ -86,68 +86,22 @@ it('held and pulled up, a piece fills to the amount that is shown, and Undo take
   expect(await p.logged()).toEqual({});
 });
 
-/** Swept from the first piece to the last: at two in the afternoon Fajr and Dhuhr are open, and what follows is still to come. */
-const sweepAll = async () => {
-  await hold([20, 54], ...line([20, 54], [WIDTH - 2, 54], 40));
-  expect(screen.getByText('5 at once')).toBeTruthy();
-  expect(screen.getByText('Let go, then say how you prayed')).toBeTruthy();
-  await up(WIDTH - 2);
-  await settle(300);
-};
-const THINGS = { Walk: 1, Read: 5, Rest: 1 };
 const choose = async (name: RegExp | string) => {
   await press(await screen.findByRole('button', { name }));
   await settle(500);
 };
 
-it('swept over prayers too, it asks once how they were prayed, logs none before the answer, and one Undo takes all of it back', async () => {
+it('held and taken along the whole day, nothing is logged, asked or offered to be taken back', async () => {
   const p = await today();
-  await sweepAll();
-  expect(await p.logged()).toEqual(THINGS);
-  expect(screen.getByText('How did you pray these?')).toBeTruthy();
-  expect(await p.prayers()).toEqual([]);
-  await choose(/^Prayed later/);
-  expect(await p.prayers()).toEqual(['FAJR later', 'ZUHR later']);
-  await choose('Undo');
+  await hold([20, 54], ...line([20, 54], [WIDTH - 4, 54], 40));
+  await up(WIDTH - 4);
+  await settle(400);
   expect(await p.logged()).toEqual({});
   expect(await p.prayers()).toEqual([]);
-});
-
-it('closed without an answer, the things stay done, no prayer is logged, and it says so', async () => {
-  const p = await today();
-  await sweepAll();
-  await choose('Not now');
-  expect(await p.prayers()).toEqual([]);
-  expect(await p.logged()).toEqual(THINGS);
-  expect(screen.getByText('3 things are done. Fajr and Dhuhr aren’t logged')).toBeTruthy();
-  await choose('Undo');
-  expect(await p.logged()).toEqual({});
-});
-
-it('one that was different is answered by itself', async () => {
-  const p = await today();
-  await sweepAll();
-  await press(screen.getByRole('togglebutton', { name: 'Fajr' }));
-  await choose(/^Prayed$/);
-  expect(await p.prayers()).toEqual(['ZUHR prayed']);
-  expect(screen.getByText('How did you pray Fajr?')).toBeTruthy();
-  await choose(/^Not prayed/);
-  expect(await p.prayers()).toEqual(['FAJR missed', 'ZUHR prayed']);
-  await choose('Undo');
-  expect(await p.prayers()).toEqual([]);
-  expect(await p.logged()).toEqual({});
-});
-
-it('the same from the “…”, without a gesture', async () => {
-  const p = await today();
+  expect(screen.queryByText(/^How did you pray/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   await press(screen.getByRole('button', { name: 'More ways to use the bar' }));
-  await choose(/^Mark several as done/);
-  await press(screen.getByRole('checkbox', { name: 'Dhuhr: not chosen' }));
-  await choose('Go on');
-  expect(await p.prayers()).toEqual([]);
-  expect(screen.getByText('How did you pray Dhuhr?')).toBeTruthy();
-  await choose(/^Prayed$/);
-  expect(await p.prayers()).toEqual(['ZUHR prayed']);
+  expect(screen.queryByText(/several/i)).toBeNull();
 });
 
 it('held and taken down, a thing is put after another prayer for today, logs nothing, and Undo puts it back', async () => {

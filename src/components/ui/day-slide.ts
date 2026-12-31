@@ -4,7 +4,7 @@
  * frame, so a finger is followed even while the app is busy.
  */
 
-import { handLost, newHand, painted, PULL, SIGN, type Hand, type HandDay } from './day-hand';
+import { handLost, newHand, PULL, SIGN, type Hand, type HandDay } from './day-hand';
 import { cellAt, dayClosed, daySeen, newZoom, stepZoom, type Zoom, type ZoomPlan } from './day-zoom';
 
 /**
@@ -33,8 +33,6 @@ export interface SlidePiece {
   stops: readonly { part: number; words: string }[];
   /** Which of them it is at. */
   at: number;
-  /** A sweep over it picks it up: everything that is done with one press, and a prayer whose time has come. The sweep never does a prayer: it is asked about after. */
-  paints: boolean;
   /** It can be put elsewhere in the day. A prayer's time is given. */
   moves: boolean;
 }
@@ -121,7 +119,6 @@ export function planOf(pieces: readonly SlidePiece[], width: number, calm: boole
     steps: pieces.map((p) => Math.max(0, p.stops.length - 1)),
     parts: pieces.map((p) => p.stops.map((s) => s.part)),
     at: pieces.map((p) => p.at),
-    paints: pieces.map((p) => p.paints),
     moves: pieces.map((p) => p.moves),
     // Nothing of the day stands before its first prayer
     from: 1 + pieces.findIndex((p) => p.prayer && p.id !== 'last-night'),
@@ -389,7 +386,7 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
   if (old && hand.mode !== 'none') {
     // It goes on along the day it has rolled into
     const k = roll && hand.mode === 'slide' ? (roll < 0 ? 0 : n - 1) : plan.ids.indexOf(old.ids[hand.k] ?? '');
-    if (k < 0 || hand.mode === 'carry' || hand.mode === 'paint') handLost(hand);
+    if (k < 0 || hand.mode === 'carry') handLost(hand);
     else hand.k = k;
   }
   drawSim(sim, plan, 1);
@@ -439,7 +436,7 @@ export function tapAt(s: SlideSim, plan: SlidePlan, x: number, y: number): numbe
 }
 
 /** A piece fills with what is done of it, and with what the hand on it is about to do. */
-function fillTo(s: SlideSim, plan: SlidePlan, k: number, swept: readonly number[]): number {
+function fillTo(s: SlideSim, plan: SlidePlan, k: number): number {
   'worklet';
   const { hand } = s;
   if (hand.mode === 'fill' && hand.k === k) {
@@ -448,7 +445,6 @@ function fillTo(s: SlideSim, plan: SlidePlan, k: number, swept: readonly number[
     const pulled = Math.max(0, Math.min(1, Math.abs(hand.pull) / PULL));
     return plan.at[k] ? (hand.pull < 0 ? 1 - pulled : 1) : hand.pull > 0 ? pulled : 0;
   }
-  if (swept.indexOf(k) >= 0) return 1;
   return s.kept[k]! >= 0 ? s.kept[k]! : plan.amount[k]!;
 }
 
@@ -480,8 +476,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
   'worklet';
   const n = plan.ids.length;
   const { hand } = s;
-  const live = hand.mode === 'slide' || hand.mode === 'fill' || hand.mode === 'held' || hand.mode === 'paint';
-  const swept = painted(hand, plan);
+  const live = hand.mode === 'slide' || hand.mode === 'fill' || hand.mode === 'held';
   if (s.keptTill && s.clock > s.keptTill) {
     s.keptTill = 0;
     s.put = -1;
@@ -503,7 +498,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
     for (let k = 0; k < n; k += 1) {
       s.mag[k] = 0; s.magV[k] = 0; s.jump[k] = 0; s.jumpV[k] = 0; s.sitV[k] = 0; s.fillV[k] = 0;
       s.sit[k] = (k === s.sel || k === press) && !plan.whole ? 1 : 0;
-      s.fill[k] = fillTo(s, plan, k, swept);
+      s.fill[k] = fillTo(s, plan, k);
       s.out[k] = away && k === s.carried ? 1 : 0;
       s.seat[k] = away && k === s.carried ? 0 : 1;
       s.room[k] = away && k === place ? 1 : 0;
@@ -562,7 +557,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
       spring(s.sit, s.sitV, k, (k === s.sel || k === press) && !plan.whole ? 1 : 0, 330, 25);
       spring(s.mag, s.magV, k, live ? 1.15 * Math.exp(-d * d) * (1 - 0.7 * Math.min(1, far)) : 0, live ? 420 : 240, live ? 34 : 24);
       spring(s.jump, s.jumpV, k, held ? lift : 0, 210, held ? 16 : 9.5);
-      spring(s.fill, s.fillV, k, fillTo(s, plan, k, swept), 300, 26);
+      spring(s.fill, s.fillV, k, fillTo(s, plan, k), 300, 26);
       spring(s.out, s.outV, k, gone ? 1 : 0, 420, 34);
       spring(s.seat, s.seatV, k, gone ? 0 : 1, 420, 41);
       spring(s.room, s.roomV, k, away && k === place ? 1 : 0, 420, 41);

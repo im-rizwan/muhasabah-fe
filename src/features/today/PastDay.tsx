@@ -53,8 +53,6 @@ export const PastDay = memo(function PastDay({ day, onPieces }: { day: string; o
   const resolve = useServerIds();
   const excused = excusedOn(routine.calendar, day);
   const pieces = dayPieces({
-    day,
-    onAnswer: logging.answer,
     prayers: excused ? [] : prayers,
     words: rowWords(prayers, null, null),
     onPrayer: logging.onMark,

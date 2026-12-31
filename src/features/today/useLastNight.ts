@@ -8,7 +8,7 @@ import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useAuthStore } from '@/store/auth';
 import { addDays, isFriday } from './date';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildDay, fridayPrayer, lastNightWords, nightBegun, type DayPrayer, type LoggedStatus } from './prayers';
+import { buildDay, fridayPrayer, lastNightWords, nightBegun, type DayPrayer } from './prayers';
 import { useDailyPrayers } from './queries';
 import { timesForDay } from './SalahDay';
 
@@ -47,7 +47,7 @@ export function useLastNight(today: string, now: Date, times: TodayPrayerTimes |
   return {
     /** Yesterday's five, or null when there is nothing to say of them. */
     prayers,
-    row: isha && isha.status !== 'upcoming' ? { prayer: isha, words: lastNightWords(isha), onMark: () => logging.onMark(ISHA), onRowPress: () => logging.onRowPress(ISHA), answer: (status: LoggedStatus) => logging.answer(ISHA, status) } : null,
+    row: isha && isha.status !== 'upcoming' ? { prayer: isha, words: lastNightWords(isha), onMark: () => logging.onMark(ISHA), onRowPress: () => logging.onRowPress(ISHA) } : null,
     sheets: logging.sheets,
   };
 }

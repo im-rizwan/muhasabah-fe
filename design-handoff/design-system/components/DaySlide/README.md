@@ -2,7 +2,7 @@
 
 The whole day as one bar to slide along. Each thing of the day is a piece of it: the five prayers tall, what the routine asks and the day's tasks small. Chosen by Rizwan on 27 December from three bars to try, in place of the DayArc on Today.
 
-**Provide:** `pieces` in the order the day goes (`{ id, name, prayer, state, amount, words, action, options }`), `onPress(piece)` (pulled up, or a screen reader's action), `onOpen(piece)` (what a tap on the piece opens), `next` (the prayer that comes next, top left), `count` ("7 left", top right) and `whole` (the words once everything is done).
+**Provide:** `pieces` in the order the day goes (`{ id, name, prayer, state, amount, words, action, options }`), `onPress(piece)` (pulled up, or a screen reader's action), `onOpen(piece)` (what a tap on the piece opens), `next` (the prayer that comes next, top left), `count` ("7 left", top right) and `whole` (the words once everything is done). `aside` stands at the right of the name, for one button of the page's own.
 
 **How it is used**
 - Slide: the pieces grow under the finger and the title over the bar names the one it's on. Sliding never does anything by itself.
@@ -14,9 +14,9 @@ The whole day as one bar to slide along. Each thing of the day is a piece of it:
 - After something is done the bar goes on to what's next: the prayer whose time it is, then what can be done now.
 
 **By hand** (the six Rizwan chose on 28 December; `day-hand.ts` reads the finger, and is the only thing that does)
-- A finger at rest for 350ms holds the piece it is on. `HOLD_MS` is the one place to change that. A finger that moves first slides; one that goes up or down first is the page's. So nothing below ever begins by sliding or scrolling.
+- A finger that stays for 350ms holds the piece it came down on. `HOLD_MS` is the one place to change that. It may drift by up to 10px meanwhile, as an iPhone allows in its own long press: a thumb rolls. A finger that moves on sideways slides; one that goes up or down by 10px first is the page's. A press of under 260ms that slipped by less than 14px is still a tap, on what it came down on. A pull may lean, up to 45 degrees.
 - Held, then up: an amount fills, step by step, and the bubble shows the number it will log. Only where there is an amount. Letting go where it began does nothing.
-- Held, then along: what is swept over is marked, and done together on letting go. A prayer whose time has come and that isn't logged is picked up too, but the sweep never logs it: once the finger lifts, the app asks once how the prayers in it were prayed, and only that answer logs them (`useSwept`). Prayers still to come, and one said to be not prayed, are passed over. Closed without an answer, the things stay done and no prayer is logged. One Undo takes back all of it.
+- Held, then along: it slides after all. Several are never done in one go (taken out on 31 December: the owner found that it got in the way of doing one).
 - Held, then down: the piece comes out and goes where it is let go, for today only. Prayers don't move, and nothing moves in the lists. Undo puts it back.
 - Slid to an end that leads to another day: that day comes in from there as far as the finger goes, with its name over the bar. Letting go 5px inside the bar's end or nearer goes there (25 from the edge of the glass, where a thumb in a case still gets); turned back, it stays, however long it waited there: nothing goes by itself. A quiet arrow marks such an end, in 16px of its own that the pieces keep out of, and a tap on it goes there. Today's right end has none, because it leads nowhere. Another day can be filled in like today, and "Back to today" is over the bar.
 - Two fingers together: seven days, then the last five weeks, both ending today, shaded as Rhythm shades them. A tap goes into a day; two fingers apart come back.
