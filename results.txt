@@ -1,0 +1,19 @@
+PASS slides that begin at the bar’s left end: 16 times, 0 wrong
+PASS let go on Plan, Plan opens (Plan)
+PASS Plan goes to Goals
+PASS Rhythm goes to Year (Year)
+PASS Salah goes to the day it is let go on (Tue 8 December for Tue 8 December)
+PASS the bar: 60 random touches, 0 wrong
+PASS let go on Quick: 20 times, 0 wrong
+PASS a tap on Quick still opens it
+PASS taps on the bar: 12 times, 0 wrong
+PASS swipes from the very edge, over the bar: 12 times, 0 opened another page
+PASS Plan’s sections: 24 random touches, 0 wrong
+PASS Rhythm’s period: 24 random touches, 0 wrong
+FAIL the days in Salah: 0 touches, then it was gone (0 scroll from 1012,904: None for None, was None)
+PASS and on 2 (2)
+PASS a rating in a sheet is let go on 4 (4)
+PASS held by the chosen one, a wide row glides (Quran)
+PASS the bar glides in large text (Plan)
+PASS nothing crashed
+PASS no errors from the app’s code
