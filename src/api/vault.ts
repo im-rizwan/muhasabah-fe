@@ -79,6 +79,8 @@ export interface Asking {
   device: string;
   /** It is in the same network as this phone. */
   near: boolean;
+  /** Its app can open a vault that stands beside the account's own. An earlier server doesn't say. */
+  beside?: boolean;
 }
 
 export interface VaultApi {
@@ -203,7 +205,7 @@ const orNull = <T>(error: unknown): T | null => {
   throw error;
 };
 export const arrivalApi: ArrivalApi = {
-  begin: async (id, claim) => void (await request('POST', '/arrivals', { data: { id, claim }, signedOut: true })),
+  begin: async (id, claim) => void (await request('POST', '/arrivals?beside=1', { data: { id, claim }, signedOut: true })),
   collect: (id, claim) => request<ArrivalState>('POST', '/arrivals/collect', { data: { id, claim }, signedOut: true }).catch(orNull<ArrivalState>),
   enter: (id, claim) => request<AuthResponse>('POST', '/arrivals/enter', { data: { id, claim }, signedOut: true }).catch(orNull<AuthResponse>),
   over: async (id, claim) => void (await request('POST', '/arrivals/over', { data: { id, claim }, signedOut: true })),

@@ -249,7 +249,7 @@ real('the app against the real server', () => {
       await phone.add('my new');
       await phone.keep.send();
       const { arrival, publicKey } = await shows();
-      await phone.keep.lookAt(publicKey);
+      expect(await phone.keep.lookAt(publicKey)).toMatchObject({ beside: true });
       await phone.keep.letIn(publicKey);
       const left = await ready(arrival);
       const phones = tokenStore.get()!;
