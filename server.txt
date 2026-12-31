@@ -1,0 +1,7 @@
+GET /api/v2/vault: VAULT_NOT_FOUND
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate com.muhasabah.app.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "com.muhasabah.app" failed. found nothing to terminate
+	found nothing to terminate

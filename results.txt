@@ -1,0 +1,26 @@
+PASS Today
+PASS the word can be changed
+PASS 4 liters can be counted in glasses
+PASS through the day is suggested
+PASS iPhone asks its own question once
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+PASS nudges for the rest of today
+PASS and four for tomorrow
+FAIL find Drink water (Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app.)
+FAIL Settings says how (Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app.)
+    clock: "Thu Dec 31 16:12:30 UTC 2026"
+PASS the app is closed
+PASS the nudge came by itself
+PASS one glass can be added there
+PASS no screen of the app opened
+PASS one glass of sixteen is there
+    new phone: 
+PASS the glass is on the second phone
+FAIL says they came along (Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Asr at 4:33 PM | Salah today)
+FAIL press Turn them on here (Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Asr at 4:33 PM | Salah today)
+FAIL iPhone asks its own question once (Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Thursday 31 December · 22 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Asr at 4:33 PM | Salah today)
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+PASS the same nudges as on the first
+FAIL find The same on all my phones (Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Are you travelling? | Your phone is in another time zone. Prayer times and reminders are still for Pune. | How many | Whatever you log is asked about no more, so a day you answer is quieter. | What a prayer’s question asks | Your habits | Each in the way that suits it. A time you choose comes even in quiet hours. | Quiet hours | From | Until | What a reminder says | Reminders)
+FAIL says which other phone reminds (Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Are you travelling? | Your phone is in another time zone. Prayer times and reminders are still for Pune. | How many | Whatever you log is asked about no more, so a day you answer is quieter. | What a prayer’s question asks | Your habits | Each in the way that suits it. A time you choose comes even in quiet hours. | Quiet hours | From | Until | What a reminder says | Reminders)
