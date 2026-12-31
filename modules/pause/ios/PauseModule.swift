@@ -21,6 +21,7 @@ public class PauseModule: Module {
     Name("MuhasabahPauseApple")
 
     Constant("screenTime") { Self.screenTime }
+    Constant("lab") { ProcessInfo.processInfo.environment["LAB_PAUSE"] ?? "" }
     Constant("shortcut") { PauseByShortcut.canRun }
 
     Events("onSeen")
@@ -56,6 +57,11 @@ public class PauseModule: Module {
     }
     AsyncFunction("status") { () -> [String: Any] in
       let state = PauseShields.rules()?.state ?? PauseState()
+      let lab = ProcessInfo.processInfo.environment["LAB_PAUSE"] ?? ""
+      if ["page:none", "page:ready", "page:sheet", "page:list", "page:verse"].contains(lab) {
+        let sealed = { (n: UInt8) in Data("{\"data\":\"\(Data(repeating: n, count: 128).base64EncodedString())\"}".utf8).base64EncodedString() }
+        return ["allowed": true, "chosen": lab == "page:none" ? [] : [["kind": "app", "id": sealed(1)], ["kind": "app", "id": sealed(2)], ["kind": "group", "id": sealed(3)]], "turnedBack": "{}", "prayed": [String]()]
+      }
       return ["allowed": isAllowed(), "chosen": PauseShields.items(), "turnedBack": json(state.back), "prayed": state.prayed]
     }
     // "Change or turn off this limit", on Apple's page: Muhasabah was opened for it. Said until `wanted` is asked

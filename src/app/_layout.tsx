@@ -1,3 +1,5 @@
+import { router as labRouter } from 'expo-router';
+import { requireOptionalNativeModule } from 'expo';
 // The web's fake-data test copy, when the build asks for it (nothing on the phone or in the real web build)
 import '@/web-demo/install';
 // Keeps the web app's open tabs on one session (nothing on the phone)
@@ -44,6 +46,11 @@ export default function RootLayout() {
   // What a person logs goes up and comes in whenever it can
   useEffect(watchKeep, []);
   useNoRemindersSignedOut();
+  useEffect(() => {
+    const m = requireOptionalNativeModule<{ lab: string; screenTime: boolean; shortcut: boolean }>('MuhasabahPauseApple');
+    console.log('LAB js', m?.lab, m?.screenTime, m?.shortcut);
+    if (m?.lab.startsWith('page:')) setTimeout(() => labRouter.navigate(`/lab?w=${m.lab.slice(5)}` as never), 3000);
+  }, []);
   useNoPauseSignedOut();
   useEffect(() => {
     warmUp();
