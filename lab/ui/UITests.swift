@@ -45,11 +45,11 @@ final class UITests: XCTestCase {
   func mid(_ e: XCUIElement, _ dx: CGFloat = 0.5, _ dy: CGFloat = 0.5) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: e.frame.minX + e.frame.width * dx, dy: e.frame.minY + e.frame.height * dy)) }
   func start(_ go: String) -> Bool { open("?data=rich&at=15:50&go=" + go.replacingOccurrences(of: "/", with: "%2F"), 13); if tab("Today").waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
   func test0Looks() {
-    for (name, q, more) in [("light", "theme=light", []), ("dark", "theme=dark", []), ("plain", "theme=light&quick=plain", []), ("large-text", "theme=light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] as [(String, String, [String])] {
+    for (name, q, more) in [("light", "look=glass", []), ("dark", "look=glass", []), ("capsule-dark", "look=capsule", []), ("capsule-light", "look=capsule", []), ("large-text", "look=glass", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] as [(String, String, [String])] {
+      XCUIDevice.shared.appearance = name.contains("dark") ? .dark : .light
       app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&at=15:50&go=%2Ftoday&" + q] + more; app.launch(); _ = tab("Today").waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 9); shot("bar-" + name)
       let k = tab("Quick"); say("\(name): Today \(tab("Today").frame), Rhythm \(tab("Rhythm").frame), Quick \(k.exists ? "\(k.frame) label \(k.label) kind \(k.elementType.rawValue) value \(k.value ?? "none")" : "missing"); search there: \(app.tabBars.buttons["Search"].exists), search fields \(app.searchFields.count)")
     }
-    say(app.tabBars.firstMatch.debugDescription)
   }
   func test1Bar() {
     guard start("/today") else { return }
@@ -65,9 +65,7 @@ final class UITests: XCTestCase {
       let was = page(); glide(mid(tab(a), 0.3 + CGFloat(i % 5) * 0.1, 0.4), mid(tab(z), 0.35 + CGFloat(i % 4) * 0.1, 0.5), i % 2 == 0 ? .fast : .default); if page() != z { wrong.append("\(i): \(a) to \(z) is \(page()), was \(was)") }
     }
     check("glides on the bar, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
-    var quick: [String] = []
-    for i in 0..<16 { let was = page(); glide(mid(tab(tabs[i % 4])), mid(tab("Quick")), i % 2 == 0 ? .fast : .default); if app.buttons["Close"].exists || any("Search").exists { quick.append("\(i) opened Quick"); shot("quick-wrong"); _ = start("/today") } else if page() != was { quick.append("\(i): \(was) to \(page())") } }
-    check("let go on Quick 16 times, \(quick.count) wrong", quick.isEmpty, quick.prefix(4).joined(separator: "; "))
+    onQuick("Apple’s bar", 24)
     mark("-- tap Quick"); tab("Quick").tap(); Thread.sleep(forTimeInterval: 1.5); shot("quick"); check("a tap on Quick opens it", any("Qibla").exists, words())
   }
   func pick(_ go: String, _ names: [String], _ what: String, _ said: (() -> Int)? = nil) {
@@ -80,6 +78,31 @@ final class UITests: XCTestCase {
     for i in 0..<18 { let a = (i * 5) % names.count, z = (i * 3 + 1) % names.count; if a == z { continue }; glide(at(a), at(z, 0.35 + CGFloat(i % 4) * 0.1), i % 2 == 0 ? .fast : .default); let n = on(); if n != z { wrong.append("\(i): \(a) to \(z) is \(n)") } }
     let was = on(); for i in 0..<6 { glide(at(i % names.count), app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f[i % names.count].midX + 6, dy: f[i % names.count].midY + (i % 2 == 0 ? 220 : -120)))); if on() != was { wrong.append("scroll \(i): \(was) to \(on())") } }
     check("\(what): 18 glides and 6 scrolls, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
+  }
+  func onQuick(_ what: String, _ times: Int) {
+    var opened: [String] = [], went: [String: Int] = [:]
+    for i in 0..<times {
+      let from = tabs[i % 4]; tab(from).tap(); Thread.sleep(forTimeInterval: 0.4); let was = page()
+      glide(mid(tab(from)), mid(tab("Quick"), 0.3 + CGFloat(i % 3) * 0.2), i % 2 == 0 ? .fast : .default)
+      if close.exists || any("Find anything").exists { opened.append("\(i) from \(from)"); shot("quick-wrong"); shut() } else { went["\(was) to \(page())", default: 0] += 1 }
+    }
+    check("\(what): let go on Quick \(times) times, opened \(opened.count)", opened.isEmpty, "\(opened.prefix(4)) \(went)")
+  }
+  func test6Capsule() {
+    app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&at=15:50&go=%2Ftoday&look=capsule"]; app.launch(); Thread.sleep(forTimeInterval: 13)
+    guard tab("Today").waitForExistence(timeout: 45) else { check("the capsule is there", false, words()); return }
+    say("capsule: Today \(tab("Today").frame), Quick \(tab("Quick").frame) label \(tab("Quick").label)")
+    mark("-- capsule, slow glide Today to Rhythm"); glide(mid(tab("Today")), mid(tab("Rhythm")), .slow, hold: 0.4); check("capsule: let go on Rhythm", page() == "Rhythm", page())
+    mark("-- capsule, off"); glide(mid(tab("Rhythm")), app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)), .slow); check("capsule: let go high over it, nothing changes", page() == "Rhythm", page())
+    mark("-- capsule, counted")
+    var wrong: [String] = []
+    for i in 0..<30 {
+      let a = tabs[(i * 7) % 4], z = tabs[(i * 5 + 1 + i / 4) % 4]; if a == z { continue }
+      let was = page(); glide(mid(tab(a), 0.3 + CGFloat(i % 5) * 0.1, 0.4), mid(tab(z), 0.35 + CGFloat(i % 4) * 0.1, 0.5), i % 2 == 0 ? .fast : .default); if page() != z { wrong.append("\(i): \(a) to \(z) is \(page()), was \(was)") }
+    }
+    check("capsule: glides, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
+    onQuick("capsule", 12)
+    mark("-- capsule, tap Quick"); tab("Quick").tap(); Thread.sleep(forTimeInterval: 1.5); check("capsule: a tap opens Quick", any("Find anything").exists, words())
   }
   func test2Plan() { pick("/plan", ["Routine", "Tasks", "Goals", "Intentions"], "Plan’s sections") }
   func test3Rhythm() { pick("/rhythm", ["Week", "Month", "Year"], "Rhythm’s period", { self.app.staticTexts["2026"].exists ? 2 : self.app.staticTexts["December 2026"].exists ? 1 : 0 }) }
