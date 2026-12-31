@@ -16,6 +16,23 @@ With three things in the routine; the lower number is a day when everything is a
 
 **Things in their own lists** (a medicine, a measurement) come at the times they set, twelve a day at most, whatever the level. They come in quiet hours, on excused days and to someone who hasn't answered for a while too, and their names are hidden unless the person says otherwise (`own.ts`).
 
+## Each habit in a way that suits it
+
+"Drink 4 liters" can't be asked about once in the evening, and "no phone before bed" can't be asked about at noon. So a habit has a reminder of its own, chosen where the habit is made or changed, or in Settings › Reminders (`fit.ts`, `HabitReminderPicker.tsx`):
+
+| Way | For whom it is suggested | What comes |
+|---|---|---|
+| Through the day | Glasses and other counts of food or drink, and steps walked. Offered for every amount above one | Two to six a day, by the level; each says how far they are and adds some with one press. None while they are ahead |
+| At set times | A medicine, going to bed, grooming, Duha | At their minutes, also in quiet hours |
+| After a prayer | Morning and evening adhkar, Witr | Ten minutes after that prayer's own question |
+| The evening before | A fast | In time to plan suhoor |
+| With the others | Everything else, and what someone wants to stay away from | Together with the routine, or once in the evening |
+| No reminder | | Nothing |
+
+The number through the day follows the level, and twelve a day are shared by all of them together. They keep fifteen minutes from everything else and stay out of quiet hours. On a day of fasting nothing to eat or drink is mentioned before Maghrib. A medicine is never caught up: a time that was missed doesn't make the next one ask for two. "4 liters" can be counted as 16 glasses with one press, because amounts are whole numbers.
+
+A new habit starts with the way suggested for it, and the person sees it before saving. Habits from before stay as they were; Settings names those that would do better through the day. Something only ticked on the first page has none of its own.
+
 Nothing asks about what's already logged. "Not yet" brings one reminder, where it doesn't ask again by itself.
 
 **Someone whose reminders were on before there were levels** is told once, on Today: what comes now that didn't, with "Choose how many" and "Go back to how it was" (`useReminderNews.ts`); closing it keeps them like this. Any change they make themselves counts as being told.
@@ -46,6 +63,18 @@ Every number is at the top of `prayer-items.ts`, `day-items.ts` and `item.ts`; e
 
 The app plans again whenever a log, the routine, the times or a setting changes (`ReminderSync`), and after every answer.
 
+## On all of their devices
+
+How someone wants to be reminded is one record, `reminders/me`, locked and sent like their entries (`src/ledger/server/reminders.ts`, `shared.ts`). It holds what was chosen, each habit's own way, and the phones that remind them. A new phone has everything at once and asks one thing: "Your reminders came along", with "Turn them on here". Each phone has to be allowed to show notifications by itself; nobody else can do that for it.
+
+- **Two phones both remind,** unless the person chooses "Only on this phone". The others then stop once Muhasabah is opened there. An answer on one is only known to the other after it was opened too, because nothing wakes a closed app. Better one too many than none on the phone they carry.
+- **Phones that were set up differently before this** keep theirs until the person says which it should be, and can stay apart.
+- **The same thing changed on two devices:** habits are merged one by one, and of the general choices the later one counts.
+- **A newer app's ways of reminding** are kept by an older one and leave its reminders as they are.
+- **The website** shows and changes all of it, and says that reminders come from the phone app.
+
+What stays on each phone: whether reminders are on there, and what it was told already (`OF_THIS_PHONE` in `settings.ts`).
+
 ## An answer
 
 1. A button is pressed. The phone's part writes the answer to disk, then shows "Asr logged" with Undo (Android) or takes the reminder away (iPhone).
@@ -71,10 +100,10 @@ Some Android makers stop closed apps to save battery. The phone's part notes how
 
 ## Private by default where it matters
 
-Settings › Reminders can hide the prayer or habit ("A moment for you"). A lock screen that hides previews shows the same words. Settings, the plan and unsent answers stay on the phone, by account, and go on signing out.
+Settings › Reminders can hide the prayer or habit ("A moment for you"). A lock screen that hides previews shows the same words. The plan and unsent answers stay on the phone, by account, and go on signing out. How someone wants to be reminded travels with their entries, locked like those.
 
 ## Trying it
 
 `npx jest src/features/reminders src/smoke/__tests__/reminders.test.tsx` covers the plan, the answers and the pages. The phone's part needs a build (`npx expo run:android` or `run:ios`); Expo Go doesn't have it. To see one come on an emulator, turn reminders on and move the clock: `adb root && adb shell "date 122215472026.00"`.
 
-There is no web version: a page can't remind anyone while it's closed without a push server, and that server would have to know who prays when.
+A website can't remind anyone: a page that's closed would need a push server, and that server would have to know who prays when. So the website sets reminders, and the phones bring them.
