@@ -143,6 +143,13 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Under reduced motion** the thumb steps from one choice to the next.
 - **Why:** the owner asked for it on 30 December, for the bar to feel as the day's bar does, and everything like it.
 
+### Quick stands apart in Apple's bar too
+
+- **Before:** on an iPhone with iOS 26 Quick was a fifth item among the four tabs, told apart by nothing.
+- **App:** it has a glass circle of its own at the end of the bar, filled with the accent, with the bolt and its name, as the round button beside the capsule (`QuickButton`). iOS gives such a circle to the item with the search role; its picture, name and what VoiceOver says are Quick's own.
+- **Its colour is in the picture** (`assets/tab-icons/quick-round-*`, one for each theme, made by `scripts/generate-tab-icons.mjs`): Apple's bar gives one item no colour of its own.
+- **Why:** the owner saw it on an iPhone on 31 December: it opens a sheet and is no page, and nobody could tell.
+
 ### What Today has to say is one low line, and closes
 
 - **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.
