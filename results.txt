@@ -1,0 +1,23 @@
+PASS Task stands beside the name
+FAIL the new task is under Tasks (Add a task | Add a task | Close | Task | Task | Groceries, a call, a form to post | When | Today, Monday 14 December | Today | Today | Tomorrow | Tomorrow | Wednesday | Wednesday | Thursday | Thursday | Another day | Another day | An intention, importance or a note | An intention, importance or a no)
+PASS the tabs are reached
+PASS Routine shows its things (1 done | 1 done | Quran | Al-Kahf | الكهف | You stopped at verse 10 · 10 verses today | Read on, Al-Kahf, verse 10 | Read on | Quran: 1 of 2 pages | Quran, 1 of 2 pages | Quran | 1 of 2 pages | Surahs | Surahs | Bookmarks | Bookmarks | Log reading | Log reading | What to look at | Routine 4 | Routin)
+FAIL Goals has the intentions
+FAIL press "Hold an intention" (Asr: Now, until 6:04 PM | Asr, 3:42 PM, Now, until 6:04 PM | Asr | العصر | Now, until 6:04 PM | 3:42 PM | Maghrib: Upcoming | Maghrib, 6:04 PM, Upcoming | Maghrib | المغرب | 6:04 PM | Isha: Upcoming | Isha, 7:32 PM, Upcoming | Isha | العشاء | 7:32 PM | Beyond the five | 1 of 4 done | Istighfar: 100 )
+FAIL holding one opens over Today
+PASS Beyond the five stands under the prayers
+PASS ticked in place (Options for Asr | Asr | Now · Not logged yet | Task, add one | Your day, Asr, Now · Not logged yet. 13 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Ibadah today | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:33 PM, Log when ready | Dhuhr | الظهر | Log when ready | 12:33 PM | Asr: Now, until 6:04 PM |)
+PASS Read on opens the Quran (Back | Al-Kahf, Page 294 · Juz 15 | Al-Kahf | Page 294 · Juz 15 | How it looks | ⁠¹ | Al-Kahf, verse 10 | 18:10 | More for verse 10 | إِذۡ أَوَى ٱلۡفِتۡيَةُ إِلَى ٱلۡكَهۡفِ فَقَالُواْ رَبَّنَآ ءَاتِن)
+PASS the page is yesterday’s (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Options for No phone before Fajr | No phone before Fajr | When you’re ready | More ways to use the bar | Your day, No phone before Fajr, When you’re ready | Maghrib | Dhuhr | Isha | Fajr | Asr | Yesterday | Sunday 13 December · 4 Rajab | Back to today | Back to today | Ibadah )
+PASS nothing of today on it (Maghrib: Prayed · Masjid | Maghrib, 6:00 PM, Prayed · Masjid | Prayed · Masjid | Isha: Prayed later · Home | Isha, 7:18 PM, Prayed later · Home | Isha | العشاء | Prayed later · Home | 7:18 PM | Beyond the five | 1 of 3 done | Morning adhkar: Done | Morning adhkar, Morning | Morning adhkar | Morning | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Before I sleep: Not yet, 4 adhkar | Before I sleep, 4 adhkar · Evening | Before I sleep | 4 adhkar · Evenin)
+PASS and back (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Options for Asr | Asr | Now · Not logged yet | Task, add one | Task | )
+PASS after a glance it is still yesterday
+PASS after a minute away it is today (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Options for Asr | Asr | Now · Not logged yet | Task, add one | Task | )
+PASS before it is allowed: what it can do, and no figure (What to look at | Routine 4 | Routine 4 | Tasks 3 | Tasks 3 | Goals | Goals | Call my mother: To do | Call my mother, Be gentle at home · High | Call my mother | Be gentle at home · High | Post the parcel to Hyderabad: To do | Post the parcel to Hyderabad, From yesterday | Post the parcel to Hyderab)
+PASS allowed: how long so far (Quran: 1 of 2 pages | Quran, 1 of 2 pages | Quran | 1 of 2 pages | Surahs | Surahs | Bookmarks | Bookmarks | Log reading | Log reading | What to look at | Routine 4 | Routine 4 | Tasks 3 | Tasks 3 | Goals | Goals | Call my mother: To do | Call my mother, Be gentle at home · High | Call my mother | Be gentle at home · High | Post the parcel to Hyderabad: To do | Post the parcel to Hyderabad, From y)
+PASS taken off
+FAIL and back
+PASS the last row stands clear of the bar
+PASS Log something opens
+PASS nothing crashed
+PASS no errors from the app’s code
