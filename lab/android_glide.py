@@ -141,6 +141,9 @@ def days():
     names = names[2:] if len(names) > 7 else names; r = row(names) if len(names) > 3 else None
     if not r: check('the days are there', False, words()[:400])
     return r
+def top():
+    # Down the middle of the page, under the rows, until it stands at its top again
+    for _ in range(3): shell('input swipe 540 1300 540 2050 110'); time.sleep(.6)
 def count_on(name, r, n, extra=None):
     """Random glides, scrolls and slips; each has to end on what it was let go on, or change nothing."""
     ks = list(r); L = min(b[0] for b, _ in r.values()); R = max(b[2] for b, _ in r.values()); T = min(b[1] for b, _ in r.values()); B = max(b[3] for b, _ in r.values()); bad = []; now = on(ks)
@@ -150,7 +153,7 @@ def count_on(name, r, n, extra=None):
             tx = rnd.uniform(z[0] + 18, z[2] - 18); tx = x + (30 if x < (L + R) / 2 else -30) if abs(tx - x) < 30 else tx; glide((x, y), (tx, y + rnd.uniform(-12, 12))); want = min(ks, key=lambda k: max(r[k][0][0] - tx, tx - r[k][0][2], 0)); sure = all(k == want or max(r[k][0][0] - tx, tx - r[k][0][2], 0) > 14 for k in ks)
         elif kind == 'off':
             H.down(x, y); H.move((x, y), (x + (60 if x < (L + R) / 2 else -60), y), 6, 11); H.move((x + 60, y), (x + 60, T - 100 * D if T > 1200 else B + 100 * D), 10, 11); H.up(); want, sure = now, True
-        else: glide((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(160, 420))); time.sleep(.6); [(shell('input swipe 540 900 540 1900 120'), time.sleep(.5)) for _ in range(2)]; time.sleep(.8); want, sure = now, True
+        else: glide((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(160, 420))); time.sleep(.6); top(); want, sure = now, True
         time.sleep(.55); got = on(ks)
         if got is None or (sure and got != want): bad.append(f'{i} {kind} from {round(x)},{round(y)}: {got} for {want}, was {now}'); shot(f'wrong-{len(bad)}'); print(bad[-1], words()[:200], flush=True)
         if got is None: return check(f'{name}: {i} touches, then it was gone', False, bad[-1])
