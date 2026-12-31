@@ -227,14 +227,6 @@ it('after stepping back and in again a slide past the end still goes to yesterda
   expect(screen.getAllByText('Yesterday').length).toBeGreaterThan(0);
 });
 
-it('with reduced motion a pinch steps back too, at once', async () => {
-  const still = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-  await today();
-  await pinch(260, 150);
-  expect(bar().accessibilityLabel).toBe('Seven days');
-  still.mockRestore();
-});
-
 it('the page follows the bar: another day is named, shows only its own things, and takes what is ticked there', async () => {
   const p = await today();
   expect(screen.getByText('Salah today')).toBeTruthy();
@@ -285,4 +277,13 @@ it('opened again after a while, the app shows today; after a glance elsewhere it
   expect(screen.queryByTestId('day-page')).toBeNull();
   expect(screen.getByText('Salah today')).toBeTruthy();
   spy.mockRestore();
+});
+
+// The last one: what it stands in for is React Native's own stand-in, which isn't there again afterwards
+it('with reduced motion a pinch steps back too, at once', async () => {
+  const still = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await today();
+  await pinch(260, 150);
+  expect(bar().accessibilityLabel).toBe('Seven days');
+  still.mockRestore();
 });
