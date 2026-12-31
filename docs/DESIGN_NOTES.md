@@ -124,7 +124,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 
 - **Design:** the DayArc over the five prayers, in one card.
 - **App:** the whole day over everything else on Today, as pieces to slide along and to do from there (`DaySlide`, `day-slide.ts` for how it moves, `day-pieces.ts` for what is in it). The prayers' card starts with Fajr.
-- **By hand on the bar:** holding fills, marks several or moves (prayers in a sweep are asked about, and logged only by the answer); an arrow at an end leads to the day beside, which comes in as the finger nears it; two fingers step back to seven days and five weeks. Both end today rather than on a Sunday or a month's end, so they are never mostly empty. The rules are in the DaySlide README.
+- **By hand on the bar:** holding fills or moves one thing, and never several at once; an arrow at an end leads to the day beside, which comes in as the finger nears it; two fingers step back to seven days and five weeks. Both end today rather than on a Sunday or a month's end, so they are never mostly empty. The rules are in the DaySlide README.
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
