@@ -5,7 +5,7 @@ import { authApi } from '@/api/auth';
 import { usersApi } from '@/api/users';
 import { responses } from '@/api/responses';
 import { checkConnectionNow, useConnectionCheck } from '@/features/settings/connection';
-import { arrivalApi } from '@/api/vault';
+import { arrivalApi, vaultApi } from '@/api/vault';
 import { keep } from '@/ledger/here';
 import { Device } from '@/ledger/__testutils__/device';
 import { readScan } from '@/vault/codes';
@@ -80,7 +80,7 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'POST /v2/transfers/collect': { body: ['id'] },
   'POST /v2/transfers/done': { body: ['id'] },
   // A new device that was scanned. The claim is random, and what the QR code says never goes (scan.test.ts)
-  'POST /v2/arrivals': { body: ['id', 'claim'] },
+  'POST /v2/arrivals': { body: ['id', 'claim'], headers: ['vault-id'] },
   'POST /v2/arrivals/collect': { body: ['id', 'claim'] },
   'POST /v2/arrivals/enter': { body: ['id', 'claim'] },
   'POST /v2/arrivals/over': { body: ['id', 'claim'] },
@@ -90,7 +90,7 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
 };
 const ALWAYS = ['accept', 'content-type', 'authorization', 'user-agent'];
 /** Which vault it is about, for one that stands beside the account's own. A random number that the server gave out itself. */
-const NAMES_VAULT = /^\/v2\/(vault|next|records|now|transfers)(\/|$)/;
+const NAMES_VAULT = /^\/v2\/(vault|next|records|now|transfers|arrivals\/let-in)(\/|$)/;
 const BOXES = [4096, 16384, 65536];
 
 function check({ method, url, headers, body }: Sent): void {
@@ -102,6 +102,8 @@ function check({ method, url, headers, body }: Sent): void {
   expect(search).toBe('');
   expect(Object.keys(headers).map((h) => h.toLowerCase()).filter((h) => !ALWAYS.includes(h) && !allowed.headers?.includes(h) && !(h === 'vault-id' && NAMES_VAULT.test(pathname)))).toEqual([]);
   expect(Object.keys((body as object | undefined) ?? {}).filter((k) => !allowed.body?.includes(k))).toEqual([]);
+  // Only that this app can name a vault, the same word for everybody
+  if (pathname === '/v2/arrivals') expect(new Map(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])).get('vault-id')).toBe('any');
   if (pathname === '/v2/records' && method === 'POST') {
     for (const change of (body as { changes: Record<string, unknown>[] }).changes) {
       expect(Object.keys(change).sort()).toEqual(['base', 'box', 'id', 'keyNumber']);
@@ -297,6 +299,8 @@ it('starting again without a code, and going back: the same, whatever the vault'
   const { code } = keep.state.getState();
   expect(code).toBe(mockCodes.at(-1));
   expect(keep.state.getState()).toMatchObject({ standing: 'open', apart: { own: true } });
+  // A phone that started again lets another device in to the new one, and names it. A browser can't, so only the request
+  await vaultApi.at(backend.account.beside[0]!.vault!.vaultId).letIn('id', 'box', 'token').catch(() => undefined);
   await request('POST /customization/intentions' as never, { body: { name: 'qzintention' } } as never);
   await keep.send();
   await keep.confirm(PASSWORD);
@@ -308,7 +312,7 @@ it('starting again without a code, and going back: the same, whatever the vault'
   expect(backend.account.beside).toEqual([]);
 
   const asked = backend.sent.map(({ method, url }) => `${method} ${new URL(url).pathname.replace(/^\/api/, '')}`);
-  expect(asked).toEqual(expect.arrayContaining(['PUT /v2/vault', 'POST /v2/vault/joined', 'POST /v2/next/take']));
+  expect(asked).toEqual(expect.arrayContaining(['PUT /v2/vault', 'POST /v2/arrivals/let-in', 'POST /v2/vault/joined', 'POST /v2/next/take']));
   backend.sent.forEach(check);
   const secrets = [earlier, ...mockCodes].flatMap((c) => [c, c.replace(/-/g, '')]);
   const sent = JSON.stringify(backend.sent, (_, value: unknown) => (typeof value === 'string' && value.length > 5000 ? 'box' : value));
