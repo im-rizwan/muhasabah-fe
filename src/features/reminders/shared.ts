@@ -134,23 +134,27 @@ const justTurnedOn = (settings: ReminderSettings): boolean => settings.turnedAt 
 export function meet(userId: string, shared: SharedReminders, ready: boolean): void {
   const settings = readSettings(userId);
   if (settings.apart) return;
-  if (shared.how === null) {
-    // Nobody chose anything yet, or they started again: what is here is all there is
-    if (!ready || settings.since === '') return;
-    takeSettings(userId, { joined: true }, { quiet: true });
-    sendAll(userId);
-    return;
-  }
   if (!settings.joined) {
-    // A browser keeps nothing of its own, so there is nothing to choose
-    if (canRemind && !ready) return;
+    // A new browser has nothing of its own, so whatever is there can come at once
+    if (!ready && (canRemind || shared.how === null)) return;
     if (hasToChoose(settings, shared)) return;
+    // A habit was given its reminder here before anything of theirs had come, or before any phone reminds them
+    const mine = now(settings);
+    const [habits, own] = [changedRows(others(mine.habits, shared.habits), mine.habits), changedRows(others(mine.own, shared.own), mine.own)];
+    takeSettings(userId, { joined: true }, { quiet: true });
+    if (habits || own) return send({ ...(habits ? { habits } : null), ...(own ? { own } : null) });
+  }
+  if (shared.how === null && ready && hasSetUp(settings)) {
+    // Nobody chose anything yet, or they started again: what is here is how they want it
+    return send({ how: { ...generalOf(settings) } });
   }
   // What was changed here a moment ago is in `shared` already (the queue lays it over), so whatever differs came from another device
-  const same = !differs(settings, shared);
-  if (same && settings.joined) return;
-  takeSettings(userId, { ...(same ? null : settingsOf(shared, settings)), joined: true }, { quiet: same });
+  if (differs(settings, shared)) takeSettings(userId, settingsOf(shared, settings));
 }
+/** Of the reminders here, those that the others have too: what isn't among them is new to them. */
+const others = <T>(mine: Record<string, T>, theirs: SharedReminders['habits']): Record<string, T> => Object.fromEntries(Object.entries(mine).filter(([id]) => theirs.some((r) => r.id === id)));
+/** They have reminders here, or chose how they want them. A website, and a phone that was never asked, has said nothing. */
+const hasSetUp = (settings: ReminderSettings): boolean => canRemind && (settings.on || plain(generalOf(settings)) !== plain(generalOf(DEFAULTS)));
 
 /** This phone among the others: that it reminds them, or that another one took over. */
 export function meetPhones(userId: string, shared: SharedReminders, ready: boolean): void {

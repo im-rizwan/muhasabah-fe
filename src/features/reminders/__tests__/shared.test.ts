@@ -144,6 +144,32 @@ describe('a new phone', () => {
   });
 });
 
+describe('before any phone reminds them', () => {
+  it('a habit’s own way is kept for the first that will, and nothing is said about the rest', async () => {
+    const [here, phone] = [await Phone.make('iPhone'), await Phone.make('Android phone')];
+    await here.use(() => setHabitReminder(ME, WATER, { way: 'SPREAD' }));
+    expect(await here.shared()).toMatchObject({ how: null, habits: [{ id: WATER }], phones: [] });
+    // Set up there meanwhile, in its own way, with a habit of its own
+    await phone.use(() => {
+      setHabitReminder(ME, 'cwalk000001', { way: 'EVE' });
+      saveSettings(ME, { on: true, ...atLevel('few', readSettings(ME)) });
+    });
+    exchange(here, phone);
+    await phone.open();
+    await here.open();
+    for (const p of [here, phone]) {
+      expect(Object.keys(p.settings().habits).sort()).toEqual(['cwalk000001', WATER]);
+      expect(levelOf(p.settings())).toBe('few');
+      expect(hasToChoose(p.settings(), await p.shared())).toBe(false);
+    }
+    // Taken away again before reminders were ever on: it doesn't come back
+    await here.use(() => setHabitReminder(ME, WATER, null));
+    exchange(here, phone);
+    await phone.open();
+    expect(phone.settings().habits).toEqual({ cwalk000001: { way: 'EVE' } });
+  });
+});
+
 describe('two phones that were set up differently before', () => {
   async function two() {
     const [a, b] = [await Phone.make('Android phone'), await Phone.make('iPhone')];
