@@ -33,7 +33,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
-        "backgroundColor": "#f8f6f1"
+        "backgroundColor": "#ffffff"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.muhasabah.app",

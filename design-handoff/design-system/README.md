@@ -95,7 +95,7 @@ Never: bounce, spring overshoot beyond the 6% settle of a logged mark (DaySlide 
 
 A single custom line set (`assets/Icons`, also built into `Muhasabah.Icon`): 24px grid, 1.5 stroke, round caps and joins, `currentColor`. Motifs are abstract and respectful: an arch for Salah, an open book for the Quran, a seedling for intentions, a crescent for night and sacred time. No emoji, no filled icons for selection, no flames, trophies, medals or crowns, no faces or figures in prayer, and no depiction of the Kaaba or the Prophet ﷺ. Icons sit beside text labels; an icon alone needs an accessible label.
 
-The logo is a closed journal in soft teal, with a folded flap and one gold line: the private book where you keep your own account. It keeps its own colours in every theme, or takes a single colour where only one is allowed. The app icon sits on white fading to ivory. The name beside it is Newsreader 500. No Arabic script, verse or sacred word goes on or beside it.
+The logo is a closed journal in soft teal, with a folded flap and one gold line: the private book where you keep your own account. It keeps its own colours in every theme, or takes a single colour where only one is allowed. The app icon sits on flat white, `#ffffff`, with no fade or tint. The name beside it is Newsreader 500. No Arabic script, verse or sacred word goes on or beside it.
 
 ## Imagery and abstracts
 
