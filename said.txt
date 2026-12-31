@@ -1,0 +1,20 @@
+Morning adhkar@357 No phone befor@424 Quran, reading@515 Istighfar@606 Learn@699 Fast@766 Gym@833 Drink water@926 Call one relat@1017 Two pages of t@1120 Everything I s@1249 Put something @1340 Tidy for ten m@1407
+FAIL kinds (TypeError: Cannot read properties of undefined (reading 'y')
+    at file:///home/runner/work/muhasabah-fe/muhasabah-fe/lab/order.mjs:63:73
+    at async part (file:///home/runner/work/muhasabah-fe/muhasabah-fe/lab/order.mjs:29:156)
+    at async file:///home/runner/work/muhasabah-fe/muhasabah-fe/lab/o)
+PASS near the foot the page goes on, with the row (150 to 1542, 0 to 12)
+PASS and near the top it goes back (1542 to 0, 0)
+PASS 1280 wide: the pointer says it can be taken
+PASS 1280 wide: dragged with a mouse (No phone before Fajr let go at 594, stands at 594)
+PASS 800 wide: the pointer says it can be taken
+PASS 800 wide: dragged with a mouse (No phone before Fajr let go at 586, stands at 586)
+PASS the arrow keys move it, and it keeps the focus (1 to 4, Move No phone before Fajr)
+PASS and back
+PASS Tab goes in the order that is seen (Morning adhkar,No phone before Fajr,Quran,Istighfar,Learn,Fast,Gym,Before I sleep,Drink water)
+film drag: 93 frames in 3.4 s
+frames, ms: middle / 95th / longest 17 / 17 / 17
+PASS Today has the same order (Morning adhkar,No phone before Fajr,Learn,Fast,Gym,Before I sleep,Drink water / Morning adhkar,No phone before Fajr,Learn,Fast,Gym,Before I sleep,Drink water)
+PASS dark: nothing wider than the page
+PASS contrast: nothing wider than the page
+PASS no errors on the page
