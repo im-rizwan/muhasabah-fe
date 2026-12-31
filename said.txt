@@ -1,0 +1,12 @@
+PASS the button goes to the weeks
+still Seven days pointerdown:3:touch:65:3668 pointerdown:4:touch:325:3675 pointerup:3:touch:120:4189 pointerup:4:touch:270:4206
+PASS with reduced motion the week is there at once
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+PASS slid to the end and let go at once goes to yesterday: 40 times, all heard but 0, 0 wrong
+PASS slid to the first piece stays: 40 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+PASS held and taken along is nothing: 20 times, all heard but 0, 0 wrong
+pages that heard no touch, and were opened anew: 0
+PASS no errors on the page
