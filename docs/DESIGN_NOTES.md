@@ -80,7 +80,7 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **It waits on this device alone,** locked beside the records (`Keep.beside`), and the server can't tell that somebody read (review 109).
 - **A verse opened and left moves no place; reading or moving on does, at once.** Somewhere far off becomes a place of its own after two seconds there. "Where you were before" has the last five.
 - **Pages are counted by verse, and only whole ones.** Halves of two readings make a page; nine tenths of one doesn't. A reading logged by hand says how many verses and not which, so it fills no pages, as before.
-- **The Quran habit on Today opens the place** once someone has read here, and until it is done for the day. For someone who reads from a mushaf, and for a day that is done, the row opens its count, as every habit does.
+- **The Quran has a place of its own on Today:** its button goes on from where they stopped, and under it stands what they set out to read. That row opens its count, as every habit does, for someone who reads from a mushaf too.
 - **"Log by hand" is quiet** (the picture has it beside "This week"), because reading here logs itself with one press. With nothing in the list it is a button.
 - **Bookmarks, notes and places count for nothing.** They are no log, no first day and nothing in Rhythm.
 - **The verse and the words of a search stand after the # of an address,** which a browser never sends, and the address bar leaves it out: neither the web host nor the browser's history holds what someone reads. A reload goes on from the place.
@@ -129,6 +129,18 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
 - **No round button beside the name** (30 December; the owner found it of no use). A pull, a tap on the piece or its name, and the lists below all log, and what the bar logs is said with an Undo.
+
+
+### Today below the bar (30 and 31 December, the owner's choice of three drawings)
+
+- **Before:** eight sections, almost three phone screens, and the Quran in four of them.
+- **App:** each thing stands in one part only. **Worship first:** the five prayers, and under them, behind a band called "Beyond the five", the worship someone added. Nobody takes what they chose for something asked of everyone, so the two never look alike. The heading is "Ibadah today" then, and "Salah today" with nothing added. Then the **Quran**, then **Routine, Tasks and Goals** in one place, then **Screen time**, then one row to log anything else.
+- **What is ibadah** goes by the kind of the habit, by a few words in a name they wrote themselves, and by the place of a list of their own (`routine/ibadah.ts`). Anyone can move a habit with "Show it with your ibadah" in its sheet.
+- **The tabs open on Tasks** while one is to be done today, else on Routine (`opensOn`), and stay where they are put for the day.
+- **Lists are short:** three under the prayers and the Quran, five under a tab, the rest one press away with what was done before they came (`fold.ts`). A tick never moves a row while they are on the page, and something just added is always seen.
+- **"Task" beside what the bar is on** writes one down from the top of the page.
+- **Screen time** shows how long the phone was used only where the phone tells (Android) and only once it was allowed. Before that it says what it can do and asks for nothing. An iPhone says that there is no time to show, and the website that this is in the phone app. No figure is weighed, and no word tells off. It can be taken off the page.
+- **Another day in the bar is another page** (`DayPage`). One rule: what stands there belongs to that day, and a tick or a log goes to it. So its name is at the top and in its headings, and what is only ever about now isn't there: where they stopped in the Quran, the goals, what is coming up, a new task and screen time. Today is back when they come back to the page, or open the app after a minute or more away.
 
 ### What Today has to say is one low line, and closes
 

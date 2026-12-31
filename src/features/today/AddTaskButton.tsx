@@ -14,6 +14,6 @@ export function AddTaskButton({ onPress }: { onPress: () => void }) {
 const HEIGHT = 44;
 
 const useStyles = makeStyles((t) => ({
-  // As the Qibla's, a little further down the page
-  pill: { minHeight: HEIGHT, paddingLeft: t.space[3], paddingRight: t.space[4], borderRadius: t.radius.full, borderColor: t.colors.lineStrong },
+  // As the Qibla's, a little further down the page. In the middle of the name and what stands under it
+  pill: { alignSelf: 'center', minHeight: HEIGHT, paddingLeft: t.space[3], paddingRight: t.space[4], borderRadius: t.radius.full, borderColor: t.colors.lineStrong },
 }));

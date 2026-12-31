@@ -23,7 +23,7 @@ Its name stands in one place: `FEATURE` in `src/features/pause/words.ts`. In the
 | **Ask me first** | A page before the app: what is chosen on the question page (a breathing circle, a dhikr, a verse, their own words), the question, "No, not now" and, after five seconds, "Yes, open it". Back within ten minutes, it doesn't ask again |
 | **Limit my time** | 15 minutes to 2 hours a day. It opens without a question until then, says so 5 minutes before, and closes for the day. "10 more minutes" as often as they like; "Change or turn off this limit" leads to that app |
 | **The prayer first** | While a prayer is in and not logged, the question page says so, with "Pray first" as the large button. "I've prayed" only tells that page; nothing is logged by it |
-| **On Today** | In the evening: what the day held, with the time on the phone among it. Weighed against nothing, and not on a day with nothing logged. Someone who hasn't set it up sees one note, once, that a press closes for good |
+| **On Today** | Its own place, below what there is to do: how long so far today and the days before it on Android, whether the apps ask first on an iPhone, and before it is set up only what it can do. Weighed against nothing, asked for nothing, and it can be taken off (`line`). The website says that it is in the phone app |
 
 ## Whether it works
 
