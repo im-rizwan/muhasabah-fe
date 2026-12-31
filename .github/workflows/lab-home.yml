@@ -1,0 +1,52 @@
+# The test copy with its made-up accounts, to look at Today in many states. Only on this branch, which is never merged. Publishes nothing.
+name: Home lab
+on:
+  push:
+    branches: ['lab-home*']
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: node scripts/build-web-demo.mjs
+      - name: Keep the build for looking at
+        run: |
+          cd dist-demo && git init -q && git add -A -f && git -c user.name=lab -c user.email=lab@invalid commit -qm "Test copy of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/shots/home-demo-${{ github.run_number }}
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - if: always()
+        run: npm run lint
+  phone:
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3, 4] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx jest --ci --silent --forceExit --testTimeout=20000 --shard=${{ matrix.part }}/4
+  browser:
+    strategy: { fail-fast: false, matrix: { part: [1, 2] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx jest -c jest.web.config.js --ci --silent --forceExit --shard=${{ matrix.part }}/2
