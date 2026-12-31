@@ -1,0 +1,9 @@
+PASS iPhone: dragged (Istighfar let go at 490, stands at 483)
+PASS iPhone: the arrow keys move it, and it keeps the focus (Move Istighfar)
+PASS iPhone: and back
+PASS iPhone: a finger on the grip is the grip’s, and on a row the page’s
+PASS laptop: dragged (Quran let go at 627, stands at 627)
+PASS laptop: the arrow keys move it, and it keeps the focus (Move Quran)
+PASS laptop: and back
+PASS laptop: a finger on the grip is the grip’s, and on a row the page’s
+PASS no errors on the page
