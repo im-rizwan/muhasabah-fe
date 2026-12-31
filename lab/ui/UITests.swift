@@ -70,7 +70,7 @@ final class UITests: XCTestCase {
     for i in 0..<16 {
       let h = rows(); guard h.count > 3 else { wrong.append("\(i) no rows"); break }
       let a = h[(i * 7) % h.count], y = CGFloat(200 + (i * 137) % 470), o = CGVector(dx: CGFloat((i * 13) % 34 - 17), dy: CGFloat((i * 11) % 36 - 18)); pull(a.1, dx: -CGFloat((i * 41) % 160), to: y, [90, 250, 700, 1500][i % 4], at: o)
-      let s = stands(a.0) ?? -1; if abs(s - y) > 66 { wrong.append("\(i) \(a.0) to \(Int(y)): \(Int(s))") }; if close.exists { wrong.append("\(i) opened"); shut() }
+      let s = stands(a.0) ?? -1, l = order(); let end = (l.first == a.0 && y < s) || (l.last == a.0 && y > s); if abs(s - y) > 66 && !end { wrong.append("\(i) \(a.0) to \(Int(y)): \(Int(s))") }; if close.exists { wrong.append("\(i) opened"); shut() }
     }
     check("16 drags of every kind, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
   }

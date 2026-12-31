@@ -45,7 +45,9 @@ def many_():
         g = (g[0] + random.randint(-45, 40), g[1] + random.randint(-50, 50)); off = g[1] - a[1]
         drag(g, (g[0] + random.randint(-400, 40), y), random.randint(6, 60), random.randint(8, 24))
         r = where(a[0])
-        if not r or abs(r[1] + off - y) > 66 * D: wrong.append(f'{i} {a[0]} to {y}: {r and r[1] + off}')
+        # Let go over or under the list, it is the first or the last of it
+        now = rows(); end = bool(r) and ((now[0][0] == a[0] and y < r[1] + off) or (now[-1][0] == a[0] and y > r[1] + off))
+        if not r or (abs(r[1] + off - y) > 66 * D and not end): wrong.append(f'{i} {a[0]} to {y}: {r and r[1] + off}')
         if 'Close' in words_(): wrong.append(f'{i} opened'); back()
     check(f'24 random drags, {len(wrong)} wrong', not wrong, '; '.join(wrong[:4]))
 def words_(): return ' | '.join(t for t, *_ in nodes())
