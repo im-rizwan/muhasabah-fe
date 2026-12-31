@@ -49,3 +49,9 @@ enum LabFeel {
 s = s.replace('      return !found.isEmpty', '      LabFeel.write("bars \\(found.count), watched \\(found.filter { ($0.gestureRecognizers ?? []).contains(where: { $0 is TabWatcher }) }.count)")\n      return !found.isEmpty', 1)
 s = s.replace('    on = now\n', '    on = now\n    LabFeel.write("passes to \\(now.map(String.init) ?? "off")")\n', 1)
 p.write_text(s)
+
+# Both looks of Quick in one build: "quick=plain" is the line icon alone in the circle.
+p = Path('src/components/layout/SystemTabs.tsx'); s = p.read_text(); a = 'src={QUICK_ROUND[theme.id]} renderingMode="original"'
+assert a in s
+s = s.replace(a, "src={PLAIN ? TAB_TEMPLATE_ICONS[QUICK.icon] : QUICK_ROUND[theme.id]} renderingMode={PLAIN ? 'template' : 'original'}").replace('const ALMOST_OPAQUE', "const PLAIN = Platform.OS === 'ios' && String(Settings.get('demo') ?? '').includes('quick=plain');\nconst ALMOST_OPAQUE", 1).replace("import { useEffect, useState } from 'react';", "import { useEffect, useState } from 'react';\nimport { Platform, Settings } from 'react-native';", 1)
+p.write_text(s)

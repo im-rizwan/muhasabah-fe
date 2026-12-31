@@ -44,6 +44,13 @@ final class UITests: XCTestCase {
   func glide(_ a: XCUICoordinate, _ z: XCUICoordinate, _ v: XCUIGestureVelocity = .default, hold: TimeInterval = 0) { a.press(forDuration: 0.03, thenDragTo: z, withVelocity: v, thenHoldForDuration: hold); Thread.sleep(forTimeInterval: 0.7) }
   func mid(_ e: XCUIElement, _ dx: CGFloat = 0.5, _ dy: CGFloat = 0.5) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: e.frame.minX + e.frame.width * dx, dy: e.frame.minY + e.frame.height * dy)) }
   func start(_ go: String) -> Bool { open("?data=rich&at=15:50&go=" + go.replacingOccurrences(of: "/", with: "%2F"), 13); if tab("Today").waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
+  func test0Looks() {
+    for (name, q, more) in [("light", "theme=light", []), ("dark", "theme=dark", []), ("plain", "theme=light&quick=plain", []), ("large-text", "theme=light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] as [(String, String, [String])] {
+      app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&at=15:50&go=%2Ftoday&" + q] + more; app.launch(); _ = tab("Today").waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 9); shot("bar-" + name)
+      let k = tab("Quick"); say("\(name): Today \(tab("Today").frame), Rhythm \(tab("Rhythm").frame), Quick \(k.exists ? "\(k.frame) label \(k.label) kind \(k.elementType.rawValue) value \(k.value ?? "none")" : "missing"); search there: \(app.tabBars.buttons["Search"].exists), search fields \(app.searchFields.count)")
+    }
+    say(app.tabBars.firstMatch.debugDescription)
+  }
   func test1Bar() {
     guard start("/today") else { return }
     say("bar \(app.tabBars.count) of Apple’s, Today at \(tab("Today").frame), Quick at \(tab("Quick").frame)")
