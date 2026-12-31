@@ -21,7 +21,8 @@ const BESIDE_UP_TO = 1.4;
 
 export interface DayPageProps {
   day: string;
-  yesterday: boolean;
+  /** "Yesterday" or "Saturday 12 December". */
+  name: string;
   /** Null while its things are read. */
   past: PastPieces | null;
   tab: DayTab;
@@ -39,8 +40,9 @@ export interface DayPageProps {
  * about now isn't here: where they stopped in the Quran, the goals, what is
  * coming up, adding a task and screen time.
  */
-export function DayPage({ day, yesterday, past, tab, onTab, now, columns, onToday, onLog }: DayPageProps) {
+export function DayPage({ day, name, past, tab, onTab, now, columns, onToday, onLog }: DayPageProps) {
   const styles = useStyles();
+  const yesterday = name === 'Yesterday';
   const large = useWindowDimensions().fontScale > BESIDE_UP_TO;
   const waits = useDelayed(!past);
   // "Salah yesterday", "Salah on 28 December"
@@ -49,7 +51,7 @@ export function DayPage({ day, yesterday, past, tab, onTab, now, columns, onToda
     <View style={[styles.head, large && styles.under]}>
       <View style={large ? undefined : styles.words}>
         <Text variant="title2" accessibilityRole="header" aria-level={2} accessibilityLiveRegion="polite">
-          {yesterday ? 'Yesterday' : longDay(day)}
+          {name}
         </Text>
         <Text variant="caption" color="inkMuted">
           {[yesterday ? longDay(day) : null, hijriLabel(day), parseDay(day).getFullYear() === now.getFullYear() ? null : String(parseDay(day).getFullYear())].filter(Boolean).join(' · ')}

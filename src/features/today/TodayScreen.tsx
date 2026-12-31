@@ -46,6 +46,7 @@ import { useAuthStore } from '@/store/auth';
 import { makeStyles, useTheme } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything, versesOf } from './also-today';
+import { AddTaskButton } from './AddTaskButton';
 import { DayPage } from './DayPage';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { DayTabs, opensOn, type DayTab } from './DayTabs';
@@ -62,7 +63,6 @@ import { QuranToday } from './QuranToday';
 import { SlideWays } from './SlideWays';
 import { useWeeks, weeksFrom } from './weeks';
 import { rhythmKeys } from '@/api/rhythm';
-import type { ZoomLevel } from '@/components/ui/day-zoom';
 import { placed, putAfter, useMoves } from './moved';
 import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
@@ -70,10 +70,10 @@ import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayer
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
-import { useLeftFor } from './useLeftFor';
 import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
+import { dayNameOf, useShownDay } from './useShownDay';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, type LogTarget } from './routes';
 import { PAGE_MOVES } from '@/utils/page-moves';
 import { withDay } from '@/features/shared/logDay';
@@ -220,15 +220,8 @@ export function TodayScreen() {
       }),
     ],
   }), moves, resolve);
-  /** What the bar shows: today, unless they have gone to another day or stepped back to the weeks. It is today's again when they come back to the page. */
-  const [look, setLook] = useState<{ of: string; day: string; level: ZoomLevel }>({ of: today, day: today, level: 0 });
-  const shown = look.of === today ? look.day : today;
-  const level = look.of === today ? look.level : 0;
-  const lookAt = (to: { day?: string; level?: ZoomLevel }) => setLook((l) => ({ of: today, day: to.day ?? (l.of === today ? l.day : today), level: to.level ?? (l.of === today ? l.level : 0) }));
-  const lookToday = useCallback(() => setLook({ of: '', day: '', level: 0 }), []);
-  useFocusEffect(useCallback(() => lookToday, [lookToday]));
-  // Opened again after a while, the app is about today: nobody logs on another day by mistake
-  useLeftFor(60_000, lookToday);
+  // What follows the bar reads this too, so that both change together
+  const { day: shown, isToday: showsToday, name: shownName, level, lookAt } = useShownDay(today);
   // Another day's things, and the weeks, are read once this page has settled: Today never waits for them
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -236,13 +229,15 @@ export function TodayScreen() {
     const soon_ = setTimeout(() => setSettled(true), 600);
     return () => clearTimeout(soon_);
   }, [logs]);
-  const yesterday = addDays(today, -1);
   const oldest = accountStart ?? today;
-  const [past, setPast] = useState<PastPieces | null>(null);
-  const pastDay = shown === today ? yesterday : shown;
-  const pastThings = past && past.day === pastDay ? past : null;
+  /** The days gone by whose things are known, by their day. */
+  const [past, setPast] = useState<Readonly<Record<string, PastPieces>>>({});
+  const known = useCallback((its: PastPieces) => setPast((all) => ({ ...all, [its.day]: its })), []);
+  const hasBefore = !firstDay && shown > oldest;
+  // Made ready before a finger asks for them: the day before the one in the bar, that one itself, and the one after it
+  const pastDays = [addDays(shown, 1), shown, addDays(shown, -1)].filter((d) => d < today && d >= oldest && !firstDay && (settled || !showsToday));
+  const pastThings = showsToday ? null : (past[shown] ?? null);
   const pastPieces = pastThings?.pieces ?? null;
-  const elsewhen = shown !== today;
   const cells = useWeeks(today, routine.calendar, settled, level > 0);
   // What was logged a moment ago is on its day in the weeks too
   useEffect(() => {
@@ -250,9 +245,9 @@ export function TodayScreen() {
   }, [level, queryClient, today]);
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet, for the day the page shows
-    if (target === 'task') plan.addTask();
+    if (target === 'task') addTask();
     else if (target === 'intention') plan.startHold();
-    else if (elsewhen) router.push(withDay(LOG_ROUTES[target], shown));
+    else if (!showsToday) router.push(withDay(LOG_ROUTES[target], shown));
     else router.push(LOG_ROUTES[target]);
   };
 
@@ -283,7 +278,7 @@ export function TodayScreen() {
   const due = logs === 'known' && current?.status === 'open' ? current : null;
   // While the page shows another day, the key does nothing: its circles are that day's
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
-  useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !elsewhen && !!(waiting ?? due));
+  useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), showsToday && !!(waiting ?? due));
   // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
   const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   // Until everything that could be said is known, nothing is: it would push the day down once they have begun
@@ -305,7 +300,7 @@ export function TodayScreen() {
             tone: 'return',
             title: 'Welcome back',
             words: 'There is nothing to catch up on. Begin wherever you are.',
-            ...(offer ? { action: `Log ${offer.label}`, onAction: () => (lookToday(), logging.log(offer, 'prayed')) } : null),
+            ...(offer ? { action: `Log ${offer.label}`, onAction: () => (lookAt({ day: today, level: 0 }), logging.log(offer, 'prayed')) } : null),
           }
         : null,
       apart ? null : key.note,
@@ -342,10 +337,11 @@ export function TodayScreen() {
     const back = p.to?.(stop);
     if (back) undo(`${p.name}: ${p.stops[stop]!.words}`, back);
   };
-  /** Swept over together: said once, and taken back together. */
-  const several = (all: DayPiece[]) => {
-    const backs = all.flatMap((p) => p.to?.(p.stops.length - 1) ?? []);
-    if (backs.length) undo(backs.length === 1 ? `${all[0]!.name} is done` : `${backs.length} things are done`, () => backs.forEach((b) => b()));
+  /** Done by hand, or by a screen reader's action, or taken back. What is only done or not is far from its row here, so its Undo comes with the words, as a prayer's does. */
+  const did = (p: DayPiece) => {
+    if (!p.to || p.stops.length !== 2) return p.onPress();
+    const taken = p.state === 'done';
+    undo(taken ? `${p.name} is taken back` : `${p.name} is done`, p.to(taken ? 0 : 1));
   };
   const moveTo = (p: DayPiece, after: string | null) => {
     const back = putAfter(today, p.id, after);
@@ -355,45 +351,57 @@ export function TodayScreen() {
   };
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
-  const inBar = shown === today ? pieces : (pastPieces ?? []);
+  const inBar = showsToday ? pieces : (pastPieces ?? []);
   const cellOf = cells?.findIndex((c) => c.day === shown) ?? -1;
-  const canBack = settled && !firstDay && shown > oldest && (shown === today ? pastPieces !== null : true);
+  const beside = (way: -1 | 1) => {
+    const d = addDays(shown, way);
+    return { day: d, name: dayNameOf(d, today), pieces: d === today ? pieces : pastDays.includes(d) ? (past[d]?.pieces ?? null) : null };
+  };
+  /** The new one is seen where it went: the tabs show the tasks. A day gone by takes no plans. */
+  const addTask = () => {
+    chooseTab('tasks');
+    plan.addTask();
+  };
+  const addButton = showsToday ? <AddTaskButton onPress={addTask} /> : null;
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[styles.over, columns && styles.slideWide, logs === 'loading' && styles.waits]}>
         <DaySlide
           key={`${today} ${logs === 'loading'}`}
           day={shown}
-          dayName={shown === today ? null : shown === yesterday ? 'Yesterday' : longDay(shown)}
+          dayName={showsToday ? null : shownName}
           onToday={() => lookAt({ day: today, level: 0 })}
-          waits={shown !== today && !pastPieces}
+          waits={!showsToday && !pastPieces}
           days={cells && cellOf >= 0 ? { cells, shown: cellOf, level, onLevel: (to) => lookAt({ level: to }), onDay: (day) => lookAt({ day }) } : null}
           onRoll={(way) => lookAt({ day: addDays(shown, way) })}
-          before={canBack}
-          after={shown < today}
+          before={hasBefore ? beside(-1) : null}
+          after={shown < today ? beside(1) : null}
           more={
             <SlideWays
               pieces={inBar}
-              isToday={shown === today}
+              isToday={showsToday}
               level={level}
-              before={canBack}
-              onSeveral={several}
+              before={hasBefore}
+              after={shown < today}
               onMove={moveTo}
-              onYesterday={() => lookAt({ day: yesterday, level: 0 })}
+              onBeside={(way) => lookAt({ day: addDays(shown, way), level: 0 })}
               onLevel={(to) => lookAt({ level: to })}
             />
           }
+          aside={addButton}
           pieces={inBar}
-          onPress={(p) => p.onPress()}
+          onPress={did}
           onOpen={(p) => p.onOpen()}
           onFill={fill}
-          onSeveral={several}
           onMove={moveTo}
           next={next}
-          count={shown === today ? count : { number: null, words: '' }}
-          whole={shown === today ? WHOLE_DAY : { title: 'Everything that day is done', words: 'May Allah accept it' }}
+          count={showsToday ? count : { number: null, words: '' }}
+          whole={showsToday ? WHOLE_DAY : { title: 'Everything that day is done', words: 'May Allah accept it' }}
         />
       </Enter>
+    ) : logs === 'known' ? (
+      // Excused, with nothing planned: there is no bar to stand beside
+      <View style={styles.alone}>{addButton}</View>
     ) : null;
   const worship = parts.ibadah.items.length > 0;
   const dayBlock = () => (
@@ -478,8 +486,8 @@ export function TodayScreen() {
       >
         <NoteStrip note={notes.over} onClose={notes.close} gap={theme.space[6]} />
         {slideBlock()}
-        {elsewhen ? (
-          <DayPage day={shown} yesterday={shown === yesterday} past={pastThings} tab={tab} onTab={chooseTab} now={now} columns={columns} onToday={() => lookAt({ day: today, level: 0 })} onLog={() => setMoreOpen(true)} />
+        {!showsToday ? (
+          <DayPage day={shown} name={shownName} past={pastThings} tab={tab} onTab={chooseTab} now={now} columns={columns} onToday={() => lookAt({ day: today, level: 0 })} onLog={() => setMoreOpen(true)} />
         ) : columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
@@ -517,10 +525,12 @@ export function TodayScreen() {
       {routine.sheets}
       {own.sheets}
       {goals.sheets}
-      {settled && !firstDay && pastDay >= oldest ? <PastDay key={pastDay} day={pastDay} onPieces={setPast} /> : null}
+      {pastDays.map((d) => (
+        <PastDay key={d} day={d} onPieces={known} />
+      ))}
       <MoreSheet
         visible={moreOpen}
-        past={elsewhen ? (shown === yesterday ? 'yesterday' : longDay(shown)) : null}
+        past={!showsToday ? (shownName === 'Yesterday' ? 'yesterday' : shownName) : null}
         onClose={() => setMoreOpen(false)}
         onChoose={(target) => {
           pending.current = target;
@@ -552,6 +562,7 @@ const useStyles = makeStyles((t) => ({
   blank: { flex: 1, backgroundColor: t.colors.canvas },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.canvas },
   section: { gap: t.space[2] },
+  alone: { alignItems: 'flex-end' },
   blocks: { gap: t.space[6] },
   // On a wide window it stays as long as a hand would reach along it
   slideWide: { width: '100%', maxWidth: 640 },

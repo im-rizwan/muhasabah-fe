@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
-import { Button } from '@/components/ui/Button';
-import { CheckRow } from '@/components/ui/CheckRow';
 import type { ZoomLevel } from '@/components/ui/day-zoom';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
@@ -11,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
 import type { DayPiece } from './day-pieces';
 
-type Step = 'ways' | 'several' | 'which' | 'where' | 'how';
+type Step = 'ways' | 'which' | 'where' | 'how';
 
 export interface SlideWaysProps {
   /** What the bar shows now. */
@@ -19,11 +17,12 @@ export interface SlideWaysProps {
   /** Whether that is today: only today's things can be moved. */
   isToday: boolean;
   level: ZoomLevel;
-  /** There is a day before the one that is shown. */
+  /** There is a day before the one that is shown, and one after it. */
   before: boolean;
-  onSeveral: (pieces: DayPiece[]) => void;
+  after: boolean;
   onMove: (piece: DayPiece, after: string | null) => void;
-  onYesterday: () => void;
+  /** To the day before, or after. */
+  onBeside: (way: -1 | 1) => void;
   onLevel: (level: ZoomLevel) => void;
 }
 
@@ -31,11 +30,10 @@ const WEB = Platform.OS === 'web';
 /** What a hand can do on the bar, in the order in which it is met. */
 const HOW: readonly [string, string][] = [
   ['Slide', 'Names each thing as you pass it. It never logs anything.'],
-  ['Tap', 'Opens what you tapped, with its options.'],
-  ['Slide, then pull up', 'Does it, or fills it as far as you pull. Down takes it back.'],
-  ['Hold, then sweep', 'Marks everything you sweep over as done, except prayers.'],
+  ['Tap', 'Opens a thing with its options. So does a tap on its name over the bar.'],
+  ['Hold, then pull up', 'Does it, or fills it as far as you pull. Down takes a done one back.'],
   ['Hold, then pull down', 'Takes a thing out, to put it elsewhere in today.'],
-  ['Slide past the end', 'Goes to the day before, or back.'],
+  ['Slide to the arrow at an end', 'Brings in the day before, or the one after. Let go there to go to it, or turn back. A tap on the arrow works too.'],
   [WEB ? 'Pinch, or Ctrl and the wheel' : 'Pinch', 'Steps back to seven days, then to the last five weeks. Tap a day to open it.'],
 ];
 
@@ -44,18 +42,15 @@ const HOW: readonly [string, string][] = [
  * doesn't know the gestures, can't make them, or uses a keyboard or a screen
  * reader. A small button beside the count opens it.
  */
-export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, onYesterday, onLevel }: SlideWaysProps) {
+export function SlideWays({ pieces, isToday, level, before, after: hasAfter, onMove, onBeside, onLevel }: SlideWaysProps) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>('ways');
-  const [chosen, setChosen] = useState<readonly string[]>([]);
   const [moving, setMoving] = useState<string | null>(null);
-  const paints = pieces.filter((p) => p.paints);
   const moves = isToday ? pieces.filter((p) => p.moves) : [];
   const thing = pieces.find((p) => p.id === moving);
   const show = () => {
     setStep('ways');
-    setChosen([]);
     setMoving(null);
     setOpen(true);
   };
@@ -63,7 +58,7 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
     setOpen(false);
     what();
   };
-  const title = { ways: 'Your day’s bar', several: 'Mark several as done', which: 'What would you like to move?', where: thing ? `Where does ${thing.name} go today?` : '', how: 'How the bar works' }[step];
+  const title = { ways: 'Your day’s bar', which: 'What would you like to move?', where: thing ? `Where does ${thing.name} go today?` : '', how: 'How the bar works' }[step];
   return (
     <>
       <View style={styles.button}>
@@ -73,36 +68,18 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
         visible={open}
         title={title}
         onClose={() => setOpen(false)}
-        actions={
-          step === 'several' ? (
-            <Button variant="primary" size="lg" block disabled={!chosen.length} onPress={() => go(() => onSeveral(paints.filter((p) => chosen.includes(p.id))))}>
-              {chosen.length > 1 ? `Mark ${chosen.length} as done` : 'Mark as done'}
-            </Button>
-          ) : undefined
-        }
       >
         {step === 'ways' ? (
           <ListGroup>
             {[
-              paints.length > 1 ? <ListRow key="several" icon="check" title="Mark several as done" subtitle="Prayers are logged one by one" chevron onPress={() => setStep('several')} /> : null,
               moves.length ? <ListRow key="move" icon="clock" title="Move something" subtitle="For today only" chevron onPress={() => setStep('which')} /> : null,
-              isToday && before ? <ListRow key="yesterday" icon="chevron-left" title="Yesterday" onPress={() => go(onYesterday)} /> : null,
+              before ? <ListRow key="before" icon="chevron-left" title={isToday ? 'Yesterday' : 'The day before'} onPress={() => go(() => onBeside(-1))} /> : null,
+              hasAfter ? <ListRow key="after" icon="chevron-right" title="The day after" onPress={() => go(() => onBeside(1))} /> : null,
               level !== 1 ? <ListRow key="week" icon="rhythm" title="Seven days" onPress={() => go(() => onLevel(1))} /> : null,
               level !== 2 ? <ListRow key="weeks" icon="rhythm" title="The last five weeks" onPress={() => go(() => onLevel(2))} /> : null,
               <ListRow key="how" icon="learn" title="How the bar works" chevron onPress={() => setStep('how')} />,
             ].filter((r) => r !== null)}
           </ListGroup>
-        ) : step === 'several' ? (
-          <View>
-            {paints.map((p, i) => {
-              const on = chosen.includes(p.id);
-              return (
-                <CheckRow key={p.id} state={on ? 'done' : 'open'} markLabel={`${p.name}: ${on ? 'chosen' : 'not chosen'}`} onMark={() => setChosen(on ? chosen.filter((id) => id !== p.id) : [...chosen, p.id])} divider={i > 0}>
-                  <Text variant="body">{p.name}</Text>
-                </CheckRow>
-              );
-            })}
-          </View>
         ) : step === 'which' ? (
           <ListGroup>
             {moves.map((p) => (

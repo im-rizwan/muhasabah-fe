@@ -1,7 +1,7 @@
 /**
  * What a hand on a piece of the day can do with it (DaySlide): pull it up to an
- * amount, or sweep over it to have it done. The words belong to whoever asks:
- * one hand can do several, and then there is one thing said and one Undo.
+ * amount, or down again. The words belong to whoever asks: one thing is said,
+ * with one Undo.
  */
 export interface ByHand {
   /** The amounts a pull stops at, from the least it can be to the whole of it: two for one that is only done or not. */

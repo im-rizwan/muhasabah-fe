@@ -164,7 +164,7 @@ describe('TD-Today', () => {
     expect(screen.getByText('Salah today')).toBeTruthy();
     // Dhuhr isn't logged, so the day opens on it
     expect(screen.getByText('Now · Not logged yet')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Log Dhuhr as prayed' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Options for Dhuhr' })).toBeTruthy();
     expect(screen.getByLabelText('4 left')).toBeTruthy();
     expect(screen.getByText('Prayed')).toBeTruthy();
     // Dhuhr's time is now, until Asr's
@@ -197,7 +197,7 @@ describe('TD-Today', () => {
     expect((outbox.entries.at(-1)!.vars as { blind?: boolean }).blind).toBeUndefined();
     // In its row, and over the day, which shows it for a moment
     expect(await screen.findAllByText('Prayed')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Take back Dhuhr' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Options for Dhuhr' })).toBeTruthy();
     await act(async () => currentToast()!.onAction!());
     // The create was never sent, so the two cancel out
     expect(outbox.pendingCount).toBe(0);
@@ -210,11 +210,11 @@ describe('TD-Today', () => {
     at(new Date(2026, 11, 14, 23, 22));
     mockApi();
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByRole('button', { name: 'Log Isha as prayed' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Options for Isha' })).toBeTruthy();
     expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     expect(screen.queryByText(/^in \d/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Isha: Now' })));
-    expect(await screen.findByRole('button', { name: 'Take back Isha' })).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: 'Isha: Prayed' })).toBeTruthy();
     expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     // Late, and one of five done: what was done is said, and not what wasn't
     expect(screen.getByLabelText('1 done today')).toBeTruthy();
@@ -328,6 +328,16 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Add a task' })));
     expect(await screen.findByLabelText('Task')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('adds a task from the top of the page, and shows where it goes', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 3:42 PM');
+    expect(screen.getByRole('radio', { name: /^Routine/ })).toBeChecked();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Task, add one' })));
+    expect(await screen.findByLabelText('Task')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Tasks/, includeHiddenElements: true })).toBeChecked();
   });
 
   it('TD-Offline: the toast says it is saved on this device', async () => {
