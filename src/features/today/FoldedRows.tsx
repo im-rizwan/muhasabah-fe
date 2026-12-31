@@ -16,15 +16,19 @@ export interface FoldedRowsProps {
   label: string;
   /** Something stands above the first row in the same card. */
   under?: boolean;
+  /** What was done before they came stands with the rest, in its place: on a day gone by it is what they came to see. */
+  doneToo?: boolean;
   /** Rows of another kind after them, each told whether it needs a line above it. */
   after?: (divider: boolean) => ReactNode;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 /** A short list to tick off in a card, with the rest of it, and what was done already, one press away (fold.ts). */
-export function FoldedRows({ items, show, ready, day, label, under = false, after }: FoldedRowsProps) {
+export function FoldedRows({ items, show, ready, day, label, under = false, doneToo = false, after }: FoldedRowsProps) {
   const [open, setOpen] = useState(false);
   const arrival = useSteady(arrivalOf(items), ready, day);
-  const { first, hidden, behind } = folded(items, arrival, show);
+  const { first, hidden, behind } = folded(items, doneToo ? { ...arrival, done: NONE } : arrival, show);
   const shown = open ? [...first, ...hidden, ...behind] : first;
   const more = hidden.length + behind.length > 0;
   const done = behind.length ? `${behind.length} done` : undefined;

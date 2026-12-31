@@ -8,16 +8,16 @@ import type { AlsoTodayRow } from './also-today';
 import { SEE_ROUTES } from './routes';
 
 /** The end of Today: anything there is no place for above, and what was logged so far, to see and to change. */
-export function LogElse({ rows, first, onLog }: { rows: readonly AlsoTodayRow[]; /** Nothing was ever logged. */ first: boolean; onLog: () => void }) {
+export function LogElse({ rows, title, logged = 'Logged today', onLog }: { rows: readonly AlsoTodayRow[]; title: string; logged?: string; onLog: () => void }) {
   const styles = useStyles();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.card} testID="log-else">
-      <ListRow icon="plus" title={first ? 'Log something' : 'Log something else'} subtitle="Dhikr, a fast, giving, study, sleep and more" chevron onPress={onLog} />
+      <ListRow icon="plus" title={title} subtitle="A fast, giving, study, sleep and more" chevron onPress={onLog} />
       {rows.length ? (
         <>
-          <FoldRow title="Logged today" subtitle={open ? undefined : rows.map((r) => r.title).join(', ')} value={String(rows.length)} open={open} onPress={() => setOpen(!open)} divider />
+          <FoldRow title={logged} subtitle={open ? undefined : rows.map((r) => r.title).join(', ')} value={String(rows.length)} open={open} onPress={() => setOpen(!open)} divider />
           {open ? rows.map((r) => <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} divider />) : null}
         </>
       ) : null}

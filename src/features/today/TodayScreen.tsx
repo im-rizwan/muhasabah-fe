@@ -45,7 +45,8 @@ import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, useTheme } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
-import { alsoTodayRows, loggedAnything } from './also-today';
+import { alsoTodayRows, loggedAnything, versesOf } from './also-today';
+import { DayPage } from './DayPage';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { DayTabs, opensOn, type DayTab } from './DayTabs';
 import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayPiece, type DayThing } from './day-pieces';
@@ -69,11 +70,13 @@ import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayer
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
+import { useLeftFor } from './useLeftFor';
 import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, type LogTarget } from './routes';
 import { PAGE_MOVES } from '@/utils/page-moves';
+import { withDay } from '@/features/shared/logDay';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
 
@@ -222,7 +225,10 @@ export function TodayScreen() {
   const shown = look.of === today ? look.day : today;
   const level = look.of === today ? look.level : 0;
   const lookAt = (to: { day?: string; level?: ZoomLevel }) => setLook((l) => ({ of: today, day: to.day ?? (l.of === today ? l.day : today), level: to.level ?? (l.of === today ? l.level : 0) }));
-  useFocusEffect(useCallback(() => () => setLook({ of: '', day: '', level: 0 }), []));
+  const lookToday = useCallback(() => setLook({ of: '', day: '', level: 0 }), []);
+  useFocusEffect(useCallback(() => lookToday, [lookToday]));
+  // Opened again after a while, the app is about today: nobody logs on another day by mistake
+  useLeftFor(60_000, lookToday);
   // Another day's things, and the weeks, are read once this page has settled: Today never waits for them
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -234,16 +240,19 @@ export function TodayScreen() {
   const oldest = accountStart ?? today;
   const [past, setPast] = useState<PastPieces | null>(null);
   const pastDay = shown === today ? yesterday : shown;
-  const pastPieces = past && past.day === pastDay ? past.pieces : null;
+  const pastThings = past && past.day === pastDay ? past : null;
+  const pastPieces = pastThings?.pieces ?? null;
+  const elsewhen = shown !== today;
   const cells = useWeeks(today, routine.calendar, settled, level > 0);
   // What was logged a moment ago is on its day in the weeks too
   useEffect(() => {
     if (level > 0) void queryClient.invalidateQueries({ queryKey: rhythmKeys.range(weeksFrom(today), today) });
   }, [level, queryClient, today]);
   const go = (target: LogTarget) => {
-    // Planned right here; the others open their own log sheet
+    // Planned right here; the others open their own log sheet, for the day the page shows
     if (target === 'task') plan.addTask();
     else if (target === 'intention') plan.startHold();
+    else if (elsewhen) router.push(withDay(LOG_ROUTES[target], shown));
     else router.push(LOG_ROUTES[target]);
   };
 
@@ -255,6 +264,7 @@ export function TodayScreen() {
   const opening = useSteady(opensOn(tasksLeft), tasksKnown, today);
   const [chosen, setChosen] = useState<{ of: string; tab: DayTab } | null>(null);
   const tab = chosen?.of === today ? chosen.tab : opening;
+  const chooseTab = (next: DayTab) => setChosen({ of: today, tab: next });
 
   // The day couldn't load (failed, or paused offline): the words hold while Try again reads again
   const dayFailed = logs === 'unknown' && (summary.fetchStatus !== 'fetching' || summary.errorUpdateCount > 0);
@@ -271,8 +281,9 @@ export function TodayScreen() {
   // an earlier one left open isn't guessed at, and a second L finds nothing to log
   const current = timesOk ? [...prayers].reverse().find((p) => p.status !== 'upcoming') : undefined;
   const due = logs === 'known' && current?.status === 'open' ? current : null;
+  // While the page shows another day, the key does nothing: its circles are that day's
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
-  useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
+  useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !elsewhen && !!(waiting ?? due));
   // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
   const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   // Until everything that could be said is known, nothing is: it would push the day down once they have begun
@@ -294,7 +305,7 @@ export function TodayScreen() {
             tone: 'return',
             title: 'Welcome back',
             words: 'There is nothing to catch up on. Begin wherever you are.',
-            ...(offer ? { action: `Log ${offer.label}`, onAction: () => logging.log(offer, 'prayed') } : null),
+            ...(offer ? { action: `Log ${offer.label}`, onAction: () => (lookToday(), logging.log(offer, 'prayed')) } : null),
           }
         : null,
       apart ? null : key.note,
@@ -403,7 +414,7 @@ export function TodayScreen() {
       <QuranToday
         place={kept.data?.places[0]}
         part={parts.quran}
-        verses={(summary.data?.quran ?? []).reduce((n, q) => n + (q.versesCount ?? 0), 0)}
+        verses={versesOf(summary.data)}
         ready={partsKnown}
         day={today}
       />
@@ -429,7 +440,7 @@ export function TodayScreen() {
         ) : null}
         <DayTabs
           tab={tab}
-          onTab={(next) => setChosen({ of: today, tab: next })}
+          onTab={chooseTab}
           day={today}
           now={now}
           counts={count.words === 'left'}
@@ -451,7 +462,7 @@ export function TodayScreen() {
   const phoneBlock = () => <ScreenTimeToday />;
   const logBlock = () => (
     <Enter index={i++}>
-      <LogElse rows={rows} first={firstDay && !rows.length} onLog={() => setMoreOpen(true)} />
+      <LogElse rows={rows} title={firstDay && !rows.length ? 'Log something' : 'Log something else'} onLog={() => setMoreOpen(true)} />
     </Enter>
   );
 
@@ -467,7 +478,9 @@ export function TodayScreen() {
       >
         <NoteStrip note={notes.over} onClose={notes.close} gap={theme.space[6]} />
         {slideBlock()}
-        {columns ? (
+        {elsewhen ? (
+          <DayPage day={shown} yesterday={shown === yesterday} past={pastThings} tab={tab} onTab={chooseTab} now={now} columns={columns} onToday={() => lookAt({ day: today, level: 0 })} onLog={() => setMoreOpen(true)} />
+        ) : columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
               {dayBlock()}
@@ -507,6 +520,7 @@ export function TodayScreen() {
       {settled && !firstDay && pastDay >= oldest ? <PastDay key={pastDay} day={pastDay} onPieces={setPast} /> : null}
       <MoreSheet
         visible={moreOpen}
+        past={elsewhen ? (shown === yesterday ? 'yesterday' : longDay(shown)) : null}
         onClose={() => setMoreOpen(false)}
         onChoose={(target) => {
           pending.current = target;

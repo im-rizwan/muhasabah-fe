@@ -90,3 +90,6 @@ export function loggedAnything(day: DaySummary | undefined): boolean {
   if (!day) return false;
   return Object.entries(day).some(([k, v]) => !NOT_LOGS.includes(k) && Array.isArray(v) && v.length > 0);
 }
+
+/** Verses read, over everything logged that day. */
+export const versesOf = (day: DaySummary | undefined): number => (day?.quran ?? []).reduce((n, q) => n + (q.versesCount ?? 0), 0);

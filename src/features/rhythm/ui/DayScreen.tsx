@@ -30,7 +30,7 @@ import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { alsoTodayRows, loggedAnything } from '@/features/today/also-today';
 import { parseDay } from '@/features/today/date';
-import { LOG_ROUTES, QUICK_TILES, SEE_ROUTES, type LogTarget } from '@/features/today/routes';
+import { LOG_ROUTES, PAST_TILES, SEE_ROUTES, type LogTarget } from '@/features/today/routes';
 import { SalahDay } from '@/features/today/SalahDay';
 import { makeStyles } from '@/theme';
 import { addDays, longDay, yearOf, type Day } from '../dates';
@@ -38,9 +38,6 @@ import { prayersLine, routineLines } from '../dayDetail';
 import { useFirstDayRead, useRhythmToday } from '../queries';
 import { reachedIn } from '../show';
 import { RangeNav } from './parts';
-
-/** What can be added to a day gone by. Dhikr is counted live, and "More" is Today's. */
-const TILES = QUICK_TILES.filter((t) => t.id !== 'dhikr');
 
 export const dayPath = (day: Day) => `/rhythm/day/${day}` as const;
 
@@ -158,7 +155,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
           <SectionTitle>Add to this day</SectionTitle>
           <QuickLog
             label={`Add to ${longDay(day, today)}`}
-            items={TILES}
+            items={PAST_TILES}
             onSelect={(id) => router.push(withDay(LOG_ROUTES[id as LogTarget], day))}
           />
         </View>

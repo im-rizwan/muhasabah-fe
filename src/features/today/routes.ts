@@ -75,6 +75,9 @@ export const QUICK_TILES: { id: LogTarget; icon: IconName; label: string }[] = [
   { id: 'sleep', icon: 'sleep', label: 'Sleep' },
 ];
 
+/** What can be added to a day gone by, on Today and on its page in Rhythm. Dhikr is counted live. */
+export const PAST_TILES = QUICK_TILES.filter((t) => t.id !== 'dhikr');
+
 /** Everything that isn't a tile. */
 export const MORE_LOG: { id: LogTarget; icon: IconName; title: string; subtitle?: string }[] = [
   { id: 'otherPrayer', icon: 'salah', title: 'Another prayer', subtitle: 'Witr, Duha, Tahajjud and more' },

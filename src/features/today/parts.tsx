@@ -8,7 +8,7 @@ import { partOf, partOfList, type TodayPart } from '@/features/routine/ibadah';
 import { routineOn, type DayItem } from '@/features/routine/logic';
 import { RoutineRow } from '@/features/routine/ui/RoutineList';
 import type { RoutineSheets } from '@/features/routine/ui/useRoutineSheets';
-import type { Day } from '@/features/shared/dates';
+import { today as todayOf, weekStart, type Day } from '@/features/shared/dates';
 import type { FoldItem } from './fold';
 
 /** What stands in one part of Today: the routine's things there, then what the person's own lists have for the day. */
@@ -27,15 +27,16 @@ const ownDone = ({ item, logged }: DueRow, day: Day) => !isDue(item, day) || log
  * the Quran by itself and the rest under Routine. Each thing stands in one
  * place only (routine/ibadah.ts says which).
  */
-export function useParts({ today, answer, summary, routine, own }: { today: Day; answer: DaySummary | undefined; /** With what is ticked and not sent yet. */ summary: DaySummary | undefined; routine: RoutineSheets; own: OwnSheets }): Record<TodayPart, PartOfToday> {
+export function useParts({ today, answer, summary, routine, own }: { /** The day the page shows. */ today: Day; answer: DaySummary | undefined; /** With what is ticked and not sent yet. */ summary: DaySummary | undefined; routine: RoutineSheets; own: OwnSheets }): Record<TodayPart, PartOfToday> {
   const resolve = useServerIds();
   const habits = useMemo(() => routineOn(routine.items, today, summary), [routine.items, today, summary]);
+  const thisWeek = weekStart(today) === weekStart(todayOf());
   const things = rowsOn(own.lists, today, answer);
 
   const habit = (row: DayItem): FoldItem => ({
     id: resolve(row.item.id),
     done: row.credit.kept,
-    draw: (divider) => <RoutineRow row={row} thisWeek divider={divider} onMark={() => routine.toggle(row)} onPress={() => routine.openDay(row.item)} />,
+    draw: (divider) => <RoutineRow row={row} thisWeek={thisWeek} divider={divider} onMark={() => routine.toggle(row)} onPress={() => routine.openDay(row.item)} />,
   });
   const thing = (row: DueRow): FoldItem => ({ id: resolve(row.item.id), done: ownDone(row, today), draw: (divider) => <OwnRow row={row} own={own} divider={divider} showList /> });
 
