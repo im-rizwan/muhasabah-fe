@@ -31,7 +31,7 @@ import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePrayerLocations } from './queries';
 
 /** TD-Prayer-detail: the four statuses, worded as the design has them. */
-export const STATUS_OPTIONS: RadioOption<LoggedStatus>[] = [
+const STATUS_OPTIONS: RadioOption<LoggedStatus>[] = [
   { value: 'prayed', label: 'Prayed' },
   { value: 'later', label: 'Prayed later' },
   { value: 'missed', label: 'Not prayed', description: 'Make it up when you can' },
@@ -98,8 +98,6 @@ export interface PrayerLogging {
   onRowPress: (index: number) => void;
   /** Logs one prayer with a status (the return banner's "Log Dhuhr"). */
   log: (prayer: DayPrayer, status: LoggedStatus) => void;
-  /** The same for one that is still open, without a word of its own: gives back what takes it back, or null when it couldn't. For several that are answered together (useSwept). */
-  answer: (index: number, status: LoggedStatus) => (() => void) | null;
   /** The details and add-a-place sheets; render once, anywhere in the screen. */
   sheets: ReactNode;
   /** True from the moment a sheet opens until the last one has gone: the day must not change under it. */
@@ -181,25 +179,6 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
         },
       }
     );
-  };
-
-  const answer = (index: number, status: LoggedStatus) => {
-    const p = prayers[index];
-    if (!p || p.status !== 'open') return null;
-    const id = statusId(status);
-    if (!id) {
-      unavailable();
-      return null;
-    }
-    const statusName = STATUS_TO_API[status] as PrayerStatusName;
-    if (p.log) {
-      const before = p.log;
-      noteChangeOf(before.id);
-      updateM.mutate({ date: day, id: before.id, body: { prayerStatusId: id }, statusName }, { toast: null });
-      return () => void updateM.mutate({ date: day, id: before.id, body: { prayerStatusId: before.prayerStatusId } }, { toast: null });
-    }
-    const { clientId } = logM.mutate({ date: day, prayerName: p.prayerName, prayerStatusId: id, statusName, ...blind }, { toast: null });
-    return () => void clearM.mutate({ date: day, id: clientId }, { toast: null });
   };
 
   const onMark = (index: number) => {
@@ -373,7 +352,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     </>
   );
 
-  return { onMark, onRowPress, log, answer, sheets, sheetOpen: open !== null };
+  return { onMark, onRowPress, log, sheets, sheetOpen: open !== null };
 }
 
 interface DetailsProps {

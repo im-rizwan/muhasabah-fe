@@ -1,10 +1,10 @@
-import { FILL_TRAVEL, GO_AT, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, SIGN, signAt, type Hand, type HandSays } from '../day-hand';
+import { FILL_TRAVEL, GO_AT, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, PULL, SIGN, signAt, TAP_FAR, type Hand, type HandSays } from '../day-hand';
 import { newSim, pieceAt, planOf, tapAt, type PieceState, type SlidePiece, type SlidePlan } from '../day-slide';
 
 const stops = (n: number) => Array.from({ length: n ? n + 1 : 0 }, (_, k) => ({ part: k / n, words: `${k} of ${n}` }));
-const piece = (id: string, over: Partial<SlidePiece> = {}): SlidePiece => ({ id, name: id, prayer: false, state: 'open', amount: 0, words: '', action: id, options: id, stops: stops(1), at: 0, paints: true, moves: true, ...over });
-const prayer = (id: string, state: PieceState) => piece(id, { prayer: true, state, stops: stops(state === 'later' ? 0 : 1), at: state === 'done' ? 1 : 0, paints: false, moves: false });
-const DAY = [prayer('Fajr', 'done'), piece('adhkar', { state: 'done', at: 1, paints: false, moves: false }), piece('walk'), piece('water', { stops: stops(8), at: 2 }), prayer('Dhuhr', 'open'), piece('read', { stops: stops(5) }), piece('call'), prayer('Asr', 'due'), piece('gym'), piece('istighfar', { stops: stops(12) }), prayer('Maghrib', 'later'), piece('sleep'), prayer('Isha', 'later')];
+const piece = (id: string, over: Partial<SlidePiece> = {}): SlidePiece => ({ id, name: id, prayer: false, state: 'open', amount: 0, words: '', action: id, options: id, stops: stops(1), at: 0, moves: true, ...over });
+const prayer = (id: string, state: PieceState) => piece(id, { prayer: true, state, stops: stops(state === 'later' ? 0 : 1), at: state === 'done' ? 1 : 0, moves: false });
+const DAY = [prayer('Fajr', 'done'), piece('adhkar', { state: 'done', at: 1, moves: false }), piece('walk'), piece('water', { stops: stops(8), at: 2 }), prayer('Dhuhr', 'open'), piece('read', { stops: stops(5) }), piece('call'), prayer('Asr', 'due'), piece('gym'), piece('istighfar', { stops: stops(12) }), prayer('Maghrib', 'later'), piece('sleep'), prayer('Isha', 'later')];
 /** As many as a very full day has. */
 const FULL = [...DAY.slice(0, 7), ...Array.from({ length: 8 }, (_, i) => piece(`more${i}`)), ...DAY.slice(7)];
 const WIDTH = 350;
@@ -41,7 +41,7 @@ function finger(plan: SlidePlan, points: Point[], { from = 1000 } = {}): HandSay
 const passes = (h: Hand, to: number, from = 0) => {
   for (let t = from; t <= to; t += 16) handTick(h, plan, t);
 };
-const DOES = ['open', 'fill', 'several', 'move'];
+const DOES = ['open', 'fill', 'move'];
 const did = (said: HandSays[]) => said.filter((s) => DOES.includes(s.word));
 const words = (said: HandSays[]) => [...new Set(said.map((s) => s.word))];
 
@@ -107,16 +107,13 @@ describe('what a finger means', () => {
   it('a prayer is filled the same way, a done one is taken back, and one to come does nothing', () => {
     expect(did(finger(plan, held([x('Asr'), 54], [x('Asr'), 54 - PULL - 6])))).toEqual([{ word: 'fill', k: k('Asr'), n: 1 }]);
     expect(did(finger(plan, held([x('Fajr'), 54], [x('Fajr'), 54 + PULL + 6])))).toEqual([{ word: 'fill', k: 0, n: 0 }]);
-    expect(did(finger(plan, held([x('Isha'), 54], [x('Isha'), -30])))).toEqual([{ word: 'open', k: k('Isha'), n: 0 }]);
+    expect(did(finger(plan, held([x('Isha'), 54], [x('Isha'), -30])))).toEqual([]);
   });
 
-  it('held and sideways paints what it sweeps over, and never a prayer', () => {
+  it('held and sideways slides after all: it names what it passes, and does nothing', () => {
     const said = finger(plan, held([x('walk'), 54], [x('gym'), 60]));
-    expect(did(said)).toEqual([{ word: 'several', k: k('walk'), n: 5, all: ['walk', 'water', 'read', 'call', 'gym'].map((id) => k(id)) }]);
-    // Back again lets go of them, one by one
-    expect(did(finger(plan, held([x('walk'), 54], [x('gym'), 60], [x('water'), 60])))[0]).toMatchObject({ all: [k('walk'), k('water')] });
-    // Off the bar lets go of all
-    expect(did(finger(plan, held([x('walk'), 54], [x('gym'), 60], [x('gym'), 60 + OFF])))).toEqual([]);
+    expect(did(said)).toEqual([]);
+    expect(said.filter((s) => s.word === 'choose').at(-1)!.k).toBe(k('gym'));
   });
 
   it('held and down takes it out of the row, to put it where it lifts', () => {
@@ -243,7 +240,7 @@ describe('what a finger means', () => {
  */
 describe('many hands', () => {
   const MANY = 4000;
-  type Made = { points: Point[]; ok: (said: HandSays[], p: SlidePlan) => boolean };
+  type Made = { points: Point[]; plan?: SlidePlan; ok: (said: HandSays[], p: SlidePlan) => boolean };
   const steady = (r: ReturnType<typeof chance>, points: Point[]): Point[] => points.map(([px, py, t], i) => (i ? [px + r.shake(1.2), py + r.shake(1.2), t] : [px, py, t]));
   const along = (from: [number, number], to: [number, number], start: number, ms: number, rate: number, bend = 0): Point[] => {
     const n = Math.max(2, Math.round(ms / rate));
@@ -260,8 +257,8 @@ describe('many hands', () => {
       [plan, full].forEach((p, d) => {
         const r = chance(97 + d);
         for (let i = 0; i < MANY; i += 1) {
-          const { points, ok } = make(r, p);
-          const said = finger(p, points);
+          const { points, ok, plan: on = p } = make(r, p);
+          const said = finger(on, points);
           if (!ok(said, p)) {
             bad += 1;
             first ||= JSON.stringify({ i, said: said.slice(-4), points: points.filter((_, j) => j % 6 === 0 || j === points.length - 1).map((q) => q.map(Math.round)) });
@@ -289,9 +286,9 @@ describe('many hands', () => {
     const long = Math.abs(to - a);
     // As slow as 5 mm a second; slower than that, a finger that has just come down is at rest
     // A thumb turns round its own joint: the longer the way, the more it bends, and it seldom ends level
-    return { points: steady(r, [[a, y, 0], ...along([a, y], [to, y + r.shake(long * 0.16)], r.in(0, 120), r.in(90, Math.min(1600, long / 0.035)), rate(r), r.in(0, long * 0.13))]), ok: (said) => !did(said).length && said[0]?.word === 'claim' && !words(said).includes('held') };
-    // The slowest of them hardly move for a third of a second, and one in some thousands is taken for held
-  }, 2);
+    return { points: steady(r, [[a, y, 0], ...along([a, y], [to, y + r.shake(long * 0.16)], r.in(0, 120), r.in(90, Math.min(1600, long / 0.035)), rate(r), r.in(0, long * 0.13))]), ok: (said) => !did(said).length && said[0]?.word === 'claim' };
+    // The slowest of them are held first, for they hardly move for a third of a second. They slide after all
+  });
   run('a scroll from the bar is the page’s', (r) => {
     const [px, py] = [r.in(4, WIDTH - 4), r.in(20, 110)];
     const far = r.in(30, 420) * (r.next() < 0.7 ? -1 : 1);
@@ -316,13 +313,13 @@ describe('many hands', () => {
       ok: (said) => only('fill')(said) && did(said)[0]!.k === i && (q.stops.length === 2 || said.filter((s) => s.word === 'step').at(-1)!.n === did(said)[0]!.n),
     };
   });
-  run('held and along only paints, and never a prayer', (r, p) => {
-    const { start, wait, still, i } = holding(r, p, (s) => s.paints, daysOf(p));
+  run('held and along only slides, and does nothing', (r, p) => {
+    const { start, wait, still } = holding(r, p, () => true, daysOf(p));
     const to = start[0] > WIDTH / 2 ? r.in(2, start[0] - 40) : r.in(start[0] + 40, WIDTH - 2);
     const long = Math.abs(to - start[0]);
     return {
       points: steady(r, [[...start, 0], ...still, ...along(start, [to, start[1] + r.shake(long * 0.2)], wait, r.in(150, 1500), rate(r), r.in(0, long * 0.12))]),
-      ok: (said) => only('several')(said) && did(said)[0]!.all!.includes(i) && did(said)[0]!.all!.every((j) => daysOf(p)[j]!.paints),
+      ok: (said) => !did(said).length,
     };
   });
   run('held and down only moves', (r, p) => {
@@ -332,7 +329,49 @@ describe('many hands', () => {
     const ms = r.in(80, 400);
     return {
       points: steady(r, [[...start, 0], ...still, ...along(start, down, wait, ms, rate(r)), ...along(down, to, wait + ms, r.in(150, 1500), rate(r))]),
-      ok: (said) => did(said).length <= 1 && did(said).every((s) => s.word === 'move') && !words(said).some((w) => w === 'step' || w === 'paint'),
+      ok: (said) => did(said).length <= 1 && did(said).every((s) => s.word === 'move') && !words(said).some((w) => w === 'step'),
     };
+  });
+
+  /** A thumb isn't a pencil: its middle rolls by some points while it presses. An iPhone tells of all of it. */
+  const thumb = (r: ReturnType<typeof chance>, [px, py]: [number, number], ms: number, roll: number): Point[] => {
+    const a = r.in(0, 2 * Math.PI);
+    const n = Math.max(3, Math.round(ms / 8.3));
+    return Array.from({ length: n }, (_, i): Point => {
+      const f = (i + 1) / n;
+      const e = roll * (1 - (1 - f) ** 2);
+      return [px + Math.cos(a) * e, py + Math.sin(a) * e, ms * f];
+    });
+  };
+  run('a tap of a rolling thumb opens what it came down on', (r, p) => {
+    const from: [number, number] = [r.in(4, WIDTH - 4), r.in(20, 100)];
+    const on = tapAt(newSim(p, 4), p, from[0], from[1]);
+    return { points: [[...from, 0], ...thumb(r, from, r.in(50, 280), r.in(3, 9.5))], ok: (said) => only('open')(said) && did(said)[0]!.k === on };
+  });
+  run('held by a drifting thumb and pulled on a slant, it does that one, and never goes to another day', (r, p) => {
+    const day = daysOf(p);
+    const both = planOf(day, WIDTH, false, { before: true, after: true });
+    const all = day.map((q, i) => [q, i] as const).filter(([q]) => q.stops.length === 2);
+    const [q, i] = all[Math.floor(r.next() * all.length)]!;
+    const sim = newSim(both, 4);
+    const start: [number, number] = [sim.x[i]! + sim.ww[i]! / 2, r.in(42, 66)];
+    const wait = r.in(HOLD_MS + 130, 900);
+    const still = thumb(r, start, wait, r.in(0, 8));
+    const [hx, hy] = still.at(-1)!;
+    const way = q.at ? 1 : -1;
+    const slant = (r.in(-35, 35) * Math.PI) / 180;
+    const far = r.in(PULL + 16, 130);
+    const to: [number, number] = [hx + Math.sin(slant) * far, hy + way * Math.cos(slant) * far];
+    const ms = r.in(150, 600);
+    return {
+      plan: both,
+      points: steady(r, [[...start, 0], ...still, ...along([hx, hy], to, wait, ms, rate(r)), ...along(to, to, wait + ms, r.in(90, 300), rate(r))]),
+      ok: (said) => only('fill')(said) && did(said)[0]!.k === i && !said.some((w) => w.word === 'roll'),
+    };
+  });
+  run('a very short slip sideways is still a tap', (r) => {
+    const from: [number, number] = [r.in(20, WIDTH - 20), r.in(30, 90)];
+    const by = r.in(10, TAP_FAR - 0.5) * (r.next() < 0.5 ? -1 : 1);
+    return { points: [[...from, 0], ...along(from, [from[0] + by, from[1] + by * 0.2], 0, r.in(60, 220), rate(r))], ok: only('open') };
   });
 });

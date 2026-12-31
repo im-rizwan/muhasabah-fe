@@ -6,7 +6,7 @@ import { PRAYER_LABEL, SLOTS, type DayPrayer } from '../prayers';
 
 const five = (...statuses: PrayerStatus[]) => SLOTS.map(({ slot }, i) => ({ slot, label: PRAYER_LABEL[slot], time: '6:04 PM', status: statuses[i] ?? 'upcoming' }) as DayPrayer);
 const thing = (name: string, part: DayThing['part'] = 'ANY', over: Partial<DayThing> = {}): DayThing => ({ id: name, name, part, amount: 0, done: false, words: null, onPress: () => undefined, onOpen: () => undefined, hand: null, ...over });
-const day = (over: Partial<PiecesInput> = {}) => dayPieces({ day: '2026-12-14', onAnswer: () => null, prayers: five(), words: [], onPrayer: () => undefined, onOpenPrayer: () => undefined, things: [], ...over });
+const day = (over: Partial<PiecesInput> = {}) => dayPieces({ prayers: five(), words: [], onPrayer: () => undefined, onOpenPrayer: () => undefined, things: [], ...over });
 const names = (over: Partial<PiecesInput>) => day(over).map((p) => p.name).join(' ');
 
 describe('the order of the day', () => {
@@ -27,30 +27,13 @@ describe('the order of the day', () => {
   it('begins with last night’s Isha while it can be prayed', () => {
     const onMark = jest.fn();
     const onRowPress = jest.fn();
-    const [isha, fajr] = day({ lastNight: { prayer: five('prayed', 'prayed', 'prayed', 'prayed', 'open')[4]!, onMark, onRowPress, answer: () => null } });
+    const [isha, fajr] = day({ lastNight: { prayer: five('prayed', 'prayed', 'prayed', 'prayed', 'open')[4]!, onMark, onRowPress } });
     expect(isha).toMatchObject({ name: 'Isha, last night', short: 'Isha', state: 'due', words: 'Not logged yet', action: 'Log Isha as prayed' });
     isha!.onPress();
     expect(onMark).toHaveBeenCalled();
     isha!.onOpen();
     expect(onRowPress).toHaveBeenCalledTimes(1);
     expect(fajr!.name).toBe('Fajr');
-  });
-});
-
-describe('what a sweep picks up', () => {
-  const answered = jest.fn((_index: number, _status: string) => null);
-  const all = day({ prayers: five('prayed', 'missed', 'open', 'open'), words: [{ due: false }, { due: false }, { due: false }, { due: true }], onAnswer: answered });
-
-  it('is a prayer whose time has come and that isn’t logged, and no other', () => {
-    expect(all.filter((p) => p.paints).map((p) => p.name)).toEqual(['Asr', 'Maghrib']);
-    expect(all.filter((p) => p.answer).map((p) => p.name)).toEqual(['Asr', 'Maghrib']);
-  });
-
-  it('never logs it: a prayer has nothing that does it in one go, only an answer', () => {
-    expect(all.every((p) => p.to === null)).toBe(true);
-    expect(answered).not.toHaveBeenCalled();
-    all[2]!.answer!('later');
-    expect(answered).toHaveBeenCalledWith(2, 'later');
   });
 });
 

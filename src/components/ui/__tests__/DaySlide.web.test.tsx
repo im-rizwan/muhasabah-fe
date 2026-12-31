@@ -8,7 +8,7 @@ afterEach(async () => {
   await tearDownWeb();
 });
 
-const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}`, options: `Options for ${name}`, stops: [{ part: 0, words: '' }, { part: 1, words: '' }], at: 0, paints: true, moves: false }));
+const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}`, options: `Options for ${name}`, stops: [{ part: 0, words: '' }, { part: 1, words: '' }], at: 0, moves: false }));
 
 /** On the web it is a slider with keys: the arrows go along the day, Enter opens what it's on, as a tap on it does; so does its name over the bar, the next stop. */
 it('goes by the keyboard', async () => {
@@ -19,7 +19,7 @@ it('goes by the keyboard', async () => {
   const onOpen = jest.fn();
   render(
     <ThemeProvider>
-      <DaySlide pieces={PIECES} onPress={onPress} onOpen={onOpen} onFill={jest.fn()} onSeveral={jest.fn()} onMove={jest.fn()} next={null} count={{ number: 3, words: 'left' }} whole={{ title: '', words: '' }} />
+      <DaySlide pieces={PIECES} onPress={onPress} onOpen={onOpen} onFill={jest.fn()} onMove={jest.fn()} next={null} count={{ number: 3, words: 'left' }} whole={{ title: '', words: '' }} />
     </ThemeProvider>
   );
   const slider = await screen.findByRole('slider', { name: 'Your day' });

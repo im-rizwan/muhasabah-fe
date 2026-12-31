@@ -59,6 +59,8 @@ export interface DaySlideProps<P extends SlidePiece> {
   after?: DayBeside | null;
   /** Beside the count: what else can be done with the bar. */
   more?: ReactNode;
+  /** At the right of the name, while a day's things are shown. */
+  aside?: ReactNode;
   /** The day's things, in the order the day goes. */
   pieces: readonly P[];
   /** The same as pressing its circle in the list. */
@@ -67,8 +69,6 @@ export interface DaySlideProps<P extends SlidePiece> {
   onOpen: (piece: P) => void;
   /** Pulled up or down to one of its stops: "3 of 5 pages". Not for one that is only done or not: that is `onPress`. */
   onFill: (piece: P, stop: number) => void;
-  /** Swept over with a held finger: all of them are done, and one Undo takes them all back. The prayers among them are only picked up: how each was prayed is still to be asked, and nothing here logs one. */
-  onSeveral: (pieces: P[]) => void;
   /** Taken out of the row and put down behind another one, or before them all. For this day only. */
   onMove: (piece: P, after: string | null) => void;
   /** Top left: the prayer that comes next. */
@@ -94,7 +94,7 @@ const WHOLE_LOCK_MS = 1500;
 const WHOLE_BUZZ_MS = 480;
 const SETTLE = Easing.bezier(0.3, 1.7, 0.45, 1);
 /** A name longer than this takes the smaller title, in two lines. */
-const LONG_NAME = 20;
+const LONG_NAME = 16;
 /** The names under the bar grow this far with the system's text; the title over it says the chosen one at any size. */
 const NAMES_GROW = 1.35;
 /** Taller than any piece can get: what fills a piece is drawn whole and moved up in it. */
@@ -114,7 +114,7 @@ const FILL_HEIGHT = 220;
  * where each thing stands, a double tap opens it, and doing it is among its
  * actions.
  */
-export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = null, onToday, waits = false, days = null, onRoll, before = null, after = null, more, onPress, onOpen, onFill, onSeveral, onMove, next, count, whole }: DaySlideProps<P>) {
+export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = null, onToday, waits = false, days = null, onRoll, before = null, after = null, more, aside, onPress, onOpen, onFill, onMove, next, count, whole }: DaySlideProps<P>) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -132,8 +132,6 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
   const [doing, setDoing] = useState<Doing | null>(null);
   /** The weeks are where the words are. */
   const [high, setHigh] = useState(false);
-  /** Done together by one sweep: they are one thing that happened. */
-  const swept = useRef<readonly string[]>([]);
 
   const move = useCallback(
     (id: string) => {
@@ -170,7 +168,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
   };
 
   const hear = (words: readonly Heard[]) => {
-    for (const { word, id, n, all, t0 } of words) {
+    for (const { word, id, n, t0 } of words) {
       const piece = pieces.find((p) => p.id === id);
       const last = piece ? piece.stops.length - 1 : 0;
       if (word === 'day') {
@@ -217,16 +215,6 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
         touched.current = word === 'claim';
         clearTimeout(later.current);
         if (word === 'rest') setDoing(null);
-      } else if (word === 'paint' && n) {
-        haptics.pass();
-        setDoing({ what: 'paint', id, n, all });
-      } else if (word === 'paint') {
-        setDoing({ what: 'paint', id, n });
-      } else if (word === 'several') {
-        const ones = pieces.filter((p) => all?.includes(p.id));
-        swept.current = ones.map((p) => p.id);
-        haptics.mark();
-        onSeveral(ones);
       } else if (!piece) {
         continue;
       } else if (word === 'choose') {
@@ -283,12 +271,8 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
     if (!was) return;
     const changed = pieces.filter((p) => (was.get(p.id) ?? false) !== (p.state === 'done'));
     // Several at once were done elsewhere, or have only just been read
-    const together = changed.length > 1 && changed.every((p) => swept.current.includes(p.id));
-    // Prayers of a sweep change after the rest of it, once they're answered
-    if (together) swept.current = swept.current.filter((id) => !changed.some((p) => p.id === id));
-    if ((changed.length !== 1 && !together) || pieces.filter((p) => !was.has(p.id)).length > 1) return;
-    // Of several the wave runs out from their middle
-    const piece = changed[Math.floor(changed.length / 2)]!;
+    if (changed.length !== 1 || pieces.filter((p) => !was.has(p.id)).length > 1) return;
+    const piece = changed[0]!;
     clearTimeout(later.current);
     setPicked(piece.id);
     setKick({ id: piece.id });
@@ -342,7 +326,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
             </Text>
           </Turn>
         </Called>
-        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : null}
+        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : aside}
       </Dim>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (pieces.length > 0 || days) ? (
@@ -379,13 +363,11 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
   );
 }
 
-/** What a finger is doing: held, pulled to a stop, or sweeping over so many. */
+/** What a finger is doing: held, pulled to a stop, or carrying one elsewhere. */
 interface Doing {
-  what: 'held' | 'fill' | 'paint' | 'carry' | 'beside';
+  what: 'held' | 'fill' | 'carry' | 'beside';
   id: string;
   n: number;
-  /** paint: which ones. */
-  all?: readonly string[];
 }
 
 /** What the hand's reader says, with the piece by its id: its place can change while a word is on its way. */
@@ -394,13 +376,12 @@ interface Heard {
   word: HandWord | 'day' | 'near' | 'high' | 'level' | 'into';
   id: string;
   n: number;
-  all?: string[];
   /** sign: when the finger came down. */
   t0?: number;
 }
 
-const UP_OR_ALONG = (p: SlidePiece): string => {
-  const ways = [p.stops.length > 2 ? 'Up to fill' : 'Up when it’s done', p.paints ? 'along for several' : null, p.moves ? 'down to move it' : null];
+const UP_OR_DOWN = (p: SlidePiece): string => {
+  const ways = [p.stops.length > 2 ? 'Up to fill' : 'Up when it’s done', p.moves ? 'down to move it' : null];
   return ways.filter(Boolean).join(', ');
 };
 
@@ -413,19 +394,14 @@ function placeWords(p: SlidePiece, n: number, pieces: readonly SlidePiece[]): st
 }
 
 /** The words over the bar while a finger does something: what lifting it now would do. */
-function sayDoing({ what, id, n, all }: Doing, pieces: readonly SlidePiece[], beside: Partial<Record<string, DayBeside | null>>): { title: string; words: string } | null {
+function sayDoing({ what, id, n }: Doing, pieces: readonly SlidePiece[], beside: Partial<Record<string, DayBeside | null>>): { title: string; words: string } | null {
   if (what === 'beside') return beside[id] ? { title: beside[id].name, words: n === 3 ? 'Let go to go there' : 'A little further' } : null;
-  if (what === 'paint' && n) {
-    const prayers = pieces.filter((x) => x.prayer && all?.includes(x.id));
-    return { title: `${n} at once`, words: prayers.length ? `Let go, then say how you prayed${prayers.length === 1 ? ` ${prayers[0]!.name}` : ''}` : 'Let go, and they’re done' };
-  }
-  if (what === 'paint') return { title: 'None', words: 'Sweep over what you’ve done' };
   const p = pieces.find((x) => x.id === id);
   if (!p) return null;
   if (what === 'carry') return { title: p.name, words: placeWords(p, n, pieces) };
   const last = p.stops.length - 1;
   if (last < 1) return { title: p.name, words: what === 'held' && p.moves ? 'Down to move it' : p.words };
-  if (what === 'held') return { title: p.name, words: p.at === last ? 'Down to take it back' : p.prayer ? `Up to log it as prayed${p.paints ? ', along for several' : ''}` : UP_OR_ALONG(p) };
+  if (what === 'held') return { title: p.name, words: p.at === last ? 'Down to take it back' : p.prayer ? 'Up to log it as prayed' : UP_OR_DOWN(p) };
   if (last > 1) return { title: p.name, words: p.stops[n]?.words ?? p.words };
   return { title: p.name, words: n === p.at ? p.words : n ? (p.prayer ? 'Let go, and it’s logged as prayed' : 'Let go, and it’s done') : 'Let go, and it’s taken back' };
 }
@@ -457,14 +433,14 @@ interface BarProps {
 /** As long as a day takes to leave. */
 const LEAVES_MS = 700;
 /** What a hand can do while days are shown: go along them, and into one. */
-const quietHand = (width: number, before = false, after = false): HandDay => ({ width, steps: [], at: [], paints: [], moves: [], from: 0, before, after, lead: before ? SIGN : 0, trail: after ? SIGN : 0, quiet: true });
+const quietHand = (width: number, before = false, after = false): HandDay => ({ width, steps: [], at: [], moves: [], from: 0, before, after, lead: before ? SIGN : 0, trail: after ? SIGN : 0, quiet: true });
 /** The page's own margin: what comes in from the side is seen up to the edge of the glass, and no further. */
 const MARGIN = 20;
 /** So far over the bar the weeks begin, and a finger on them is heard. */
 const OVER = 82;
 
 /** All that a plan reads of the pieces. */
-const keyOf = (pieces: readonly SlidePiece[]): string => pieces.map((p) => `${p.id}:${p.state}:${p.amount}:${p.at}/${p.stops.length}:${p.prayer ? 1 : 0}${p.paints ? 1 : 0}${p.moves ? 1 : 0}`).join('|');
+const keyOf = (pieces: readonly SlidePiece[]): string => pieces.map((p) => `${p.id}:${p.state}:${p.amount}:${p.at}/${p.stops.length}:${p.prayer ? 1 : 0}${p.moves ? 1 : 0}`).join('|');
 
 function Bar({ day, waits, days, on, onDayAt, onInto, before: dayBefore, after: dayAfter, pieces, width, chosen, kick, left, title, amount, onChoose, onPress, onOpen, onHear }: BarProps) {
   const theme = useTheme();
@@ -545,7 +521,7 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before: dayBefore, after: 
     const said = heard(s.hand);
     if (!said.length) return;
     const words: Heard[] = [];
-    for (const { word, k, n, all } of said) {
+    for (const { word, k, n } of said) {
       if (word === 'claim') s.manager?.activate();
       if (word === 'leave') {
         s.manager?.fail();
@@ -582,11 +558,9 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before: dayBefore, after: 
       if (word !== 'claim' && word !== 'rest' && word !== 'roll' && word !== 'sign' && word !== 'beside' && now.whole) continue;
       if (word === 'choose' || word === 'held' || word === 'open') s.sel = k;
       if (word === 'fill') keepSim(s, k, now.parts[k]![n] ?? 0);
-      // What a sweep did stays full. A prayer in it was only picked up: it isn't logged, so it doesn't look so
-      if (all && word === 'several') for (const j of all) if (!now.prayer[j]) keepSim(s, j, 1);
       if (word === 'move') putSim(s, n);
       // When the finger that opens came down
-      words.push({ word, id: now.ids[k] ?? '', n: word === 'open' ? s.hand.t0 : n, ...(word === 'sign' ? { t0: s.hand.t0 } : null), ...(all ? { all: all.map((j) => now.ids[j]!) } : null) });
+      words.push({ word, id: now.ids[k] ?? '', n: word === 'open' ? s.hand.t0 : n, ...(word === 'sign' ? { t0: s.hand.t0 } : null) });
     }
     if (words.length) runOnJS(tell)(words);
   }, [sim, planV, tell]);
@@ -980,7 +954,7 @@ function Sign({ way, width, sim, frame }: { way: -1 | 1; width: number } & Movin
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
     const s = seen(sim, frame);
-    const other = s.hand.mode === 'carry' || s.hand.mode === 'paint' || s.hand.mode === 'fill';
+    const other = s.hand.mode === 'carry' || s.hand.mode === 'fill';
     return { opacity: s.zoom.z !== 0 || other ? 0 : Math.max(0, 1 - Math.abs(s.shift) / 36), transform: [{ translateX: (way < 0 ? SIGN_OUT : width - SIGN_SIZE - SIGN_OUT) + s.shift * 0.2 }] };
   });
   return (

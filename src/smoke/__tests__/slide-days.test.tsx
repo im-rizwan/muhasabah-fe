@@ -133,6 +133,8 @@ it('at the end the other day is named and comes in; turned back it stays, let go
   await slideTo(4);
   expect(screen.getByText('Yesterday')).toBeTruthy();
   expect(screen.getByText('Let go to go there')).toBeTruthy();
+  // The page is on today for as long as the finger is down
+  expect(screen.queryByRole('button', { name: 'Back to today' })).toBeNull();
   await act(async () => {
     hand().onTouchesMove(touch([1, 60, 54]), manager);
     await rest(200);
