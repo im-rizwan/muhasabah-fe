@@ -1,0 +1,6 @@
+FAIL iPhone (TypeError: Cannot read properties of undefined (reading 'gx'))
+PASS laptop: dragged (No phone before Fajr let go at 584, stands at 584)
+PASS laptop: the arrow keys move it, and it keeps the focus (Move No phone before Fajr)
+FAIL laptop: and back
+PASS laptop: a finger on the grip is the grip’s, and on a row the page’s
+PASS no errors on the page
