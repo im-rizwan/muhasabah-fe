@@ -326,6 +326,20 @@ it('when the new one can’t be read in full, it stays beside the earlier one', 
   expect(await device.keep.waits()).toMatchObject({ removalDue: DUE });
 });
 
+it('when the earlier one was erased before they pressed it, the new one is their own at once', async () => {
+  const { server } = await lost();
+  const device = await new Device(server).open();
+  expect(device.standing).toBe('locked');
+  server.erase();
+  await device.keep.startAgain();
+  expect(device.state).toMatchObject({ standing: 'open', apart: null, failed: false });
+  await device.keep.firstCode(); // As in every new account
+  expect(server.waits.removalDue).toBeNull();
+  await device.add('my new');
+  await device.keep.send();
+  expect(await (await with_(server, device.state.code!)).has()).toEqual(['new']);
+});
+
 it('signed out by the server, its key opens no way to stop anything', async () => {
   const { device } = await again();
   await device.keep.close();
@@ -399,9 +413,10 @@ it('whatever happens in which order, no entry is lost', async () => {
       }
       const wrong = (why: string) => new Error(`seed ${seed}: device ${i} ${why} ${JSON.stringify({ ...d.state, mine: undefined })}\n${story.join('\n')}`);
       if (d.standing === 'locked') {
-        // Nobody saw the code of the one that took the place
-        if (logged.get(d)!.length) throw wrong('is locked out');
-        continue;
+        // Nobody saw the code of the one that took the place. Starting again brings what this device has along
+        if (!logged.get(d)!.length) continue;
+        await d.keep.startAgain();
+        await d.keep.send();
       }
       if (d.standing !== 'open' || d.state.failed) throw wrong('is not open');
       const has = await d.has();

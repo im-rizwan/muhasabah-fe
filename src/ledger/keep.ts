@@ -1004,7 +1004,8 @@ export class Keep {
     } catch (error) {
       // It said no. Without an answer nobody can tell, and the next exchange finds out
       if (held && isAnswer(error)) await ledger!.turn(() => ledger!.save([{ name: ERASING, json: null }]));
-      if (held || codeOf(error) !== 'REMOVAL_HELD') throw error;
+      // Erased since this device looked: nothing has to wait any more
+      if (held || !['REMOVAL_HELD', 'VAULT_NOT_FOUND'].includes(codeOf(error) ?? '')) throw error;
     }
     if (this.held) {
       await this.clear(rowOf(due));
