@@ -68,7 +68,12 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
 
   // The underline slides to the current tab once the row has been measured; until then the tab draws its own
   const [measured, setMeasured] = useState<Record<string, GlidePlace>>({});
-  const places = useMemo(() => (items.every((i) => measured[i.id]) ? items.map((i) => measured[i.id]!) : null), [items, measured]);
+  // Whoever draws the row can hand it a new list of the same tabs each time
+  const ids = items.map((i) => i.id).join('|');
+  const places = useMemo(() => {
+    const all = ids.split('|').map((id) => measured[id]);
+    return all.every((p) => p !== undefined) ? all : null;
+  }, [ids, measured]);
   const place = places && measured[current];
   const [room, setRoom] = useState({ row: 0, screen: 0 });
   const wider = room.row > room.screen + 1;
