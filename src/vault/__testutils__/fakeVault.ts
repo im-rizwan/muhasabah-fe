@@ -173,6 +173,7 @@ export class FakeAccount {
       }),
     remove: (token) =>
       this.asked('POST /vault/removal', null, () => {
+        if (!this.vault) throw new Refused('VAULT_NOT_FOUND');
         if (!token) {
           if (this.held) throw new Refused('REMOVAL_HELD');
           for (const one of [this, ...this.beside]) if (!one.waits.removalDue) one.waits = { ...one.waits, removalDue: '2027-01-06T10:00:00.000Z', kind: 'vault' };

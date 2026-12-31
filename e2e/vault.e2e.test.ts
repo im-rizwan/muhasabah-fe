@@ -240,6 +240,39 @@ real('the app against the real server', () => {
       expect(await phone.has()).toEqual(['one', 'two']);
     });
 
+    it('someone who started again adds a device the same day, before they have looked at their new code', async () => {
+      await phoneWith('old');
+      const phone = await device();
+      await phone.keep.startAgain();
+      if (!(await besides())) return;
+      expect(phone.state).toMatchObject({ hasKey: true, apart: { own: true } });
+      await phone.add('my new');
+      await phone.keep.send();
+      const { arrival, publicKey } = await shows();
+      await phone.keep.lookAt(publicKey);
+      await phone.keep.letIn(publicKey);
+      const left = await ready(arrival);
+      const phones = tokenStore.get()!;
+      await tokenStore.set((await arrival.enter())!.tokens);
+      const second = await device();
+      expect(await second.keep.unlockScanned(left)).toBe(true);
+      await arrival.end();
+      await second.keep.send();
+      expect(second.state).toMatchObject({ standing: 'open', apart: { own: true, due: expect.any(String) }, failed: false });
+      expect(await second.has()).toEqual(['new']);
+      await second.add('my two');
+      await second.keep.send();
+      await tokenStore.set(phones);
+      await phone.keep.send();
+      expect(await phone.has()).toEqual(['new', 'two']);
+      // And the code that is typed instead of the camera
+      const { code: once } = await phone.keep.leaveKey();
+      const third = await device(true);
+      expect(await third.keep.unlock(once)).toMatchObject({ ok: true });
+      await third.keep.send();
+      expect(await third.has()).toEqual(['new', 'two']);
+    });
+
     it('belongs to the first account that scans it, and stays shut after a no', async () => {
       const { phone } = await phoneWith('one');
       const mine = tokenStore.get()!;
