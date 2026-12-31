@@ -1,0 +1,10 @@
+PASS Today
+PASS says at once that a website can’t remind
+PASS 4 liters can be counted in glasses
+PASS the same ways as on a phone
+PASS and says where they come
+PASS names the phone
+FAIL the habit’s own way
+FAIL press "Times a day, one time more" (Skip to content | Settings | Reminders | What you choose here is on your phone too. | Reminders come from the phone app | A website can’t remind you by itself. They come on your Pixel 9, the way you set them here or there. | How many | One or two | Good morning, and one moment in the evening to log the day | A few | Ab)
+FAIL changed here
+FAIL after signing in anew it is all there
