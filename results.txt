@@ -1,0 +1,13 @@
+bar 1 of Apple’s, Today at (25.0, 795.0, 77.0, 54.0), Quick at (300.0, 795.0, 77.0, 54.0)
+PASS let go on Rhythm, Rhythm opens (Rhythm)
+PASS a tap opens Plan (Plan)
+PASS let go on Worship (Worship)
+let go high over the bar, it is on Today
+PASS glides on the bar, 0 wrong
+FAIL let go on Quick 16 times, 1 wrong (0 opened Quick)
+PASS a tap on Quick opens it (Quick | Quick | Right now | Log | Right now | Log | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Maghrib at 6:04 PM | Salah today)
+Plan’s sections: on 3 after a glide to 3
+PASS Plan’s sections: 18 glides and 6 scrolls, 0 wrong
+Rhythm’s period: on 0 after a glide to 2
+FAIL Rhythm’s period: 18 glides and 6 scrolls, 12 wrong (0: 0 to 1 is 0; 1: 2 to 1 is 0; 3: 0 to 1 is 0; 4: 2 to 1 is 0)
+FAIL the bar is there (Quran | Quran)
