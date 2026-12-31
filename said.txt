@@ -1,0 +1,28 @@
+touch /dev/input/event2
+shot routine
+rows ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water', 'Call one relative']
+== PASS quick drag (quick: No phone before Fajr let go at 1705, stands at 1705)
+== PASS ordinary drag (ordinary: Quran let go at 1705, stands at 1673)
+== PASS slow drag (slow: Istighfar let go at 1673, stands at 1705)
+== PASS slanted drag (slanted: Learn let go at 1705, stands at 1705)
+== PASS straight sideways first drag (straight sideways first: No phone before Fajr let go at 1705, stands at 1705)
+== PASS after a rest drag (after a rest: Quran let go at 1705, stands at 1673)
+== PASS from the edge of the grip drag (from the edge of the grip: Istighfar let go at 1673, stands at 1705)
+== PASS creeping drag (creeping: Learn let go at 1412, stands at 1530)
+== PASS 24 random drags, 0 wrong
+== PASS 12 scrolls that begin on a row move no row and open nothing (Learn Fast Gym Asr Drink water Call one relative)
+== PASS a tap on the grip does nothing
+== PASS a tap on the row opens it
+shot sheet
+== PASS held on the row itself, it lifts too (held on its words: No phone before Fajr let go at 1495, stands at 1495)
+shot at-the-foot
+shot after-the-foot
+== PASS near the foot the page goes on, with the row (['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water'] then ['Everything I say', 'Put something', 'Tidy', 'Isha', 'Morning adhkar'])
+shot at-the-top
+== PASS and near the top it goes back (['Morning adhkar', 'Fajr', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast'])
+film drag
+shot dragged
+routine ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Istighfar', 'Asr', 'Fast', 'Gym', 'Maghrib', 'Drink water', 'Isha']
+shot today
+today ['Morning adhkar: Done', 'No phone before Fajr: Not yet', 'Learn: Not yet, 15 minutes', 'Fast: Not yet', 'Gym: Not yet, 40 minutes', 'Before I sleep: Not yet, 4 adhkar', 'Drink water: Not yet, 8 glasses']
+== PASS Today has the same order (['Morning adhkar', 'No phone before Fajr', 'Learn', 'Fast', 'Gym', 'Drink water'] / ['Morning adhkar', 'No phone before Fajr', 'Learn', 'Fast', 'Gym', 'Drink water'])
