@@ -1,0 +1,5 @@
+FAIL everyday (Error: SyntaxError: Invalid regular expression: missing /
+    at run (file:///home/runner/work/muhasabah-fe/muhasabah-fe/lab/order.mjs:11:159)
+    at async file:///home/runner/work/muhasabah-fe/muhasabah-fe/lab/order.mjs:102:165
+    at async part (file:///home/runner/work/muhasabah-fe/muhasabah-fe/l)
+PASS no errors on the page
