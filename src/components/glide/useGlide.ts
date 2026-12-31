@@ -310,9 +310,11 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', keepsE
   // In a browser a finger that glides would scroll the page after all
   const [node, setNode] = useState<View | null>(null);
   useEffect(() => ownTouches(node, () => hand.value.mode === 'glide'), [node, hand]);
+  // Once it has been measured: before that the phone may not have the view yet, and would keep nothing
+  const measured = enabled;
   useEffect(() => {
-    if (keepsEdges) keepEdgeSwipes(node);
-  }, [keepsEdges, node]);
+    if (keepsEdges && measured) keepEdgeSwipes(node);
+  }, [keepsEdges, measured, node]);
   useEffect(() => {
     const own = spentClick(node);
     clicks.current = own;
