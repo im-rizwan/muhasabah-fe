@@ -1,0 +1,19 @@
+rows ["Morning adhkar@351", "No phone before Fajr@417", "Quran@507", "Istighfar@598", "Learn@690"]
+PASS quick drag (No phone before Fajr let go at 690, stands at 676)
+PASS ordinary drag (Quran let go at 676, stands at 652)
+PASS slow drag (Istighfar let go at 652, stands at 676)
+PASS very slow drag (Learn let go at 505, stands at 495)
+PASS slanted drag (No phone before Fajr let go at 676, stands at 676)
+PASS slow and slanted drag (Learn let go at 676, stands at 676)
+PASS after a rest drag (Quran let go at 676, stands at 652)
+PASS from the edge of the grip drag (Istighfar let go at 652, stands at 676)
+FAIL 16 drags of every kind, 3 wrong (0 Morning adhkar to 200: 321; 7 Istighfar to 219: 318; 14 Quran to 238: 342)
+PASS 8 scrolls that begin on a row move no row and open nothing ( ["Morning adhkar", "No phone before Fajr", "Quran", "Istighfar", "Learn"])
+PASS a tap on the grip does nothing
+PASS a tap on the row opens it
+PASS held on the row itself, it lifts too (No phone before Fajr to 595, stands at 594)
+PASS near the foot the page goes on, with the row (["Morning adhkar", "No phone before Fajr", "Quran", "Istighfar", "Learn"] then ["Morning adhkar"])
+PASS and near the top it goes back (["Morning adhkar", "No phone before Fajr"])
+FILM 1798706522
+routine ["Morning adhkar", "No phone before Fajr", "Quran", "Learn", "Istighfar", "Fast", "Gym"]
+PASS Today has the same order (["Morning adhkar", "No phone before Fajr", "Learn", "Fast", "Gym", "Before I sleep", "Drink water"] / ["Morning adhkar", "No phone before Fajr", "Learn", "Fast", "Gym"])
