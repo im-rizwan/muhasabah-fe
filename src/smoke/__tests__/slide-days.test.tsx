@@ -258,10 +258,12 @@ it('the page follows the bar: another day is named, shows only its own things, a
 
 it('opened again after a while, the app shows today; after a glance elsewhere it still shows the day they were on', async () => {
   const listeners = new Set<(state: AppStateStatus) => void>();
-  const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((type, listener) => {
-    if (type === 'change') listeners.add(listener as (state: AppStateStatus) => void);
-    return { remove: () => listeners.delete(listener as (state: AppStateStatus) => void) } as never;
-  });
+  // Put back by hand: a spy would leave nothing of React Native's own stand-in
+  const own = AppState.addEventListener;
+  AppState.addEventListener = ((type: string, listener: (state: AppStateStatus) => void) => {
+    if (type === 'change') listeners.add(listener);
+    return { remove: () => listeners.delete(listener) };
+  }) as never;
   const appState = (state: AppStateStatus) => [...listeners].forEach((l) => l(state));
   await today();
   await ways('Yesterday');
@@ -276,10 +278,10 @@ it('opened again after a while, the app shows today; after a glance elsewhere it
   await leaveFor(5 * 60_000);
   expect(screen.queryByTestId('day-page')).toBeNull();
   expect(screen.getByText('Salah today')).toBeTruthy();
-  spy.mockRestore();
+  AppState.addEventListener = own;
 });
 
-// The last one: what it stands in for is React Native's own stand-in, which isn't there again afterwards
+// The last one: its spy takes React Native's own stand-in away with it
 it('with reduced motion a pinch steps back too, at once', async () => {
   const still = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await today();

@@ -920,7 +920,7 @@ describe('the parts of the day', () => {
     markUnreachable();
     await act(async () => fireEvent.press(added.getByRole('checkbox', { name: /^Dua: / })));
     expect(added.getAllByRole('checkbox').map((c) => String(c.props.accessibilityLabel).split(':')[0])).toEqual(['Dua', 'Duha', 'Witr']);
-    expect(added.getByText('1 of 5 done')).toBeTruthy();
+    expect(await added.findByText('1 of 5 done')).toBeTruthy();
     await act(async () => fireEvent.press(added.getByRole('button', { name: /^Show 2 more/ })));
     expect(added.getAllByRole('checkbox')).toHaveLength(5);
   });
