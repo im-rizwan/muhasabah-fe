@@ -76,23 +76,34 @@ final class UITests: XCTestCase {
     say("the day: " + words.joined(separator: " | "))
     let open = words.indices.filter { words[$0].contains("When you") }, done = words.indices.filter { words[$0].contains(", Done.") }
     guard !open.isEmpty, !done.isEmpty else { return check("things to do and to undo are there", false) }
-    func left() -> String { said().components(separatedBy: ". ").last ?? "" }
-    let was = left(); var ok = ["tap": 0, "up": 0, "down": 0], of = ok, how: [String] = []
-    for (i, t) in all.enumerated() {
-      let k = t.kind == "tap" ? (i * 7) % 13 : t.kind == "up" ? open[i % open.count] : done[i % done.count]
-      let o = CGPoint(x: Double(f.minX) + mids[k], y: Double(f.minY) + 54), e = playThumb(t.pts.map { [NSNumber(value: Double(o.x) + $0[0]), NSNumber(value: Double(o.y) + $0[1]), NSNumber(value: $0[2])] })
-      if let e, !e.isEmpty { check("a touch can be played", false, e); return }
-      Thread.sleep(forTimeInterval: t.kind == "tap" ? 0.9 : 0.5); of[t.kind]! += 1
-      let sheet = close.exists, right = sheet && app.staticTexts[names[k]].exists
-      if t.kind == "tap" { if right { ok["tap"]! += 1 } else { how.append("tap \(i) on \(names[k]): \(sheet ? "another" : "nothing")") }; shut(); continue }
-      if sheet { how.append("\(t.kind) \(i): a sheet"); shut(); continue }
-      let now = left(), n = { (s: String) in Int(s.components(separatedBy: " ").first ?? "") ?? -1 }
-      let good = t.kind == "up" ? n(now) == n(was) - 1 : n(now) == n(was) + 1
-      if good { ok[t.kind]! += 1 } else { how.append("\(t.kind) \(i) on \(names[k]): \(now)") }
-      if now != was { at(CGFloat(mids[k])).press(forDuration: 0.7, thenDragTo: at(CGFloat(mids[k]), t.kind == "up" ? 160 : -60), withVelocity: .default, thenHoldForDuration: 0.2); Thread.sleep(forTimeInterval: 0.7); shut(); if left() != was { _ = start() } }
-      if app.buttons["Back to today"].exists { how.append("another day"); _ = start() }
+    func left() -> Int { Int((said().components(separatedBy: ". ").last ?? "").components(separatedBy: " ").first ?? "") ?? -1 }
+    let was = left(), y0 = Double(f.minY); var ok = ["tap": 0, "up": 0, "down": 0], of = ok, how: [String] = []
+    func play(_ k: Int, _ pts: [[Double]], look: String = "") -> String {
+      let now = bar.frame, o = CGPoint(x: Double(now.minX) + mids[k], y: Double(now.minY) + 54), path = pts.map { [NSNumber(value: Double(o.x) + $0[0]), NSNumber(value: Double(o.y) + $0[1]), NSNumber(value: $0[2])] }
+      if look.isEmpty { return playThumb(path) ?? "" }
+      var e = ""; let end = expectation(description: "played"); DispatchQueue.global().async { e = playThumb(path) ?? ""; end.fulfill() }
+      Thread.sleep(forTimeInterval: pts.last![2] / 1000 - 0.05); shot(look); wait(for: [end], timeout: 20); return e
     }
-    say("THUMBS \(newer ? "new" : "1.4.0"): " + ["tap", "up", "down"].map { "\($0) \(ok[$0]!) of \(of[$0]!)" }.joined(separator: ", ") + ". " + how.prefix(14).joined(separator: "; "))
+    func reset() { if app.buttons["Undo"].exists { app.buttons["Undo"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.9) }; if left() != was || app.buttons["Back to today"].exists || abs(Double(bar.frame.minY) - y0) > 2 { _ = start() } }
+    if ProcessInfo.processInfo.environment["WHY"] != nil || FileManager.default.fileExists(atPath: "/tmp/lab/why") {
+      func up(_ roll: Double, _ steps: Int, _ way: Double = -1) -> [[Double]] { var p: [[Double]] = [[0, 0, 0]]; for i in 1...steps { let q = Double(i) / Double(steps); p.append([0, roll * (1 - (1 - q) * (1 - q)), 700 * q]) }; for i in 1...24 { let q = Double(i) / 24; p.append([0, roll + way * 100 * q, 700 + 400 * q]) }; p.append([0, roll + way * 100, 1240]); return p }
+      for (name, k, pts) in [("still", 15, up(0, 1)), ("still told often", 15, up(0, 40)), ("roll 4", 15, up(4, 40)), ("roll 8", 15, up(8, 40)), ("roll -8", 15, up(-8, 40)), ("thumb 30", 15, all[30].pts), ("thumb 31", 16, all[31].pts), ("water", 8, up(0, 1)), ("water roll 6", 8, up(6, 40)), ("down still", 10, up(0, 1, 1)), ("down 55", done[1], all[55].pts)] {
+        let e = play(k, pts, look: "why-" + name.replacingOccurrences(of: " ", with: "-")); Thread.sleep(forTimeInterval: 0.8)
+        say("WHY \(name) on \(names[k]): \(said()) | sheet \(close.exists), undo \(app.buttons["Undo"].exists), bar moved \(Int(Double(bar.frame.minY) - y0)) \(e)"); shut(); reset()
+      }
+    }
+    for (i, t) in all.enumerated() {
+      let k = t.kind == "tap" ? (i * 7) % 13 : t.kind == "up" ? open[i % open.count] : done[i % done.count], e = play(k, t.pts)
+      if !e.isEmpty { check("a touch can be played", false, e); return }
+      Thread.sleep(forTimeInterval: t.kind == "tap" ? 0.9 : 0.6); of[t.kind]! += 1
+      let sheet = close.exists, right = sheet && app.staticTexts[names[k]].exists, moved = Int(Double(bar.frame.minY) - y0)
+      if t.kind == "tap" { if right { ok["tap"]! += 1 } else { how.append("tap \(i) on \(names[k]): \(sheet ? "another" : "nothing")") }; shut(); if moved != 0 { how.append("tap \(i) scrolled \(moved)"); reset() }; continue }
+      if sheet { how.append("\(t.kind) \(i): a sheet"); shut(); continue }
+      let now = left()
+      if now == was + (t.kind == "up" ? -1 : 1) { ok[t.kind]! += 1 } else { how.append("\(t.kind) \(i) on \(names[k]): \(now) left, scrolled \(moved)") }
+      if now != was || moved != 0 || app.buttons["Undo"].exists { reset() }
+    }
+    say("THUMBS \(newer ? "new" : "1.4.0"): " + ["tap", "up", "down"].map { "\($0) \(ok[$0]!) of \(of[$0]!)" }.joined(separator: ", ") + ". " + how.prefix(40).joined(separator: "; "))
     shot("after-thumbs")
   }
   func test2Days() {
