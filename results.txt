@@ -1,0 +1,54 @@
+PASS day: 18 pieces, none over another and none past the edge (0, narrowest 9.8, top 102)
+PASS day: nothing wider than the page
+PASS day-dark-360: 18 pieces, none over another and none past the edge (0, narrowest 8.9, top 138)
+PASS day-dark-360: nothing wider than the page
+PASS long: 31 pieces, none over another and none past the edge (0, narrowest 6.1, top 138)
+PASS long: nothing wider than the page
+PASS what is logged is what it showed (4 of 8 glasses)
+PASS Undo empties it
+PASS held and taken along, nothing is done, asked or logged (4 to 4)
+PASS it stands after Maghrib now ({"Fajr":46,"Morning adhkar":70,"Quran":86,"Istighfar":102,"Dhuhr":126,"Learn":146,"Fast":162,"Drink water":178,"Asr":198,"Vitamin D":218,"The white tablet":234,"Water the plants":250,"Maghrib":274,"No phone before Fajr":294,"Before I sleep":310,"Read with the children":326,"Call my mother":342,"Isha":362})
+PASS Undo puts it back
+PASS light: there, on, and back to today (Maghrib at 6:04 PM)
+PASS light: a tap on the sign goes there (Yesterday)
+PASS light yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS light yesterday: nothing wider than the page
+PASS light: and back (Maghrib at 6:04 PM)
+PASS light: today has no sign on the right
+PASS dark: there, on, and back to today (Maghrib at 6:04 PM)
+PASS dark: a tap on the sign goes there (Yesterday)
+PASS dark yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS dark yesterday: nothing wider than the page
+PASS dark: and back (Maghrib at 6:04 PM)
+PASS dark: today has no sign on the right
+FAIL Prayed later is there to press (Maghrib at 6:04 PM / Your day / Asr, Now · Not logged yet. 14 left / )
+PASS a pinch is the week (Seven days)
+PASS another is the weeks (The last five weeks)
+PASS nothing wider than the page
+PASS a tap goes into the day that was named (Friday 27 November, A full day / Friday 27 November)
+PASS that day: 16 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS that day: nothing wider than the page
+PASS and back (Asr, Now · Not logged yet. 14 left)
+PASS out and in again in two moves (Your day)
+FAIL Mark several as done is there to press (Maghrib at 6:04 PM / Your day / Asr, Now · Not logged yet. 14 left / )
+PASS the button goes to the weeks
+PASS with reduced motion the week is there at once
+PASS two fingers on a trackpad: the week (Seven days)
+PASS and the page itself is not zoomed
+PASS the other mouse button does nothing (null)
+FAIL slides do nothing: 60 times, all heard but 0, 2 wrong (a sheet: Quran ; a sheet: Asr)
+PASS slid to the end and let go at once goes to yesterday: 40 times, all heard but 0, 0 wrong
+PASS slid to the first piece stays: 40 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+FAIL holding and letting go off the bar is nothing: 20 times, all heard but 0, 7 wrong (5 done ; 5 done ; 5 done ; 5 done)
+PASS 14 things: slide keeps up on a slow machine (0 / 17 / 50)
+PASS 14 things: zoom keeps up on a slow machine (17 / 17 / 267)
+PASS 14 things: yesterday keeps up on a slow machine (17 / 33 / 183)
+PASS 14 things: sweep keeps up on a slow machine (17 / 33 / 67)
+PASS 22 things: slide keeps up on a slow machine (0 / 33 / 50)
+PASS 22 things: zoom keeps up on a slow machine (17 / 17 / 333)
+PASS 22 things: yesterday keeps up on a slow machine (0 / 33 / 200)
+PASS 22 things: sweep keeps up on a slow machine (0 / 33 / 150)
+PASS no errors on the page
