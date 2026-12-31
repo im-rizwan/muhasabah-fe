@@ -1,0 +1,12 @@
+the day: Fajr, Prayed. 14 left | Morning adhkar, Done. 14 left | No phone before Fajr, When you’re ready. 14 left | Quran, 1 of 2 pages. 14 left | Istighfar, 100 of 300 times. 14 left | Dhuhr, Not logged yet. 14 left | Learn, 15 minutes. 14 left | Fast, When you’re ready. 14 left | Drink water, 8 glasses. 14 left | Asr, Now · Not logged yet. 14 left | Vitamin D, Done. 14 left | The white tablet, 1 of 2. 14 left | Water the plants, Done. 14 left | Maghrib, Begins at 6:04 PM. 14 left | Before I sleep, 4 adhkar. 14 left | Read with the children, When you’re ready. 14 left | Call my mother, When you’re ready. 14 left | Isha, Begins at 7:32 PM. 14 left
+WHY still on Read with the children: Asr, Now · Not logged yet. 13 left | sheet false, undo true, bar moved 0 
+WHY still told often on Read with the children: Asr, Now · Not logged yet. 13 left | sheet false, undo true, bar moved 0 
+WHY roll 4 on Read with the children: Asr, Now · Not logged yet. 13 left | sheet false, undo true, bar moved 0 
+WHY roll 8 on Read with the children: Asr, Now · Not logged yet. 13 left | sheet false, undo true, bar moved 0 
+WHY roll -8 on Read with the children: Asr, Now · Not logged yet. 13 left | sheet false, undo true, bar moved 0 
+WHY thumb 30 on Read with the children: Read with the children, When you’re ready. 14 left | sheet false, undo false, bar moved -96 
+WHY thumb 31 on Call my mother: Asr, Now · Not logged yet. 14 left | sheet false, undo false, bar moved -1434 
+WHY water on Drink water: Drink water, 6 of 8 glasses. 14 left | sheet false, undo true, bar moved 0 
+WHY water roll 6 on Drink water: Drink water, 5 of 8 glasses. 14 left | sheet false, undo true, bar moved 0 
+WHY down still on Vitamin D: Vitamin D, When you’re ready. 15 left | sheet false, undo true, bar moved 0 
+WHY down 55 on Vitamin D: Asr, Now · Not logged yet. 14 left | sheet false, undo false, bar moved 0 
