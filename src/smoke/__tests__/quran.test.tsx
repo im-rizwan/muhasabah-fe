@@ -34,10 +34,10 @@ it('from Worship to the place, to another surah, to a verse found by its words, 
   await waitFor(() => expect(screen.getByLabelText('Words to look for')).toBeTruthy());
 }, 30_000);
 
-it('the Quran habit on Today goes on from the place', async () => {
+it('the Quran’s place on Today goes on from where they stopped', async () => {
   await setUp({ server: 'typical' });
   await openApp('/today');
-  await press(await button(/Carry on from Al-Mulk 16/));
+  await press(await button('Read on, Al-Mulk, verse 16'));
   await verse(67, 16);
 });
 

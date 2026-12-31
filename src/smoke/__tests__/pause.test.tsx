@@ -1,9 +1,7 @@
 import '../__testutils__/mocks';
-import { act, screen, waitFor } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { act, screen, waitFor, within } from '@testing-library/react-native';
 import { DEFAULTS, readSettings, usePauseSettings } from '@/features/pause/settings';
 import type { NativePlan } from '@/features/pause/plan';
-import { closeNote } from '@/features/shared/closed-notes';
 import { openQuick } from '@/features/quick/QuickSheet';
 import { forgetPersonal } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
@@ -212,29 +210,40 @@ it('and when everything they had is erased while they stay: the next change star
   expect(readSettings(useAuthStore.getState().user!.id)).toEqual({ ...DEFAULTS, line: false });
 });
 
-it('is under Quick on a phone that has it, and offered on Today one evening until it’s closed', async () => {
+it('is under Quick, and has its place on Today before anything was allowed: no figure, only what it can do', async () => {
   phone.use = false;
-  jest.setSystemTime(new Date(2026, 11, 14, 19, 0));
   await setUp();
-  await openApp('/settings');
-  // One note a day, and the one about reminders matters more
-  await act(async () => closeNote('reminders', '2026-12-12'));
-  await act(async () => router.push('/today'));
-  await screen.findByText('How long were you on your phone today?');
-  await press(screen.getByRole('button', { name: /^Close/ }));
-  await waitFor(() => expect(screen.queryByText('How long were you on your phone today?')).toBeNull());
+  await openApp('/today');
+  const place = within(await screen.findByTestId('screen-time-today'));
+  place.getByText('How long are you on your phone?');
+  expect(place.queryByText(/\d+ (min|h)/)).toBeNull();
+  // Nothing is asked for until they press it
+  expect(native.use).not.toHaveBeenCalled();
+  expect(native.openUseSettings).not.toHaveBeenCalled();
   // Apple's own bar has no button here to press (quick.test.tsx)
   if (usesSystemGlass()) await act(async () => openQuick());
   else await press(screen.getByRole('button', { name: 'Quick' }));
   await screen.findByRole('button', { name: 'Screen time, How long you use your phone' });
 });
 
-it('looks back at the day in the evening, for someone who set it up: gently, and only at a day with something logged', async () => {
+it('says on Today how long the phone was used, and what they decided', async () => {
   phone.turnedBack = '{"2026-12-14":2}';
-  jest.setSystemTime(new Date(2026, 11, 14, 19, 0));
   await setUp();
   await openApp('/today');
-  await screen.findByText('Looking back at today');
-  screen.getByText('42 min on your phone');
-  screen.getByText('You decided 2 times not to open an app');
+  await screen.findByRole('button', { name: '42 min so far today, on this phone' });
+  await act(async () => usePauseSettings.getState().change({ on: true, apps: { [IG]: 'Instagram' } }));
+  screen.getByText('1 app asks you before it opens');
+  screen.getByText('Twice today you decided not to open one.');
+});
+
+it('can be taken off Today, with a way back at once and later on its own page', async () => {
+  await setUp();
+  await openApp('/today');
+  await press(await screen.findByRole('button', { name: 'Screen time on Today' }));
+  await press(await screen.findByRole('button', { name: 'Take it off Today' }));
+  await waitFor(() => expect(screen.queryByTestId('screen-time-today')).toBeNull());
+  expect(settings().line).toBe(false);
+  await press(await screen.findByRole('button', { name: 'Undo' }));
+  await screen.findByTestId('screen-time-today');
+  expect(settings().line).toBe(true);
 });

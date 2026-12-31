@@ -69,6 +69,8 @@ it('opens the same as the row does, for every kind of thing', async () => {
   for (const [name, words] of Object.entries(row)) {
     await goTo(name);
     const pill = await opens(() => act_('activate'));
+    // The task is under the other tab; the prayers and the Quran stand by themselves
+    await press(await screen.findByRole('radio', { name: name === 'Call home' ? /^Tasks/ : /^Routine/ }));
     const list = await opens(async () => press(screen.getAllByRole('button', { name: words }).at(-1)!));
     expect([name, pill]).toEqual([name, list]);
     expect(pill.length).toBeGreaterThan(1);

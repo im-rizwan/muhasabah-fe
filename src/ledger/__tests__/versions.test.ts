@@ -332,3 +332,18 @@ it('two devices that each turned a version on end with the same days, and one at
   expect(await b.calendar()).toEqual(await a.calendar());
   expect(await b.item(read)).toEqual(await a.item(read));
 });
+
+describe('where a habit stands on Today', () => {
+  it('is kept with the habit, can be left to the app again, and an older phone’s habit has nothing said', async () => {
+    const p = await Person.make();
+    const plain = await p.habit({});
+    const said = await p.habit({ name: 'Visit my parents', ibadah: true });
+    expect([(await p.item(plain)).ibadah, (await p.item(said)).ibadah]).toEqual([undefined, true]);
+    await p.send('PUT', `/routine/items/${plain}`, { ibadah: true });
+    await p.send('PUT', `/routine/items/${said}`, { ibadah: null });
+    expect([(await p.item(plain)).ibadah, (await p.item(said)).ibadah]).toEqual([true, undefined]);
+    // Another change leaves it as it is
+    await p.send('PUT', `/routine/items/${plain}`, { name: 'Read slowly' });
+    expect(await p.item(plain)).toMatchObject({ name: 'Read slowly', ibadah: true });
+  });
+});

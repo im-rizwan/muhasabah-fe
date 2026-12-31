@@ -2,7 +2,7 @@ import type { RoutineItem, RoutineKind } from '@/api/routine';
 import type { OwnList } from '@/api/own';
 
 /**
- * Where a habit stands on Today: with the five prayers ("Your other ibadah"),
+ * Where a habit stands on Today: with the five prayers ("Beyond the five"),
  * with the Quran, or in the routine. The kind says it for most. What someone
  * wrote themselves has no kind to go by, so a few words in its name do, and
  * anyone can move any of them (`RoutineItem.ibadah`, asked in ItemSheet).

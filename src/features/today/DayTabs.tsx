@@ -6,6 +6,7 @@ import { FoldRow } from '@/components/ui/FoldRow';
 import type { IconName } from '@/components/ui/Icon';
 import { ListRow } from '@/components/ui/ListGroup';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Text } from '@/components/ui/Text';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { dayCaption, holdSpanLabel, statusOf } from '@/features/growth/intentions/logic';
 import { useTaskStatuses } from '@/features/growth/intentions/queries';
@@ -45,11 +46,13 @@ export interface DayTabsProps {
     begun: boolean;
     /** What is different about today: a version that is on, or excused days. */
     about: { icon: IconName; title: string; subtitle: string; onPress: () => void } | null;
-    onAdd: () => void;
+    /** Null on a day gone by. */
+    onAdd: (() => void) | null;
   };
   /** Left from the last few days first, then today's. */
   tasks: { all: Task[]; left: number; soon: Task[]; ready: boolean };
-  goals: GoalSheets;
+  /** Null on a day gone by: they are only ever about now, and so is adding to a day. */
+  goals: GoalSheets | null;
   holds: IntentionHold[];
   plan: ReturnType<typeof usePlan>;
 }
@@ -57,6 +60,7 @@ export interface DayTabsProps {
 /** What there is to do beside worship, in one place: the routine, the tasks, and what it all is for. One of the three at a time. */
 export function DayTabs({ tab, onTab, day, now, counts, ready, routine, tasks, goals, holds, plan }: DayTabsProps) {
   const styles = useStyles();
+  const onAdd = routine.onAdd;
   const named = (name: string, left: number) => (counts && left ? `${name} ${left}` : name);
   return (
     <View style={styles.section} testID="day-tabs">
@@ -68,7 +72,7 @@ export function DayTabs({ tab, onTab, day, now, counts, ready, routine, tasks, g
         options={[
           { value: 'routine', label: named('Routine', routine.part.left) },
           { value: 'tasks', label: named('Tasks', tasks.left) },
-          { value: 'goals', label: 'Goals' },
+          ...(goals ? [{ value: 'goals' as const, label: 'Goals' }] : []),
         ]}
       />
       {tab === 'routine' ? (
@@ -83,30 +87,33 @@ export function DayTabs({ tab, onTab, day, now, counts, ready, routine, tasks, g
                 day={day}
                 label="Your routine"
                 under={!!routine.about}
-                after={(divider) => <ListRow icon="plus" title="Add to your routine" tone="action" onPress={routine.onAdd} divider={divider} />}
+                doneToo={!goals}
+                after={onAdd ? (divider) => <ListRow icon="plus" title="Add to your routine" tone="action" onPress={onAdd} divider={divider} /> : undefined}
               />
+              {onAdd || routine.part.items.length ? null : <None>Nothing in your routine that day</None>}
             </View>
           ) : (
             <StartSmallCard />
           )}
-          <AheadLine />
+          {goals ? <AheadLine /> : null}
         </>
       ) : tab === 'tasks' ? (
-        <TasksTab day={day} now={now} tasks={tasks} plan={plan} />
-      ) : (
+        <TasksTab day={day} now={now} tasks={tasks} plan={plan} past={!goals} />
+      ) : goals ? (
         <GoalsTab day={day} goals={goals} holds={holds} plan={plan} />
-      )}
+      ) : null}
     </View>
   );
 }
 
-function TasksTab({ day, now, tasks: { all, soon, ready }, plan }: Pick<DayTabsProps, 'day' | 'now' | 'tasks' | 'plan'>) {
+function TasksTab({ day, now, tasks: { all, soon, ready }, plan, past }: Pick<DayTabsProps, 'day' | 'now' | 'tasks' | 'plan'> & { past: boolean }) {
   const styles = useStyles();
   const resolve = useServerIds();
   const statuses = useTaskStatuses().data;
   const ordered = useTaskOrder(all);
   const [ahead, setAhead] = useState(false);
-  const caption = (t: Task) => dayCaption(dayOf(t.date), now);
+  // The page says which day it is
+  const caption = (t: Task) => (past ? undefined : dayCaption(dayOf(t.date), now));
   const next = soon[0];
   return (
     <View style={styles.card}>
@@ -114,13 +121,14 @@ function TasksTab({ day, now, tasks: { all, soon, ready }, plan }: Pick<DayTabsP
         items={ordered.map((t) => ({
           id: resolve(t.id),
           done: statusOf(t, statuses) === 'done',
-          draw: (divider) => <TaskRow task={t} plan={plan} caption={caption} onOpen={(x) => (dayOf(x.date) < day ? plan.openCarried(x) : plan.openTask(x))} countsToday divider={divider} />,
+          draw: (divider) => <TaskRow task={t} plan={plan} caption={caption} onOpen={(x) => (dayOf(x.date) < day ? plan.openCarried(x) : plan.openTask(x))} countsToday={!past} divider={divider} />,
         }))}
+        doneToo={past}
         show={SHOWN}
         ready={ready}
         day={day}
         label="Tasks"
-        after={(divider) => (
+        after={past ? undefined : (divider) => (
           <>
             {next ? (
               <FoldRow title="Coming up" subtitle={ahead ? undefined : [next.title, caption(next)].filter(Boolean).join(' · ')} value={String(soon.length)} open={ahead} onPress={() => setAhead(!ahead)} divider={divider} />
@@ -136,11 +144,22 @@ function TasksTab({ day, now, tasks: { all, soon, ready }, plan }: Pick<DayTabsP
           </>
         )}
       />
+      {past && !all.length ? <None>No tasks that day</None> : null}
     </View>
   );
 }
 
-function GoalsTab({ day, goals, holds, plan }: Pick<DayTabsProps, 'day' | 'goals' | 'holds' | 'plan'>) {
+/** A tab with nothing in it, on a day gone by. */
+function None({ children }: { children: string }) {
+  const styles = useStyles();
+  return (
+    <Text color="inkMuted" style={styles.none}>
+      {children}
+    </Text>
+  );
+}
+
+function GoalsTab({ day, goals, holds, plan }: Pick<DayTabsProps, 'day' | 'holds' | 'plan'> & { goals: GoalSheets }) {
   const styles = useStyles();
   const shown = goalsForToday(goals.goals, day);
   const more = goals.goals.filter((g) => goalState(g, day) === 'open' && !shown.includes(g)).length;
@@ -161,5 +180,6 @@ function GoalsTab({ day, goals, holds, plan }: Pick<DayTabsProps, 'day' | 'goals
 
 const useStyles = makeStyles((t) => ({
   section: { gap: t.space[2] },
+  none: { paddingVertical: t.space[4], paddingHorizontal: t.space[4] },
   card: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
 }));

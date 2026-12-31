@@ -18,7 +18,7 @@ import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from 
 import { FIND_HREF } from '@/features/quick/go';
 import { GROUPS } from '@/features/quick/places';
 import { SHORTCUTS } from '@/features/quick/shortcuts';
-import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
+import { LOG_ROUTES, PAST_TILES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
 /**
@@ -121,6 +121,9 @@ function topKeys(expression: string): string[] {
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
 const HOMES = [UNLOCK_HREF, '/onboarding/about', '/today'];
 const KNOWN: Record<string, () => string[]> = {
+  // The Quran's place on Today: on from where they stopped, and the three ways beside it
+  "place ? readHref(place) : '/quran/read'": () => [String(readHref({ surah: 18, verse: 10 })), '/quran/read'],
+  'w.href': () => [CHOOSE_HREF, BOOKMARKS_HREF, String(LOG_ROUTES.quran)],
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
   EDIT_PROFILE_HREF: () => [EDIT_PROFILE_HREF],
@@ -148,6 +151,8 @@ const KNOWN: Record<string, () => string[]> = {
   ALL_INTENTIONS_HREF: () => [ALL_INTENTIONS_HREF],
   // The preview build only: opens whatever screen it was started with
   'go as Href': () => [],
+  // While Today shows a day gone by, a log is for that day
+  'withDay(LOG_ROUTES[target], shown)': () => PAST_TILES.map((t) => String(withDay(LOG_ROUTES[t.id], '2026-12-12'))),
   'LOG_ROUTES[target]': () => Object.values(LOG_ROUTES).map(String),
   'withDay(LOG_ROUTES[id as LogTarget], day)': () => QUICK_TILES.map((t) => String(withDay(LOG_ROUTES[t.id], '2026-12-12'))),
   "`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href": () => ['/plan?section=tasks&log=task'],

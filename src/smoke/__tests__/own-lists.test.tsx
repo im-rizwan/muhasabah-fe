@@ -46,7 +46,7 @@ it('a list and the first things in it are made from nothing, and show on Today a
   await settle(200);
   await press(await screen.findByRole('checkbox', { name: 'White tablet: Not yet' }).catch(() => screen.findByLabelText(/^White tablet: /)));
   await settle(200);
-  expect(await screen.findByText('1 of 2 today · Done at 2:00 PM')).toBeTruthy();
+  expect(await screen.findByText('Medicines · 1 of 2 today · Done at 2:00 PM')).toBeTruthy();
 });
 
 it('a measurement keeps its number, is changed, and is taken back with Undo', async () => {

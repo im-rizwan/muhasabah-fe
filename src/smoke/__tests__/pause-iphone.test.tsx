@@ -1,5 +1,6 @@
 import '../__testutils__/mocks';
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import type { ApplePlan } from '@/features/pause/iphone';
 import { usePauseSettings } from '@/features/pause/settings';
 import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
@@ -54,4 +55,20 @@ it('turns on with the first apps they choose, with the prayers, and gives each o
   await waitFor(() => expect(plan().limit).toBe(30));
   await press(screen.getByRole('button', { name: 'Turn all off' }));
   await waitFor(() => expect(plan().on).toBe(false));
+});
+
+it('has its place on Today: what it can do, then that it works, and never a time', async () => {
+  iphone.allowed = false;
+  await setUp();
+  await openApp('/today');
+  const place = async () => within(await screen.findByTestId('screen-time-today'));
+  (await place()).getByText('Do you open some apps without thinking?');
+  expect(apple.ask).not.toHaveBeenCalled();
+  await act(async () => router.push('/settings/pause'));
+  iphone = { ...iphone, allowed: true, chosen: 3, turnedBack: '{"2026-12-14":1}' };
+  await act(async () => router.push('/today'));
+  await waitFor(async () => (await place()).getByText('Your apps ask you first'));
+  (await place()).getByText('Once today you decided not to open one.');
+  (await place()).getByText(/doesn’t tell apps how long you use it/);
+  expect((await place()).queryByText(/\d+ (min|h)/)).toBeNull();
 });

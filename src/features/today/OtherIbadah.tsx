@@ -13,13 +13,13 @@ const SHOWN = 3;
  * A band with a heading of its own stands between the two, so nobody takes
  * what they chose for something that is asked of everyone.
  */
-export function OtherIbadah({ part: { items, left, of }, ready, day }: { part: PartOfToday; ready: boolean; day: Day }) {
+export function OtherIbadah({ part: { items, left, of }, ready, day, past = false }: { part: PartOfToday; ready: boolean; day: Day; /** A day gone by. */ past?: boolean }) {
   const styles = useStyles();
   return (
     <View testID="other-ibadah">
       <View style={styles.band}>
         <Text variant="caption" weight={600} accessibilityRole="header" aria-level={3} style={styles.title}>
-          Your other ibadah
+          Beyond the five
         </Text>
         {of ? (
           <Text variant="caption" color="inkMuted" tabular>
@@ -27,7 +27,7 @@ export function OtherIbadah({ part: { items, left, of }, ready, day }: { part: P
           </Text>
         ) : null}
       </View>
-      <FoldedRows items={items} show={SHOWN} ready={ready} day={day} label="Your other ibadah" under />
+      <FoldedRows items={items} show={SHOWN} ready={ready} day={day} label="Beyond the five" under doneToo={past} />
     </View>
   );
 }
