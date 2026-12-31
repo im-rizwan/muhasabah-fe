@@ -146,7 +146,6 @@ function Landmark({ name }: { name: string }) {
       <Text variant="caption" weight={600} color="inkMuted">
         {name}
       </Text>
-      <View style={styles.rule} />
     </View>
   );
 }
@@ -178,6 +177,6 @@ function Out({ items, onBring }: { items: ReturnType<typeof useRoutineSheets>['i
 
 const useStyles = makeStyles((t) => ({
   rows: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
-  landmark: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: t.space[3], paddingHorizontal: t.space[4], paddingVertical: t.space[1] },
-  rule: { flex: 1, height: 1, backgroundColor: t.colors.line },
+  // A band and no line of its own: the rows under it have theirs
+  landmark: { flex: 1, paddingHorizontal: t.space[4], paddingVertical: t.space[1], backgroundColor: t.colors.surfaceSunken },
 }));
