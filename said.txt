@@ -1,0 +1,4 @@
+PASS it offers every day (Istighfar is after Isha today | Every day | Undo)
+PASS and says that it stays (Istighfar is after Isha every day | Undo)
+PASS and stands there on the Routine page (Morning adhkar,No phone before Fajr,Quran,Learn,Fast,Drink water,Gym,Before I sleep,Istighfar)
+PASS no errors on the page
