@@ -1,5 +1,7 @@
 import type { FivePrayer, RoutineItem, RoutineKind, RoutinePart, RoutineSpan, RoutineStep, RoutineUnit } from '@/api/routine';
 import type { CustomItem } from '@/api/lists';
+import { suggest, waysFor, type Habit, type HabitReminder } from '@/features/reminders/fit';
+import type { ReminderSettings } from '@/features/reminders/settings';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
 import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
@@ -38,6 +40,19 @@ export interface ItemDraft {
   refChosen?: boolean;
   /** It counts by its own name, which joins the person's list when it's saved (useAddFromDraft.ts). */
   newRef?: boolean;
+  /** How it is reminded of; null: with the others. Kept beside the item, not in it (features/reminders). */
+  remind?: HabitReminder | null;
+  /** That was chosen by hand: until then it is what suits the habit, and changes along with it. */
+  remindChosen?: boolean;
+}
+
+/** The habit as a reminder has to know it. */
+export const habitOfDraft = (d: ItemDraft): Habit => ({ kind: d.kind, unit: d.unit, target: d.unit === 'STEPS' ? 1 : d.target, name: d.name, part: d.part, ...(d.word ? { word: d.word } : null) });
+/** What a draft is reminded with: their own choice for as long as it can still be had, or what suits it. */
+export function remindOf(d: ItemDraft, quiet: ReminderSettings['quiet']): HabitReminder | null {
+  const habit = habitOfDraft(d);
+  if (d.remindChosen && d.remind !== undefined && waysFor(habit, quiet).includes(d.remind?.way ?? null)) return d.remind;
+  return suggest(habit, quiet);
 }
 
 export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = [], period: Period = 'none'): ItemDraft {

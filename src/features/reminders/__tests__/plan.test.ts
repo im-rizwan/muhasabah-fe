@@ -163,7 +163,7 @@ describe('late and long nights', () => {
     }
   });
   it('holds nothing but what someone chose themselves inside quiet hours', () => {
-    const { items } = plan({ routine: [QURAN, WALK], config: manual('02:40', '13:10', '17:30', '21:40', '00:20'), times: null }, { habits: { w: '23:15' }, evening: { on: true, at: '22:45' } });
+    const { items } = plan({ routine: [QURAN, WALK], config: manual('02:40', '13:10', '17:30', '21:40', '00:20'), times: null }, { habits: { w: { way: 'TIMES', at: ['23:15'] } }, evening: { on: true, at: '22:45' } });
     const inside = items.filter((x) => clock(x)! >= '22:30' || clock(x)! < '07:00');
     expect(new Set(inside.map((x) => x.id.split('/')[1]))).toEqual(new Set(['habit']));
   });
@@ -221,10 +221,10 @@ describe('the evening', () => {
     const evenings = (items: ReturnType<typeof plan>['items']) => items.filter((i) => i.id.endsWith('/evening') && i.id < '2026-12-28' && JSON.stringify(i).includes('Walk')).map((i) => i.id.slice(8, 10));
     // Tuesday 22 December: from Friday on, every day that is left is needed for three
     expect(evenings(plan({ routine: [gym] }).items)).toEqual(['25', '26', '27']);
-    expect(plan({ routine: [gym] }, { habits: { w: '17:00' } }).items.filter((i) => i.id.endsWith('/habit/w') && i.id < '2026-12-28')).toHaveLength(6);
+    expect(plan({ routine: [gym] }, { habits: { w: { way: 'TIMES', at: ['17:00'] } } }).items.filter((i) => i.id.endsWith('/habit/w') && i.id < '2026-12-28')).toHaveLength(6);
   });
   it('leaves a habit with its own time out of the evening', () => {
-    const { items } = plan({ routine: [QURAN, WALK] }, { habits: { q: '06:15' } });
+    const { items } = plan({ routine: [QURAN, WALK] }, { habits: { q: { way: 'TIMES', at: ['06:15'] } } });
     expect(of(items, '2026-12-23/habit/q')).toMatchObject({ at: '2026-12-23T06:15', title: 'Quran' });
     expect(of(items, '2026-12-23/evening')!.body).toBe('Walk. Is it done?');
   });
@@ -245,7 +245,7 @@ describe('someone who has gone quiet', () => {
 
 describe('private, paused and off', () => {
   it('names nothing at all in private', () => {
-    const { items } = plan({ routine: [QURAN, WALK, CALL] }, { discreet: true, habits: { q: '18:40' } });
+    const { items } = plan({ routine: [QURAN, WALK, CALL] }, { discreet: true, habits: { q: { way: 'TIMES', at: ['18:40'] } } });
     const seen = JSON.stringify(items.map(({ title, body, actions, said, nudge, changed }) => ({ title, body, actions: actions.map((a) => a.title), said: Object.values(said ?? {}), nudge: nudge && [nudge.title, nudge.body, nudge.actions.map((a) => a.title), Object.values(nudge.said ?? {})], changed })));
     expect(seen).not.toMatch(/Fajr|Dhuhr|Asr|Maghrib|Isha|Jumu|Quran|Walk|Call|pray/i);
   });
@@ -262,7 +262,7 @@ describe('private, paused and off', () => {
 });
 
 it('gives the phone things it can carry out: every id once, in range, with a known channel and at most three buttons', () => {
-  const { items } = plan({ routine: [QURAN, WALK, CALL] }, { habits: { q: '18:40' } });
+  const { items } = plan({ routine: [QURAN, WALK, CALL] }, { habits: { q: { way: 'TIMES', at: ['18:40'] } } });
   expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
   const channels = CHANNELS.map((c) => c.id as string);
   for (const x of items) {
@@ -303,7 +303,7 @@ it('says nothing of a fast on Eid, also with a time of its own and so many times
   const now = new Date(2027, 2, 5, 14, 0);
   for (const over of [{}, { perWeek: 6 }, { every: { days: 2, from: '2027-03-05' } }] as Partial<RoutineSpan>[]) {
     const fast = habit('f', 'Fast', { kind: 'FASTING', spans: [span({ unit: 'TIMES', target: 1, ...over })] });
-    const { items } = plan({ now, routine: [fast] }, { habits: { f: '20:00' } });
+    const { items } = plan({ now, routine: [fast] }, { habits: { f: { way: 'TIMES', at: ['20:00'] } } });
     const days = items.filter((x) => JSON.stringify([x.title, x.body, x.about]).includes('Fast') || x.about.some((a) => a.endsWith('/habit/f'))).map((x) => x.at.slice(0, 10));
     expect(days).toContain('2027-03-11');
     expect(days.filter((d) => d === '2027-03-09' || d === '2027-03-10')).toEqual([]);
