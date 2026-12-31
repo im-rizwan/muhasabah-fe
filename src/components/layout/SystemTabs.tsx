@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { native as feel } from '../../../modules/tab-feel';
-import { QUICK, TABS, TAB_TEMPLATE_ICONS } from './tabs';
+import { QUICK, QUICK_ROUND, TABS, TAB_TEMPLATE_ICONS } from './tabs';
 
 /**
  * TabScreen already pads its content by the safe area, on every platform. Left
@@ -55,9 +55,11 @@ function pressQuick(): void {
  * order, labels and line icons as the capsule; the selected tab is tinted
  * accent; labels stay visible (the bar never minimises); no badges. A press on
  * the open tab returns its stack to the top and scrolls to the top, as the
- * system does. The fifth item is Quick, which is no page: the bar doesn't select
- * it (`disabled`) but still says it was pressed, and that opens the sheet over
- * the page they are on. Content leaves room for the bar from the safe area (TabStack).
+ * system does. The fifth item is Quick, which is no page, so it stands apart from
+ * the four as the capsule's round button does: iOS puts an item with the search
+ * role in a glass circle of its own, whatever its picture and name. The bar
+ * doesn't select it (`disabled`) but still says it was pressed, and that opens
+ * the sheet over the page they are on. Content leaves room for the bar from the safe area (TabStack).
  */
 export function SystemTabs() {
   const theme = useTheme();
@@ -81,8 +83,8 @@ export function SystemTabs() {
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
-      <NativeTabs.Trigger name={QUICK.id} disabled listeners={{ tabPress: pressQuick }} disableAutomaticContentInsets>
-        <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[QUICK.icon]} renderingMode="template" />
+      <NativeTabs.Trigger name={QUICK.id} role="search" accessibilityLabel={QUICK.label} disabled listeners={{ tabPress: pressQuick }} disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon src={QUICK_ROUND[theme.id]} renderingMode="original" />
         <NativeTabs.Trigger.Label>{QUICK.label}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>

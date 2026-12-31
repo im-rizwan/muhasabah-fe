@@ -30,6 +30,10 @@ final class TabWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
   /** The same as in src/components/glide/glide.ts: from here a finger glides, and so far off the bar it is off. */
   private static let glidesFrom: CGFloat = 7
   private static let over: CGFloat = 56
+  /** Further than this from the nearest name is no tab: Quick stands apart, and its circle has no name written on it. */
+  private static let beside: CGFloat = 48
+  /** A finger that lifts further than this from where it came down has not tapped, whatever it lifts from. */
+  private static let taps: CGFloat = 40
   private let tick = UISelectionFeedbackGenerator()
   private var began = CGPoint.zero
   private var on: Int?
@@ -74,7 +78,8 @@ final class TabWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
   }
 
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-    LastFinger.shared.lifted(glided: passed)
+    let far = touches.first.map { abs($0.location(in: view).x - began.x) > Self.taps } ?? false
+    LastFinger.shared.lifted(glided: passed || far)
     state = .failed
   }
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -98,7 +103,7 @@ final class TabWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
       view.subviews.forEach(look)
     }
     look(bar)
-    return nearest
+    return least <= Self.beside ? nearest : nil
   }
 }
 
