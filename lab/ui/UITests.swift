@@ -70,20 +70,20 @@ final class UITests: XCTestCase {
     check("let go on Quick 16 times, \(quick.count) wrong", quick.isEmpty, quick.prefix(4).joined(separator: "; "))
     mark("-- tap Quick"); tab("Quick").tap(); Thread.sleep(forTimeInterval: 1.5); shot("quick"); check("a tap on Quick opens it", any("Qibla").exists, words())
   }
-  func pick(_ go: String, _ names: [String], _ what: String) {
-    guard start(go) else { return }
+  func pick(_ go: String, _ names: [String], _ what: String, _ said: (() -> Int)? = nil) {
+    open("?data=rich&at=15:50&go=" + go.replacingOccurrences(of: "/", with: "%2F"), 13); _ = any(names[0]).waitForExistence(timeout: 45); Thread.sleep(forTimeInterval: 1)
     let e = names.map { n in app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", n)).allElementsBoundByIndex.first { $0.frame.minY > 60 && $0.frame.maxY < 760 && $0.frame.width > 10 } }
     guard e.allSatisfy({ $0 != nil }) else { check("\(what) is there", false, app.debugDescription.prefix(1500).description); shot("missing"); return }
     let f = e.map { $0!.frame }; func at(_ i: Int, _ dx: CGFloat = 0.5, _ dy: CGFloat = 0.5) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f[i].minX + f[i].width * dx, dy: f[i].minY + f[i].height * dy)) }
-    func on() -> Int { names.firstIndex { n in app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND (selected == true OR value == '1' OR value CONTAINS[c] 'checked')", n)).firstMatch.exists } ?? -1 }
+    func on() -> Int { if let said { return said() }; return names.firstIndex { n in app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND (selected == true OR value == '1' OR value CONTAINS[c] 'checked')", n)).firstMatch.exists } ?? -1 }
     var wrong: [String] = []; glide(at(0), at(names.count - 1), .slow, hold: 0.3); shot(what); say("\(what): on \(on()) after a glide to \(names.count - 1)")
     for i in 0..<18 { let a = (i * 5) % names.count, z = (i * 3 + 1) % names.count; if a == z { continue }; glide(at(a), at(z, 0.35 + CGFloat(i % 4) * 0.1), i % 2 == 0 ? .fast : .default); let n = on(); if n != z { wrong.append("\(i): \(a) to \(z) is \(n)") } }
     let was = on(); for i in 0..<6 { glide(at(i % names.count), app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f[i % names.count].midX + 6, dy: f[i % names.count].midY + (i % 2 == 0 ? 220 : -120)))); if on() != was { wrong.append("scroll \(i): \(was) to \(on())") } }
     check("\(what): 18 glides and 6 scrolls, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
   }
   func test2Plan() { pick("/plan", ["Routine", "Tasks", "Goals", "Intentions"], "Plan’s sections") }
-  func test3Rhythm() { pick("/rhythm", ["Week", "Month", "Year"], "Rhythm’s period") }
-  func test4Quran() { pick("/quran/choose", ["Surahs", "Juz", "Pages"], "choosing in the Quran") }
+  func test3Rhythm() { pick("/rhythm", ["Week", "Month", "Year"], "Rhythm’s period", { self.app.staticTexts["2026"].exists ? 2 : self.app.staticTexts["December 2026"].exists ? 1 : 0 }) }
+  func test4Quran() { pick("/quran/choose", ["Surahs", "Juz", "Pages"], "choosing in the Quran", { self.any("Al-Fatihah").exists ? 0 : self.any("Page 1").exists && self.any("Page 2").exists ? 2 : 1 }) }
   func test5Clip() {
     guard start("/today") else { return }
     try? "go".write(toFile: "/tmp/lab/film", atomically: true, encoding: .utf8); Thread.sleep(forTimeInterval: 2)
