@@ -45,7 +45,7 @@ import { OwnDay } from '@/features/own/ui/OwnLists';
 import { useOwnSheets } from '@/features/own/ui/useOwnSheets';
 import { rowsOn } from '@/features/own/logic';
 import { PAUSE_HREF } from '@/features/navigation';
-import { canPause } from '@/features/pause/phone';
+import { canPause, useCanPause } from '@/features/pause/phone';
 import { isEvening as looksBack, LookBack, screenTimeNote, usePhoneDay } from '@/features/pause/ui/LookBack';
 import { closeNote } from '@/features/shared/closed-notes';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -278,8 +278,9 @@ export function TodayScreen() {
   const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   // Until everything that could be said is known, nothing is: it would push the day down once they have begun
   // Undefined while it's being read. Null for someone who hasn't set screen time up, or whose phone can't
-  const phone = usePhoneDay(canPause && looksBack(now));
-  const phoneRead = !canPause || !looksBack(now) || phone !== undefined;
+  const hasPause = useCanPause();
+  const phone = usePhoneDay(hasPause && looksBack(now));
+  const phoneRead = !hasPause || !looksBack(now) || phone !== undefined;
   const allKnown = phoneRead && logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
   const returning = useSteady(back, allKnown, today);
   const offer = returning ? nextOpen(prayers) : null;
@@ -319,7 +320,7 @@ export function TodayScreen() {
         : null,
       // Nobody is offered anything on their first day, or on the day they come back
       timesOk && !firstDay && !returning ? (reminderOffer ?? reminderNews) : null,
-      phone === null && !firstDay && !returning
+      canPause && phone === null && !firstDay && !returning
         ? {
             id: SCREEN_TIME,
             icon: 'phone',

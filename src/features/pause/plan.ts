@@ -66,6 +66,10 @@ export function cardsFor({ offer, dhikr, words }: Pick<PauseSettings, 'offer' | 
 
 const limitTitle = (minutes: number) => LIMIT_TITLE[minutes === 60 ? 'one' : 'many'].replace('{time}', longTime(minutes));
 
+/** The limits with what their page says. */
+export const limitsOf = ({ limits }: Pick<PauseSettings, 'limits'>): Record<string, { minutes: number; title: string }> =>
+  Object.fromEntries(Object.entries(limits).map(([id, minutes]) => [id, { minutes, title: limitTitle(minutes) }]));
+
 export const planFrom = (s: PauseSettings, prayers: PrayerKnown | null = null): NativePlan => ({
   on: s.on,
   apps: s.apps,

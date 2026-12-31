@@ -13,13 +13,18 @@ export const APP_NAME = 'Muhasabah';
 export const FEATURE = 'Screen time';
 /** Its line where it stands in a list. */
 export const FEATURE_LINE = 'How long you use your phone';
-export const FEATURE_LINE_IPHONE = 'Asks you before an app opens';
+/** For someone who has only the older question, through an automation in Shortcuts. */
+export const FEATURE_LINE_OLDER = 'Asks you before an app opens';
+
+/**
+ * Whether the iPhone app has this. Apple has to approve it first, for the app and each of its four parts
+ * (docs/PAUSE_APPLE.md). The switch is `screenTime` in app.json; this one goes with it, for the website's words,
+ * and a test holds the two together.
+ */
+export const IPHONE_HAS_IT = false;
 
 /** On Today, one evening, for someone who hasn't set it up: closed or looked at, it never comes back. */
-export const NOTE = {
-  android: { title: 'How long were you on your phone today?', words: 'See it here, and get help with the apps that take too much.', action: 'Take a look' },
-  iphone: { title: 'Do you open some apps without thinking?', words: 'Muhasabah can ask you first. Then you choose.', action: 'Take a look' },
-} as const;
+export const NOTE = { title: 'How long were you on your phone today?', words: 'See it here, and get help with the apps that take too much.', action: 'Take a look' } as const;
 
 /** The page before an app. */
 export const PAUSE = {
@@ -65,24 +70,25 @@ export const PRAYER = { in: 'It’s time for {prayer}' } as const;
 /** Under a dhikr. It has to stay true: going on never waits for it. */
 export const DHIKR = { once: 'Once, if you’d like to', times: '{n} times, if you’d like to' } as const;
 
-/** Apple's page before an app (only in a build with Apple's Screen Time). Its second button is pressed twice, because it can't count seconds. */
+/** Apple's page before an app, on an iPhone. "Open" is pressed twice there, because the page can't count seconds. */
 export const APPLE = {
-  question: 'Do you want to open this now?',
+  ask: PAUSE.ask,
   leave: PAUSE.leave,
   open: PAUSE.prayer.open,
   openFor: 'For {m} minutes',
   again: 'Press again to open {app}',
   prayFirst: PAUSE.prayer.first,
   prayed: PAUSE.prayer.prayed,
-  limitTitle: 'Your time for {app} today is over',
-  limitBody: 'It opens again tomorrow.',
-  limitLeave: 'Close it',
-  limitLift: 'I need it today',
-  limitWait: 'Press it once more in a minute, and it opens for today.',
-  soon: '5 minutes left of an app you gave a limit',
+  limitBody: PAUSE.limit.body,
+  limitClose: PAUSE.limit.close,
+  limitMore: PAUSE.limit.more,
+  limitMenu: 'More choices',
+  limitChange: PAUSE.limit.change,
+  soon: '5 minutes left today of an app you gave a limit',
+  other: 'this app',
 } as const;
 
-/** More of the iPhone's page before an app, when it comes through Shortcuts. */
+/** More of the page that comes through an automation in Shortcuts. */
 export const SHORTCUT = {
   openYourself: 'Go back to {app}, or open it again. It opens at once now.',
   closed: '{app} stays closed for now',

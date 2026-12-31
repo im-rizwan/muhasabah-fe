@@ -47,7 +47,6 @@ const EXACT: Record<string, string> = {
   '/settings/pause': FEATURE,
   '/settings/pause-apps': 'All apps',
   '/settings/pause-question': 'The question page',
-  '/settings/pause-steps': 'Set up an app',
   '/settings/connection': 'Connection',
   '/settings/lists': 'Choices when you log',
   '/account': 'Account',

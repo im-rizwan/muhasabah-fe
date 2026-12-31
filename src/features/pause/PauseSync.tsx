@@ -12,10 +12,11 @@ import { canPause } from './phone';
 import { Tell } from './Tell';
 import { usePauseSettings } from './settings';
 
-/** The standing notification opens this address, and so does "Change or turn off this limit". */
+/** The standing notification opens this address, and so does "Change or turn off this limit". On an iPhone that only opens the app. */
 const HERE = `muhasabah://${PAUSE_HREF}`;
 let followed = false;
-const asksForPage = async () => (await native?.opened().catch(() => false)) ?? false;
+const phone = native ?? apple;
+const asksForPage = async () => (await phone?.opened().catch(() => false)) ?? false;
 
 /** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the press meant. The address alone can get lost, so the phone's part is asked too. */
 async function follow(): Promise<void> {
@@ -54,13 +55,13 @@ export function PauseSync() {
   const on = usePauseSettings((s) => s.settings.on);
   useEffect(() => usePauseSettings.getState().load(userId), [userId]);
   useEffect(() => {
-    if (!native || !userId) return;
+    if (!phone || !userId) return;
     void follow();
     // And where the phone didn't let it open from there, and they opened Muhasabah themselves
     const sub = AppState.addEventListener('change', (state) => state === 'active' && void asksForPage().then((yes) => yes && router.navigate(PAUSE_HREF)));
     return () => sub.remove();
   }, [userId]);
-  if (!canPause || !user || !loaded) return null;
+  if ((!canPause && !shortcut) || !user || !loaded) return null;
   // Someone's prayers are only looked at for those who turned it on
   return on ? <Knowing user={user} /> : <Tell known={null} />;
 }

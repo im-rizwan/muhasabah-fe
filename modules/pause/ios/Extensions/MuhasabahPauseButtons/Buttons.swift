@@ -10,6 +10,8 @@ final class Buttons: ShieldActionDelegate {
     guard let press = press(action) else { return done(.close) }
     switch PauseShields.settle({ $0.press(press, on: key) }) {
     case .open: done(.none)
+    case .openUs:
+      if #available(iOS 26.5, *) { done(.openParentalControlsApp) } else { done(.close) }
     case .drawAgain: done(.defer)
     case .close, nil: done(.close)
     }

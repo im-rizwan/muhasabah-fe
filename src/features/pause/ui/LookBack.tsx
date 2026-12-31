@@ -5,12 +5,12 @@ import { PAUSE_HREF } from '@/features/navigation';
 import { today } from '@/features/shared/dates';
 import type { DayPrayer } from '@/features/today/prayers';
 import { native, type UseDay } from '../../../../modules/pause';
-import { shortcut } from '../../../../modules/pause/iphone';
+import { apple, shortcut } from '../../../../modules/pause/iphone';
 import { usePauseSettings } from '../settings';
 import { decidedNot, minutesWords, totalOf } from '../usage';
 import { NOTE } from '../words';
 
-export const screenTimeNote = NOTE[native ? 'android' : 'iphone'];
+export const screenTimeNote = NOTE;
 
 /** From this hour on the day is far enough along to look back at it. */
 export const EVENING_FROM = 18;
@@ -30,6 +30,8 @@ async function phoneDay(): Promise<PhoneDay | null> {
     const days = JSON.parse(await native.use(1)) as UseDay[];
     return { minutes: totalOf(days[days.length - 1]), not: decidedNot(status.turnedBack, today()) };
   }
+  const allowed = await apple?.status();
+  if (allowed?.allowed) return { minutes: null, not: decidedNot(allowed.turnedBack, today()) };
   const status = await shortcut?.shortcutStatus();
   return status?.ran ? { minutes: null, not: decidedNot(status.turnedBack, today()) } : null;
 }
@@ -39,7 +41,7 @@ export function usePhoneDay(wanted: boolean): PhoneDay | null | undefined {
   const [day, setDay] = useState<PhoneDay | null | undefined>(undefined);
   useFocusEffect(
     useCallback(() => {
-      if (!wanted || (!native && !shortcut)) return;
+      if (!wanted || (!native && !apple && !shortcut)) return;
       let here = true;
       void phoneDay().then(
         (next) => here && setDay(next),
