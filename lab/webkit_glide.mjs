@@ -1,3 +1,4 @@
+/* eslint-disable */
 /** Gliding in WebKit, Safari's engine, at an iPhone's size. */
 import fs from 'node:fs'; import { webkit, devices } from 'playwright';
 const results = []; let n = 0; const check = (w, ok, x = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} ${w}${x !== '' ? ` (${x})` : ''}`); console.log(results.at(-1)); };

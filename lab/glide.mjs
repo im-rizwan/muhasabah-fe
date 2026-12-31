@@ -1,3 +1,4 @@
+/* eslint-disable */
 /** Gliding along every row of choices, in Chrome under a real finger: touches, films and speed over Chrome's own protocol. */
 import fs from 'node:fs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), results = []; fs.mkdirSync('shots', { recursive: true });

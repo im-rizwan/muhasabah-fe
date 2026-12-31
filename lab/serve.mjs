@@ -1,3 +1,4 @@
+/* eslint-disable */
 /** The test copy as its website serves it, writing down every address it is asked for. */
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const DIST = path.resolve('dist-demo'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
