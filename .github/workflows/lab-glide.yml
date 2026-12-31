@@ -75,7 +75,7 @@ jobs:
           - { mac: macos-26, arch: arm64 }
           - { mac: macos-26-intel, arch: x86_64 }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -125,6 +125,22 @@ jobs:
       - run: node scripts/build-web-demo.mjs
       - uses: actions/upload-artifact@v4
         with: { name: demo, path: dist-demo, retention-days: 2 }
+  tests:
+    if: ${{ contains(github.event.head_commit.message, '[tests]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3, web, glass] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci
+      - run: |
+          case ${{ matrix.part }} in
+            web) npm run test:web -- --ci; npm run typecheck; npm run lint;;
+            glass) SMOKE_GLASS=1 npx jest --ci --testTimeout 15000 src/smoke --testPathIgnorePatterns /node_modules/ glass.test '\.web\.test\.tsx?$';;
+            *) npx jest --ci --shard=${{ matrix.part }}/3;;
+          esac
   browser:
     needs: web
     strategy:

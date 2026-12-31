@@ -137,8 +137,8 @@ def periods():
     check('the periods are there', False, words()[:400])
 def days():
     tap('Earlier days', 3)
-    root = tree(); names = [x.get('content-desc') for x in root.iter('node') if re.match(r'^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,? \d+', x.get('content-desc') or '')] if root is not None else []
-    names = [n for n in names if 'today' not in n and n != names[0]] if len(names) > 7 else names; r = row(names) if len(names) > 3 else None
+    root = tree(); names = [x.get('content-desc') for x in root.iter('node') if re.match(r'^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ ', x.get('content-desc') or '')] if root is not None else []
+    names = names[2:] if len(names) > 7 else names; r = row(names) if len(names) > 3 else None
     if not r: check('the days are there', False, words()[:400])
     return r
 def count_on(name, r, n, extra=None):
@@ -152,7 +152,7 @@ def count_on(name, r, n, extra=None):
             H.down(x, y); H.move((x, y), (x + (60 if x < (L + R) / 2 else -60), y), 6, 11); H.move((x + 60, y), (x + 60, T - 100 * D if T > 1200 else B + 100 * D), 10, 11); H.up(); want, sure = now, True
         else: glide((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(160, 420))); time.sleep(.6); [(shell('input swipe 540 900 540 1900 120'), time.sleep(.5)) for _ in range(2)]; time.sleep(.8); want, sure = now, True
         time.sleep(.55); got = on(ks)
-        if got is None or (sure and got != want): bad.append(f'{i} {kind}: {got} for {want}, was {now}'); shot(f'wrong-{len(bad)}'); print(bad[-1], words()[:200], flush=True)
+        if got is None or (sure and got != want): bad.append(f'{i} {kind} from {round(x)},{round(y)}: {got} for {want}, was {now}'); shot(f'wrong-{len(bad)}'); print(bad[-1], words()[:200], flush=True)
         if got is None: return check(f'{name}: {i} touches, then it was gone', False, bad[-1])
         now = got
     check(f'{name}: {n} random touches, {len(bad)} wrong', not bad, ' ; '.join(bad[:3]))
@@ -184,7 +184,12 @@ def large():
     if r:
         names = [n for n in ('Salah', 'Quran', 'Dhikr', 'Fasts', 'Giving') if there(n, 1)]; r = row(names); glide(mid(r['Salah'][0]), mid(r['Quran'][0]), 16); time.sleep(.6); check('held by the chosen one, a wide row glides', on(names) == 'Quran', on(names)); a = r[names[-1]][0] if names[-1] != 'Quran' else r['Salah'][0]; x, y = mid(a); glide((x, y), (x - 300, y), 14); time.sleep(.8); shot('scrolled'); print('after a scroll', words()[:300])
     r = row(TABS); r and (glide(mid(r['Worship'][0]), mid(r['Plan'][0]), 16), time.sleep(.6), check('the bar glides in large text', on(TABS) == 'Plan', on(TABS))); shot('bar'); shell('settings put system font_scale 1.0'); LOOK = 'light'
-for f in (bar, counted, smooth, sheet, large): section(f)
+def ends():
+    still(True); open_('/today'); r = row(TABS); a, z = r['Today'][0], mid(r['Plan'][0]); bad = []
+    for i in range(16):
+        H.down(*mid(r['Rhythm'][0])); time.sleep(.05); H.up(); time.sleep(.9); x = a[0] + 2 + i * 3; glide((x, mid(a)[1]), z, 5 + i % 4); time.sleep(.6); w = on(TABS); w != 'Plan' and bad.append(f'{x}: {w}')
+    check(f'slides that begin at the bar’s left end: 16 times, {len(bad)} wrong', not bad, ' ; '.join(bad[:4]))
+for f in (ends, bar, counted, smooth, sheet, large): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
