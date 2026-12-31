@@ -32,7 +32,7 @@ export class FakeAccount {
   /** New devices that show a QR code. */
   readonly arrivals = new Map<string, { claim: string; scanned?: boolean; box?: string; vaultId?: string; keyNumber?: number }>();
   /** What the server says about one. */
-  newcomer: Asking = { device: 'Chrome on Windows', near: true };
+  newcomer: Asking = { device: 'Chrome on Windows', near: true, beside: true };
   /** Who the session is for that a new device gets. Null: the phone that let it in is gone. */
   session: AuthResponse | null = { user: { ...PERSON, email: 'a@b.c' }, tokens: { accessToken: 'access', refreshToken: 'refresh' } } as never;
   /** Everything that was ever sent, as text. */

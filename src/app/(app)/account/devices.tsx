@@ -16,11 +16,11 @@ import { toast } from '@/components/ui/Toast';
 import { deviceIcon, lastActive, sortSessions } from '@/features/account/devices';
 import { useSessionsNow } from '@/features/account/sessions';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { useAdding } from '@/features/key/adding';
 import { ADD_DEVICE_HREF } from '@/features/key/home';
 import { useNoCode } from '@/features/key/KeyNeed';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr } from '@/features/navigation';
-import { keep } from '@/ledger/here';
 import { thisDeviceName } from '@/services/user-agent';
 import { makeStyles, size as sizes } from '@/theme';
 
@@ -36,7 +36,7 @@ export default function Devices() {
   const [confirmAll, setConfirmAll] = useState(false);
   const device = thisDeviceName();
   const noCode = useNoCode();
-  const canAdd = keep.state((s) => s.hasKey && (!s.apart || !!s.apart.own));
+  const add = useAdding();
 
   const remove = async (s: Session) => {
     setRemoving(s.id);
@@ -101,7 +101,7 @@ export default function Devices() {
 
         {actionError ? <Notice {...fallbackNotice(actionError)} /> : null}
 
-        {canAdd ? (
+        {add ? (
           <Button variant="secondary" size="lg" block icon="plus" onPress={() => router.push(ADD_DEVICE_HREF)}>
             Add a device
           </Button>

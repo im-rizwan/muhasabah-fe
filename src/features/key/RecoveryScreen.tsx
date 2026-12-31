@@ -19,7 +19,7 @@ import { ADD_DEVICE_HREF } from './home';
 import { ApartNotice, KeyNeedNotice, NoCodeYet, useAskUnseen } from './KeyNeed';
 import { RemovalNotice } from './RemovalSheet';
 import { useConfirmed } from './useConfirmed';
-import { records, WHY } from './words';
+import { dayOf, records, WHY } from './words';
 
 type Shown = { code: string; key: boolean } | null;
 /** What they're about to do, explained first. */
@@ -112,6 +112,7 @@ export function RecoveryScreen() {
         </ListGroup>
         )}
         {apart ? <Earlier due={apart.due} /> : null}
+        {apart ? <Text color="inkMuted">Your new code opens this version of Muhasabah and newer ones. {apart.due ? `Earlier versions know it from ${dayOf(apart.due)} on.` : 'Update the app on your other devices first.'}</Text> : null}
         {hasKey ? (
           <ListGroup footer="Scan the code that your other phone or the browser shows. Or get one here to type there.">
             <ListRow icon="phone" title="Add a device" chevron onPress={() => router.push(ADD_DEVICE_HREF)} />
