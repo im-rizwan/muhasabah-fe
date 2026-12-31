@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
-import { QUICK, TABS, TAB_TEMPLATE_ICONS } from '../tabs';
+import { themeIds } from '@/theme';
+import { QUICK, QUICK_ROUND, TABS, TAB_TEMPLATE_ICONS } from '../tabs';
 
 const root = path.resolve(__dirname, '../../../..');
 
@@ -24,4 +25,11 @@ it('renders the same icons the generator script draws', () => {
   const script = readFileSync(path.join(root, 'scripts/generate-tab-icons.mjs'), 'utf8');
   const listed = script.match(/TAB_ICONS = \[([^\]]+)\]/)?.[1].match(/'([^']+)'/g)?.map((s) => s.slice(1, -1));
   expect(listed).toEqual([...TABS, QUICK].map((t) => t.icon));
+});
+
+it('has Quick’s round picture for every theme, at 54pt in 1x, 2x and 3x', () => {
+  for (const id of themeIds) {
+    expect(QUICK_ROUND[id]).toBeDefined();
+    for (const [suffix, px] of [['', 54], ['@2x', 108], ['@3x', 162]] as const) expect(pngSize(path.join(root, 'assets/tab-icons', `quick-round-${id}${suffix}.png`))).toEqual([px, px]);
+  }
 });
