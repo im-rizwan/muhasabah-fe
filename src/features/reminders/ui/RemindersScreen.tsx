@@ -8,7 +8,6 @@ import { Notice } from '@/components/ui/Notice';
 import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { Text } from '@/components/ui/Text';
 import { EDIT_PROFILE_HREF, goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
 import { useOwnLists } from '@/features/own/queries';

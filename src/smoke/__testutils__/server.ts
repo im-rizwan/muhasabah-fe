@@ -272,7 +272,7 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
       return [];
     case 'GET /reminders':
     case 'PUT /reminders':
-      return { how: null, habits: [], own: [], changed: 0, phones: [] };
+      return { how: null, habits: [], own: [], phones: [] };
     case 'GET /routine/goals':
       return full ? [GOAL] : [];
     case 'GET /tracking/prayers/daily':

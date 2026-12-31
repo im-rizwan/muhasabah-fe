@@ -36,13 +36,12 @@ export function reminderRoutes(desk: Desk): Route[] {
   const record = (): RemindersRecord => ledger.reminders.get(ME) ?? {};
   const view = (): SharedReminders => {
     const { how, things = [], phones = [] } = record();
-    const { changed = 0, ...said } = how ?? {};
+    const { changed: _changed, ...said } = how ?? {};
     const of = (area: 'habit' | 'own') => things.filter((t) => t.dropped === undefined && t[area]).map((t) => ({ id: t.id, reminder: t[area]! }));
     return {
       how: how ? said : null,
       habits: of('habit'),
       own: of('own'),
-      changed: Math.max(changed, 0, ...things.map((t) => t.changed)),
       phones: phones.map(({ id, name, on, seen, changed: at }) => ({ id, name, on, seen, changed: at })),
     };
   };

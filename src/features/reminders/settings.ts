@@ -60,8 +60,6 @@ export interface ReminderSettings {
   joined?: boolean;
   /** They want this phone to differ, so nothing goes either way. */
   apart?: boolean;
-  /** Up to when it has what the others changed, in ms. */
-  stamp?: number;
   /** When reminders were turned on or off here, in ms: what another device says of it holds if it is later. */
   turnedAt?: number;
   /** They were turned off here from another device, by its name. Said once. */
@@ -69,7 +67,7 @@ export interface ReminderSettings {
 }
 
 /** What is about this phone alone. All the rest is the same on each of theirs. */
-const OF_THIS_PHONE = ['on', 'offered', 'told', 'hadCalls', 'since', 'joined', 'apart', 'stamp', 'turnedAt', 'movedTo'] as const;
+const OF_THIS_PHONE = ['on', 'offered', 'told', 'hadCalls', 'since', 'joined', 'apart', 'turnedAt', 'movedTo'] as const;
 export type SharedSettings = Omit<ReminderSettings, (typeof OF_THIS_PHONE)[number]>;
 export function sharedOf(settings: ReminderSettings): SharedSettings {
   const shared: Partial<ReminderSettings> = { ...settings };

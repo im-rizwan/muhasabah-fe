@@ -123,7 +123,9 @@ export function namesOf(phones: readonly Pick<OtherPhone, 'name'>[]): string {
 
 /** They set this phone up before it met the others, and otherwise than those are. Nobody but them can say which it should be. */
 export const hasToChoose = (settings: ReminderSettings, shared: SharedReminders | undefined): boolean =>
-  canRemind && !!shared?.how && !settings.joined && !settings.apart && settings.on && differs(settings, shared);
+  canRemind && !!shared?.how && !settings.joined && !settings.apart && settings.on && !justTurnedOn(settings) && differs(settings, shared);
+/** Turned on here before theirs had come, and nothing more: that is no other way of being reminded. */
+const justTurnedOn = (settings: ReminderSettings): boolean => settings.turnedAt !== undefined && plain(now(settings)) === plain(now(DEFAULTS));
 
 /**
  * Brings this phone and the others together. `ready`: what the server has is
@@ -143,9 +145,11 @@ export function meet(userId: string, shared: SharedReminders, ready: boolean): v
     // A browser keeps nothing of its own, so there is nothing to choose
     if (canRemind && !ready) return;
     if (hasToChoose(settings, shared)) return;
-  } else if (shared.changed <= (settings.stamp ?? 0)) return;
+  }
+  // What was changed here a moment ago is in `shared` already (the queue lays it over), so whatever differs came from another device
   const same = !differs(settings, shared);
-  takeSettings(userId, { ...(same ? null : settingsOf(shared, settings)), joined: true, stamp: shared.changed }, { quiet: same });
+  if (same && settings.joined) return;
+  takeSettings(userId, { ...(same ? null : settingsOf(shared, settings)), joined: true }, { quiet: same });
 }
 
 /** This phone among the others: that it reminds them, or that another one took over. */
@@ -171,7 +175,7 @@ export function mineEverywhere(userId: string): void {
   sendAll(userId);
 }
 export function theirsHere(userId: string, shared: SharedReminders): void {
-  takeSettings(userId, { ...settingsOf(shared, readSettings(userId)), joined: true, apart: undefined, stamp: shared.changed });
+  takeSettings(userId, { ...settingsOf(shared, readSettings(userId)), joined: true, apart: undefined });
 }
 export const stayApart = (userId: string): void => saveSettings(userId, { apart: true });
 

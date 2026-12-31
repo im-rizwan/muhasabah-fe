@@ -23,7 +23,7 @@ function changed(old: SharedReminders, v: ShareVars): SharedReminders {
     return [...kept, ...said.flatMap(({ id, reminder }) => (reminder ? [{ id, reminder }] : []))];
   };
   const phones = v.phone ? [...old.phones.filter((p) => p.id !== v.phone!.id).map((p) => (v.alone && p.on ? { ...p, on: false, changed: v.at } : p)), { ...v.phone, changed: v.at }] : old.phones;
-  return { how: v.how ? { ...old.how, ...v.how } : old.how, habits: rows(old.habits, v.habits), own: rows(old.own, v.own), phones, changed: v.how || v.habits || v.own ? Math.max(v.at, old.changed) : old.changed };
+  return { how: v.how ? { ...old.how, ...v.how } : old.how, habits: rows(old.habits, v.habits), own: rows(old.own, v.own), phones };
 }
 
 /** Into their locked records, and from there to their other devices. */

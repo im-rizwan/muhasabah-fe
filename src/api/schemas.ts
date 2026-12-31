@@ -675,8 +675,6 @@ export const sharedReminders = z.object({
   how: chosen.nullable(),
   habits: z.array(remindRow),
   own: z.array(remindRow),
-  /** When any of these last changed, in ms. */
-  changed: z.number().nonnegative(),
   phones: z.array(z.object({ id: z.string(), name: z.string(), on: z.boolean(), seen: day, changed: z.number() })),
 });
 export type SharedReminders = z.infer<typeof sharedReminders>;

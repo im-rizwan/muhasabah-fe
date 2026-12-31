@@ -129,7 +129,8 @@ describe('in step with the day', () => {
     await press(await screen.findByRole('checkbox', { name: /^Dhuhr: / }));
     await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
     expect(plans.at(-1)!.settled).toEqual(['2026-12-14/ZUHR']);
-    expect(outbox.entries.map((e) => (e.vars as { prayerName: string }).prayerName)).toEqual(['ZUHR']);
+    // Beside it only what goes to their other devices: how they want to be reminded, and that this phone does it
+    expect(outbox.entries.filter((e) => e.kind !== 'reminders.share').map((e) => (e.vars as { prayerName: string }).prayerName)).toEqual(['ZUHR']);
   });
 
   it('takes every reminder away on signing out, and forgets what they were made from', async () => {
