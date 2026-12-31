@@ -34,7 +34,7 @@ const part_ = async () => {
   await go('/settings/reminders'); check('says at once that a website can\u2019t remind', await has(PHONE, 15000) && (await text()).includes('Turn them on in Muhasabah on your phone')); await sleep(600); await shot('settings-none');
   await go('/plan/start'); await press('Add something else', 1200); await press('Drink water', 1200); await shot('water');
   for (let i = 0; i < 4; i++) await press('A count, one glass fewer', 250);
-  const e = await find("What you count"); await wd('POST', `${at}/element/${e}/value`, { text: '\uE010' + '\uE003'.repeat(9) + 'liters' }); await sleep(600);
+  const e = Object.values(await run(`return [...document.querySelectorAll('input')].find((i) => i.value === 'glasses')`))[0]; await wd('POST', `${at}/element/${e}/value`, { text: '\uE010' + '\uE003'.repeat(9) + 'liters' }); await sleep(600);
   check('4 liters can be counted in glasses', await has('Count it as 16 glasses')); await shot('liters'); await press('Count it as 16 glasses'); await into('Reminder'); await sleep(500); await shot('reminder');
   check('the same ways as on a phone', await has('Through the day') && await has('Times a day')); check('and says where they come', (await run('return document.body.innerText')).includes(PHONE)); await into(PHONE); await sleep(300); await shot('reminder-phone-only');
   await press('Done', 1200); await press('Start with this', 4000); await lab('phone', 6000);

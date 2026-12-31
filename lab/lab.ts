@@ -20,7 +20,7 @@ const begin = async () => {
 };
 const go = async (path: string) => { await settled(); router.replace(path as never); };
 /** A code this person has written down, which the second device then asks for. */
-const code = async () => { await keep.firstCode(); await fetch(`http://localhost:3611/code?${keep.state.getState().code}`); await keep.codeSaved(); await keep.send(); };
+const code = async () => { await keep.confirm('Correct-horse-9'); await keep.firstCode(); await fetch(`http://localhost:3611/code?${keep.state.getState().code}`); await keep.codeSaved(); await keep.send(); };
 const WHAT: Record<string, () => Promise<void>> = {
   async in() {
     await login();
