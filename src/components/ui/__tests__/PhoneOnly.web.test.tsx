@@ -27,9 +27,10 @@ it.each([undefined, 'Reminders come from the phone app'])('leads to the app once
   expect(open).toHaveBeenCalledWith('https://example.org/app');
 });
 
-it('stands on the website where a thing of one’s own would have its reminder', () => {
+it('stands on the website under the reminder of a thing of one’s own, which can be set there', () => {
   const reminder = { draft: null, setDraft: jest.fn(), load: jest.fn(), save: jest.fn(), forget: jest.fn() };
   show(<ThingReminder draft={{ when: { days: [] }, perDay: 1 } as never} reminder={reminder} />);
-  expect(screen.getByText('In the phone app you can be reminded on those days.')).toBeTruthy();
-  expect(screen.queryByText('Remind me on those days')).toBeNull();
+  expect(screen.getByText('Reminders come from the phone app, and not from this website. What you choose here is on your phone too.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('switch', { name: 'Remind me on those days' }));
+  expect(reminder.setDraft).toHaveBeenCalledWith({ at: ['08:00'], named: false });
 });

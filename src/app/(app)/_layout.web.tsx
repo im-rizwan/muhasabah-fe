@@ -3,6 +3,7 @@ import { WebShell } from '@/components/web/WebShell';
 import { rememberReturnTo } from '@/features/web/return-to';
 import { ReadingOffer } from '@/features/quran/ui/ReadingOffer';
 import { useGate } from '@/features/key/home';
+import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
 import { useTheme } from '@/theme';
@@ -35,6 +36,8 @@ export default function SignedInLayout() {
       <WebShell>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.canvas }, animation: 'none' }} />
       </WebShell>
+      {/* A website reminds nobody, but how their phones do it is set here too */}
+      <ReminderSync />
       {/* What was read and not answered about yet: the browser's own Back, or the page was closed */}
       <ReadingOffer />
     </>
