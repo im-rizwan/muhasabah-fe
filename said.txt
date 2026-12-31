@@ -1,0 +1,26 @@
+Morning adhkar@177 No phone befor@244 Quran, reading@335 Istighfar@426 Learn@519 Fast@586 Gym@653 Drink water@746 Call one relat@837 Two pages of t@940 Everything I s@1069 Put something @1160 Tidy for ten m@1227
+PASS quick drag (No phone before Fajr let go at 519, stands at 519)
+PASS ordinary drag (Quran, reading slowl let go at 519, stands at 495)
+PASS slow drag (Istighfar let go at 495, stands at 519)
+PASS slanted drag (Learn let go at 519, stands at 519)
+PASS after a rest drag (No phone before Fajr let go at 519, stands at 519)
+PASS from the edge of the grip drag (Quran, reading slowl let go at 519, stands at 495)
+PASS 40 drags of every kind, 0 wrong
+PASS 20 scrolls that begin on a row move no row and open nothing
+PASS a tap on the grip does nothing
+PASS a tap on the row opens it (Morning adhkar | Today’s is done already, so a new size starts tomorrow. | What )
+PASS near the foot the page goes on, with the row (330 to 1542, 0 to 12)
+PASS and near the top it goes back (1542 to 0, 0)
+PASS 1280 wide: the pointer says it can be taken
+PASS 1280 wide: dragged with a mouse (No phone before Fajr let go at 414, stands at 414)
+PASS 800 wide: the pointer says it can be taken
+PASS 800 wide: dragged with a mouse (No phone before Fajr let go at 406, stands at 406)
+PASS the arrow keys move it, and it keeps the focus (1 to 4, Move No phone before Fajr)
+PASS and back
+PASS Tab goes in the order that is seen (Morning adhkar,No phone before Fajr,Quran,Istighfar,Learn,Fast,Gym,Before I sleep,Drink water)
+film drag: 115 frames in 3.4 s
+frames, ms: middle / 95th / longest 17 / 17 / 17
+PASS Today has the same order (Fast,No phone before Fajr,Gym,Morning adhkar,Learn,Before I sleep,Drink water / Fast,No phone before Fajr,Gym,Morning adhkar,Learn,Before I sleep,Drink water)
+PASS dark: nothing wider than the page
+PASS contrast: nothing wider than the page
+PASS no errors on the page
