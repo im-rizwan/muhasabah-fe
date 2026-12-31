@@ -1,6 +1,6 @@
 # Screen time
 
-How long someone uses their phone, and help with the apps that take more of it than they want. They choose an app and one of two things: it **asks first** ("Do you want to open Instagram now?"), or it has a **time limit** and closes for the day once that is over. Nothing until they choose. On Android it does all of what is below. On an iPhone the question comes through Apple's Shortcuts app; the better way there is written and waits for Apple's approval ("The iPhone", below).
+How long someone uses their phone, and help with the apps that take more of it than they want. They choose an app and one of two things: it **asks first** ("Do you want to open Instagram now?"), or it has a **time limit** and closes for the day once that is over. Nothing until they choose. On Android it does all of what is below. The iPhone's part does the same with Apple's own Screen Time. It is written and switched off until Apple approves it ("The iPhone", below).
 
 Its name stands in one place: `FEATURE` in `src/features/pause/words.ts`. In the code it is still called pause, as it was in 1.2.
 
@@ -56,46 +56,53 @@ An APK installed by hand on Android 15 and later: both switches are grey until "
 
 ## The iPhone
 
-There are two ways, and one switch: `screenTime` of `./plugins/with-pause-iphone` in `app.json`.
+The same three steps as on Android: one yes, choose the apps, and for each app "Ask me first" or "Limit my time". It uses Apple's own Screen Time, which an app may only use once Apple approved it. So there is one switch: `screenTime` of `./plugins/with-pause-iphone` in `app.json`, and `IPHONE_HAS_IT` in `words.ts`, which the website's words go by. A test holds the two together.
 
-### Through Shortcuts (`screenTime: false`, as it is now)
+- **Off, as it is now:** no entitlement, no extension, no app group, and neither FamilyControls, ManagedSettings nor DeviceActivity is linked (`with-pause-iphone.test.js` holds it to that). TestFlight takes the build. The iPhone app doesn't show the feature.
+- **On:** needs Apple's yes for the app and each of its four parts (`docs/PAUSE_APPLE.md`), or, on one's own iPhone through Xcode, only a paid account. Set both switches, prebuild again.
 
-It needs no permission from Apple, and a free Apple account can sign it. The person makes an automation in Apple's Shortcuts app, once for each app: when Instagram is opened, run "Ask before an app". iOS 26 or later; on an older iPhone the feature isn't shown.
+### How it works
 
-- **`App/PauseIntent.swift`** is that action. The plugin copies it into the app itself, because iOS finds actions only there. It runs in the background first. Does it ask now (`ShortcutRules.comes`)? Only then it brings Muhasabah to the front. Before iOS 26 it couldn't look first, and our own opening of Instagram would ask again, in a circle.
-- **`Shortcut/PauseView.swift`** draws the page, in a window of its own over the app, there before the app's pages are. **`ShortcutShelf`** keeps the plan, locked with a key that stays on the iPhone.
-- **`Shortcut/PausePresence.swift`** knows whether someone is in Muhasabah itself. iOS starts the whole app each time Instagram opens; whatever it sent then would show the server when. So on an iPhone `src/api/quiet.ts` holds every request until they are really here, whether it is on or off: the automation stays in Shortcuts when they turn it off, sign out or delete the account, and we can't delete it for them. The page asks them to. An answer on a reminder still goes out at once.
-
-What it can't do: Instagram shows for a moment first; no figures of the phone's use and no limits, because an iPhone doesn't tell, and the page says where Apple shows them; and iOS runs the automation, so a question may fail to come. After "No, not now" the page says how to get to the home screen: an app can't send anyone there. Which address opens an app (`instagram://app`) is its maker's to change; when it doesn't open, the page asks them to go back to it. Whether the automation was ever run is all that iOS lets us know (`ran`): the page says "Now try it" until then, with what to look at when it doesn't come.
-
-**In the build with the switch off:** `PauseModule.swift`, `Shortcut/` and `Shared/PauseRules.swift` (plain rules), and `PauseIntent.swift` in the app. No entitlement, no extension, no app group, and neither FamilyControls, ManagedSettings nor DeviceActivity is linked. `with-pause-iphone.test.js` holds it to that.
-
-### With Apple's Screen Time (`screenTime: true`)
-
-For later: it needs a paid account to be tried at all, and Apple's approval for a release. Then set the switch, prebuild again, and this way takes the place of the other.
-
-Apple puts a page of its own before the apps someone chose, with our words, colours and picture. Our code runs in four small parts beside the app, and none of them can see which apps those are: Apple gives a sealed name (a token) for each.
+Apple puts a page of its own before the apps someone chose, with our words, colours and picture. Our code runs in four small parts beside the app. None of them can see which apps those are: Apple gives a sealed name (a token) for each, and that is the app's id in the settings. Apple draws its real name and picture in our list (`ChosenLabel`).
 
 | Part (target) | Does |
 | --- | --- |
-| `MuhasabahPausePage` | What Apple's page says: the prayer, the question, a verse, or that the limit is reached |
-| `MuhasabahPauseButtons` | What its two buttons do |
+| `MuhasabahPausePage` | What Apple's page says: the question, the prayer first, or that the time for today is over |
+| `MuhasabahPauseButtons` | What its buttons do |
 | `MuhasabahPauseMonitor` | Is called by Apple when a day begins, a limit is reached, or a time is over |
-| `MuhasabahPauseReport` | Draws the phone's use inside our page. The figures can't leave it |
+| `MuhasabahPauseReport` | Draws how long the phone was used, inside our page. The figures can't leave it |
 
 `Shared/PauseRules.swift` decides, in plain functions; `swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift` tries them on a Mac without a phone. `PauseShields.swift` makes the phone match. `plugins/with-pause-iphone.js` writes the four targets on every prebuild.
 
-**What is different from Android**
+If the plan can't be read, everything is opened. If iOS gives a button a name that nobody chose, which others report, everything that is closed opens, so that nobody is locked out.
 
-- Apple's page can't count seconds or breathe. "Open" asks for a second press instead.
-- An app stays open for 5, 15 or 30 minutes, chosen beforehand, or on the page from iOS 26.4 on. Then the page comes back, also in the middle of using it.
-- One limit for all chosen apps, each for itself: we can't name them.
-- The evening's line isn't there.
-- From iOS 26.5 on a button could open Muhasabah itself (`openParentalControlsApp`). Not used yet.
+### What Apple decides differently
 
-**What nobody has seen yet.** Of the way through Shortcuts: the automation itself, which a simulated iPhone can't run. Whether iOS asks for a confirmation the first time, and how long Instagram shows before the page comes, only a real iPhone can say. Of Screen Time: everything that needs Apple's permission: the page before a real app, its buttons, the limit, the end of a time. On a simulated iPhone the app starts, our page shows and Apple asks its question; from there on it shows no apps to choose, and doesn't run these parts. iOS 26 is known to say "limit reached" too early at times; `reached` in the rules catches the plainest case only.
+| On Android | On an iPhone |
+| --- | --- |
+| Our own page: a breathing circle, five seconds before "Yes, open it" | Apple's page: a picture, a title, a line and two buttons. Nothing moves or counts, so "Open" is pressed twice, or a time is chosen from a menu (iOS 26.4) |
+| Asks again 10 minutes after someone left the app | Nobody tells us when an app is left. It stays open for 15 minutes, or for 5, 15 or 30 from the menu, and then asks again, also in the middle of using it |
+| "I've prayed" on the page | In the menu, from iOS 26.4. Before that, logging the prayer in Muhasabah does it |
+| "Change or turn off this limit" on the page | From iOS 26.5, when a button may open Muhasabah. Before that, in Muhasabah itself |
+| "10 more minutes" of use | 10 minutes by the clock |
+| Seven days to press on, and our own drawing | Today, yesterday and the usual day, drawn by Apple's part. We can show the figures and never read them |
+| The time on the phone in the evening, on Today | Only how often they decided not to open an app |
+| "5 minutes left" names the app | It can't be named, and comes only with notifications on |
+| A list of every app, with its time | Apple's own list to choose from, without times. Up to 50 at once |
 
-**What Apple has to grant.** See `docs/PAUSE_APPLE.md`.
+**Older iPhones.** All of it is there from iOS 16.4 on, the oldest the app runs on. Before iOS 17.4 a limit counts from the moment it is set, not from midnight, and begins anew when another limit is changed. iOS 26.0 to 26.4 is reported to say "limit reached" too early at times; Apple is said to have mended it in 26.5. `reached` in the rules catches only the plainest case.
+
+### Those who used Shortcuts
+
+From 1.2 to 1.4 the question came through an automation that the person made in Apple's Shortcuts app. Nobody is led there any more. Whoever made one keeps it: `App/PauseIntent.swift`, `Shortcut/` and `Older.tsx` are only for them.
+
+- **With the switch off** the app goes on showing them Screen time, with "Turn it off". Everyone else doesn't see it.
+- **With it on** the page tells them to choose their apps once, in Apple's list. Until they do, the automation goes on asking; from the first app they choose, it asks nothing (`goesOn` in `shortcut.ts`), or two pages would come. Then the page asks them to delete the automation, because only they can.
+- Until it is deleted, iOS starts the whole app each time that app opens. So `src/api/quiet.ts` still holds every request until someone is really in Muhasabah, whether it is on or off, signed in or out. The action has to stay in the app for as long as such automations may exist: without it, Shortcuts would show an error each time.
+
+### What only a real iPhone can show
+
+Everything that needs Apple's yes: its page before a real app, the buttons, a limit, the end of a time, the names in our list and the figures. On a simulated iPhone the app starts, our pages show and Apple asks its question; there it knows no apps and doesn't run these parts.
 
 ## Trying it
 

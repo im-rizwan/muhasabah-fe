@@ -202,9 +202,11 @@ struct PauseRules {
     return open(app, minutes: plan.openFor)
   }
 
+  /** iOS is known to give a button now and then another name than the one that was chosen. Nobody may be locked out by that: then all that is closed opens. */
   private mutating func open(_ app: String, minutes: Int) -> PauseAnswer {
+    let until = now.addingTimeInterval(Double(max(minutes, 1)) * 60)
+    for one in plan.apps.contains(app) ? [app] : [app] + plan.apps.filter(isClosed) { state.open[one] = until }
     state.asked[app] = nil
-    state.open[app] = now.addingTimeInterval(Double(max(minutes, 1)) * 60)
     return .open
   }
 

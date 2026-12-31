@@ -59,6 +59,10 @@ check("for that time", menu.state.open["ig"], at("2026-12-27 12:30"))
 check("a verse stands under the question", rules(noon) { $0.cards = ["Indeed"] }.page(for: "ig", name: "Instagram").body, "Indeed")
 check("an app without a name", rules(noon, PausePageCan(), { $0.limits["ig"] = half }, PauseState(reached: ["ig": "2026-12-27"])).page(for: "ig", name: nil).body, "This app opens again tomorrow.")
 
+var stranger = rules(noon, v264) { $0.limits["ig"] = half }
+stranger.reached("ig")
+check("a name that iOS made up locks nobody out", [stranger.press(.choice(0), on: "?") == .open, stranger.isClosed("ig"), stranger.isClosed("yt")], [true, false, false])
+
 // Leaving
 var left = rules(noon)
 check("leaving closes the app", left.press(.primary, on: "ig"), .close)
