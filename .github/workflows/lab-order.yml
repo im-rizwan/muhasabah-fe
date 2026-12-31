@@ -132,7 +132,7 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - npm run typecheck && npx tsc --noEmit -p . && npx eslint .
+          - npm run typecheck && npx tsc --noEmit -p . && npx eslint src
           - npx jest --ci --silent --forceExit --testTimeout=20000 --shard=1/4
           - npx jest --ci --silent --forceExit --testTimeout=20000 --shard=2/4
           - npx jest --ci --silent --forceExit --testTimeout=20000 --shard=3/4

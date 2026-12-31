@@ -49,7 +49,7 @@ const pinch = async (a, b, x, y, k = 18, ms = 16) => { const at = (d) => [[0, x 
 const spy = () => run(`if (!window.__ev) { window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'wheel', 'gesturestart']) addEventListener(t, (e) => __ev.push([t.slice(0, 12), e.pointerId, e.pointerType, Math.round(e.clientX ?? 0), Math.round(performance.now())].join(':')), true); } __ev.length = 0; 1`), seen = () => run(`(window.__ev ?? []).join(' ')`);
 const Y = 54, OPEN = 'data=rich&at=15:50&theme=light';
 const PLAN = 'at=15:50&theme=light';
-const openPlan = async (data = 'long', extra = PLAN) => { await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 }); await cdp('Page.navigate', { url: `http://localhost:8123/plan?section=routine&reset=1&data=${data}&${extra}` }); await sleep(500); await wait('the list', `!!${Q('drag-list')}`); await sleep(1500); await run(`(${SCROLLER}).scrollTop = 150; 1`); await sleep(400); };
+const openPlan = async (data = 'long', extra = PLAN) => { await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 }); await cdp('Page.navigate', { url: `http://localhost:8123/plan?section=routine&reset=1&data=${data}&${extra}` }); await sleep(500); await wait('the list', `!!${Q('drag-list')}`); await sleep(1500); await run(`(${SCROLLER}).scrollTop = 330; 1`); await sleep(400); };
 const SCROLLER = `(() => { let e = document.querySelector('[data-testid="drag-list"]'); while (e && !(e.scrollHeight > e.clientHeight + 20 && getComputedStyle(e).overflowY !== 'visible' && getComputedStyle(e).overflowY !== 'hidden')) e = e.parentElement; return e ?? document.scrollingElement; })()`;
 /** Every habit's row, from the top, and where its grip is. */
 const rows = () => run(`[...document.querySelectorAll('[data-testid^="drag-row-"]')].map((e) => { const g = e.querySelector('[data-grip]'), r = e.getBoundingClientRect(), q = g.getBoundingClientRect(); return { name: g.getAttribute('aria-label').slice(5), y: r.y + r.height / 2, h: r.height, gx: q.x + q.width / 2, l: r.x, w: r.width }; }).sort((a, b) => a.y - b.y)`);
@@ -60,7 +60,7 @@ const pull = async (r, to, { dx = 0, k = 16, ms = 14, rest = 120, before = 0, ox
 await part('kinds', async () => {
   await size(390, 844); await openPlan(); await shot('routine'); console.log((await rows()).map((r) => `${r.name.slice(0, 14)}@${Math.round(r.y)}`).join(' '));
   for (const [what, o] of [['quick', { k: 5, ms: 6 }], ['ordinary', {}], ['slow', { k: 90, ms: 22 }], ['slanted', { dx: -190, k: 24 }], ['after a rest', { before: 700 }], ['from the edge of the grip', { ox: -19, oy: 15 }]]) {
-    const s = await inSight(), was = await names(), a = s[1], to = s[4].y; await pull(a, to, o); const [ok, x] = await near(a.name, to); check(`${what} drag`, ok && (await names()).join() !== was.join(), x);
+    const s = await inSight(), was = await names(), a = s[1], to = s[Math.min(4, s.length - 1)].y; await pull(a, to, o); const [ok, x] = await near(a.name, to); check(`${what} drag`, ok && (await names()).join() !== was.join(), x);
   }
   let wrong = []; for (let i = 0; i < 40; i += 1) { const s = await inSight(), a = s[(i * 7) % s.length], to = 130 + ((i * 137) % 520); await pull(a, to, { dx: -((i * 41) % 180), k: 4 + (i % 30), ms: 5 + (i % 4) * 6, ox: ((i * 13) % 36) - 18, oy: ((i * 11) % 30) - 15 }); const [ok, x] = await near(a.name, to); if (!ok) wrong.push(`${i} ${x}`); if (await sheet()) { wrong.push(`${i} opened`); await shut(); } }
   check(`40 drags of every kind, ${wrong.length} wrong`, !wrong.length, wrong.slice(0, 4).join('; '));
@@ -91,7 +91,7 @@ await part('keys', async () => {
 await part('film', async () => {
   await size(390, 844); await openPlan('rich'); const s = await inSight(), a = s[1];
   await record('drag', async () => { await touch('touchStart', a.gx, a.y); await sleep(250); for (const p of line([a.gx, a.y], [a.gx - 10, s.at(-2).y], 46).slice(1)) { await touch('touchMove', ...p); await sleep(18); } await sleep(300); await touch('touchEnd'); await sleep(700); }); await shot('dragged');
-  console.log('frames, ms: middle / 95th / longest', await speed(async () => { for (let i = 0; i < 4; i += 1) { const q = await inSight(); await pull(q[1], q[4].y, { k: 30, ms: 16 }); } }));
+  console.log('frames, ms: middle / 95th / longest', await speed(async () => { for (let i = 0; i < 4; i += 1) { const q = await inSight(); await pull(q[0], q.at(-1).y, { k: 30, ms: 16 }); } }));
   const mine = await names(); await run(`[...document.querySelectorAll('a,[role=link],[role=tab],[role=button]')].find((e) => (e.getAttribute('aria-label') ?? e.textContent).trim() === 'Today').click(); 1`); await wait('Today', `!!${Q('day-slide-bar')}`); await sleep(1500);
   const today = await run(`(() => { const l = [...document.querySelectorAll('[role=list]')].find((e) => e.getAttribute('aria-label') === 'Your routine'); return l ? [...l.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).filter((t) => /: (Done|Not yet)/.test(t)).map((t) => t.split(': ')[0]) : []; })()`), want = mine.filter((x) => today.includes(x)); await shot('today'); check('Today has the same order', want.length > 3 && today.filter((x) => want.includes(x)).join() === want.join(), `${today} / ${want}`);
 });
