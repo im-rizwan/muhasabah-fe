@@ -34,11 +34,24 @@ function useLaidOutAgain(): boolean {
  * Gliding along Apple's bar is its own: the glass goes with the finger, and the tab it is let go on opens. What the app
  * adds is the feel of the capsule: a tick for each tab passed (modules/tab-feel) and a clear one as another tab opens.
  */
-const FOUND_IN_MS = [0, 300, 1500];
+const ASK_AGAIN_MS = 500;
+/** A slow start can take a while to put the bar on the screen. */
+const TRIES = 60;
 function useFeel(): void {
   useEffect(() => {
-    const timers = FOUND_IN_MS.map((ms) => setTimeout(() => void feel?.start().catch(() => undefined), ms));
-    return () => timers.forEach(clearTimeout);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let tries = 0;
+    let gone = false;
+    const ask = async (): Promise<void> => {
+      tries += 1;
+      const found = await feel?.start().catch(() => false);
+      if (found === false && !gone && tries < TRIES) timer = setTimeout(() => void ask(), ASK_AGAIN_MS);
+    };
+    void ask();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, []);
 }
 
