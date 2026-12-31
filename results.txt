@@ -1,0 +1,71 @@
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS lab add 
+    DONE, add
+PASS 4 liters can be counted in glasses 
+PASS through the day is suggested 
+PASS the phone asks its own question once 
+PASS lab today 
+    DONE, today
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+8 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+12 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+16 glasses', 'Enough today'];
+PASS nudges for the rest of today 
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+8 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+12 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+16 glasses', 'Enough today'];
+PASS and four for tomorrow 
+PASS lab reminders 
+    DONE, reminders
+FAIL find Drink water Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL Settings says how Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL press Drink water Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL press Through the day Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL press Times a day, one time more Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL press Save Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL five times now Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+FAIL and planned at once Something went wrong on this screen | Your entries are saved. Try again, and if it keeps happening, close and reopen the app. | Try again | Try again | Go to Today | Go to Today
+PASS lab send 
+    DONE, send
+PASS the app is closed 
+FAIL the nudge came by itself Thu, Dec 31 | Thu, Dec 31 | Gmail | Gmail | Photos | Photos | YouTube | YouTube | Home | Phone | Phone | Messages | Messages | Chrome | Chrome | Predicted app: Muhasabah | Muhasabah | Search | Google app | Voice search | Google Lens
+    659 s after its time                 android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and lay
+FAIL press +1 glass Calendar | Calendar | Camera | Camera | Chrome | Chrome | Clock | Clock | Contacts | Contacts | Drive | Drive | Files | Files | Gmail | Gmail | Google | Google | Maps | Maps | Messages | Messages | Muhasabah | Muhasabah | Phone | Phone | Photos | Photos | Settings | Settings | TMoble | TMoble | YouTube | YouTube | YT Music | YT Music | YouTube | YouTube | Settings | Settings | Photos | Photos | Gm
+                    android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and lay
+PASS no screen of the app opened 
+FAIL one glass of sixteen is there Thursday 31 December · 22 Rajab | Good morning, Qzname | Your profile and settings | Q | Dhuhr at 12:38 PM, in 3 h 56 min | 5 left | 5 | left | Drink water | 16 glasses | Drink water is done | More ways to use the bar | Your day, Drink water, 16 glasses. 5 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Salah today | Qibla | Qibla | Fajr: Prayed | Fajr, 5:49 AM, Prayed | Fajr | الفجر | Prayed | 5:49 
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+FAIL the glass is on the second phone Thursday 31 December · 22 Rajab | Good morning, Qzname | Your profile and settings | Q | Your reminders came along. Everything you set on your other Android phone is here. Turn them on here | Your reminders came along | Everything you set on your other Android phone is here. Turn them on here | Close “Your reminders came along” | Only on this phone | Only on this phone | Dhuhr at 12:38 PM, in 3 h 
+PASS says they came along 
+FAIL press Turn them on here Your day, Drink water, 16 glasses. 5 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Salah today | Qibla | Qibla | Fajr: Prayed | Fajr, 5:49 AM, Prayed | Fajr | الفجر | Prayed | 5:49 AM | Dhuhr: Upcoming | Dhuhr, 12:38 PM, Upcoming | Dhuhr | الظهر | 12:38 PM | Asr: Upcoming | Asr, 4:33 PM, Upcoming | Asr | العصر | 4:33 PM | Maghrib: Upcoming | Maghrib, 6:09 PM, Upcoming | Maghrib | المغرب | 6:09 PM |
+FAIL press Allow Isha: Upcoming | Isha, 7:26 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: Not yet, 16 glasses | Add to your routine | Add to your routine | Drink water, 16 glasses | Drink water | 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a month
+FAIL the phone asks its own question once Isha: Upcoming | Isha, 7:26 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: Not yet, 16 glasses | Add to your routine | Add to your routine | Drink water, 16 glasses | Drink water | 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a month
+FAIL the same nudges as on the first Isha: Upcoming | Isha, 7:26 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: Not yet, 16 glasses | Add to your routine | Add to your routine | Drink water, 16 glasses | Drink water | 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a month
+   
+PASS lab reminders 
+    DONE, reminders
+PASS says which other phone reminds 
+FAIL find The same on all my phones Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+PASS they came along here too 
+PASS the phone asks its own question once 
+FAIL planned here Allow Muhasabah to send you notifications? | Allow | Don’t allow
+PASS lab reminders 
+    DONE, reminders
+FAIL and the others stopped Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone | Your phone isn’t showing them | Notifications are off for Muhasabah. Allow them and your reminders will come. | Open phone settings | 
+PASS lab send 
+    DONE, send
+PASS lab reminders 
+    DONE, reminders
+PASS lab reminders 
+    DONE, reminders
+26 passed, 19 failed
