@@ -71,6 +71,7 @@ import { PastDay, type PastPieces } from './PastDay';
 import { SlideWays } from './SlideWays';
 import { useWeeks, weeksFrom } from './weeks';
 import { rhythmKeys } from '@/api/rhythm';
+import type { ZoomLevel } from '@/components/ui/day-zoom';
 import { placed, putAfter, useMoves } from './moved';
 import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
@@ -81,7 +82,6 @@ import { useTodayColumns } from './dashboard';
 import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
-import { dayNameOf, useShownDay } from './useShownDay';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { PAGE_MOVES } from '@/utils/page-moves';
 import { useDelayed } from '@/features/shared/useDelayed';
@@ -227,8 +227,12 @@ export function TodayScreen() {
       }),
     ],
   }), moves, resolve);
-  // What follows the bar reads this too, so that both change together
-  const { day: shown, isToday: showsToday, name: shownName, level, lookAt } = useShownDay(today);
+  /** What the bar shows: today, unless they have gone to another day or stepped back to the weeks. It is today's again when they come back to the page. */
+  const [look, setLook] = useState<{ of: string; day: string; level: ZoomLevel }>({ of: today, day: today, level: 0 });
+  const shown = look.of === today ? look.day : today;
+  const level = look.of === today ? look.level : 0;
+  const lookAt = (to: { day?: string; level?: ZoomLevel }) => setLook((l) => ({ of: today, day: to.day ?? (l.of === today ? l.day : today), level: to.level ?? (l.of === today ? l.level : 0) }));
+  useFocusEffect(useCallback(() => () => setLook({ of: '', day: '', level: 0 }), []));
   // Another day's things, and the weeks, are read once this page has settled: Today never waits for them
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -236,14 +240,11 @@ export function TodayScreen() {
     const soon_ = setTimeout(() => setSettled(true), 600);
     return () => clearTimeout(soon_);
   }, [logs]);
+  const yesterday = addDays(today, -1);
   const oldest = accountStart ?? today;
-  /** The days gone by whose things are known, by their day. */
-  const [past, setPast] = useState<Readonly<Record<string, DayPiece[]>>>({});
-  const known = useCallback(({ day, pieces: its }: PastPieces) => setPast((all) => ({ ...all, [day]: its })), []);
-  const hasBefore = !firstDay && shown > oldest;
-  // Made ready before a finger asks for them: the day before the one in the bar, that one itself, and the one after it
-  const pastDays = [addDays(shown, 1), shown, addDays(shown, -1)].filter((d) => d < today && d >= oldest && !firstDay && (settled || !showsToday));
-  const pastPieces = showsToday ? null : (past[shown] ?? null);
+  const [past, setPast] = useState<PastPieces | null>(null);
+  const pastDay = shown === today ? yesterday : shown;
+  const pastPieces = past && past.day === pastDay ? past.pieces : null;
   const cells = useWeeks(today, routine.calendar, settled, level > 0);
   // What was logged a moment ago is on its day in the weeks too
   useEffect(() => {
@@ -346,11 +347,10 @@ export function TodayScreen() {
     const back = p.to?.(stop);
     if (back) undo(`${p.name}: ${p.stops[stop]!.words}`, back);
   };
-  /** Done by hand, or by a screen reader's action, or taken back. What is only done or not is far from its row here, so its Undo comes with the words, as a prayer's does. */
-  const did = (p: DayPiece) => {
-    if (!p.to || p.stops.length !== 2) return p.onPress();
-    const taken = p.state === 'done';
-    undo(taken ? `${p.name} is taken back` : `${p.name} is done`, p.to(taken ? 0 : 1));
+  /** Swept over together: said once, and taken back together. */
+  const several = (all: DayPiece[]) => {
+    const backs = all.flatMap((p) => p.to?.(p.stops.length - 1) ?? []);
+    if (backs.length) undo(backs.length === 1 ? `${all[0]!.name} is done` : `${backs.length} things are done`, () => backs.forEach((b) => b()));
   };
   const moveTo = (p: DayPiece, after: string | null) => {
     const back = putAfter(today, p.id, after);
@@ -360,45 +360,43 @@ export function TodayScreen() {
   };
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
-  const inBar = showsToday ? pieces : (pastPieces ?? []);
+  const inBar = shown === today ? pieces : (pastPieces ?? []);
   const cellOf = cells?.findIndex((c) => c.day === shown) ?? -1;
-  const beside = (way: -1 | 1) => {
-    const d = addDays(shown, way);
-    return { day: d, name: dayNameOf(d, today), pieces: d === today ? pieces : pastDays.includes(d) ? (past[d] ?? null) : null };
-  };
+  const canBack = settled && !firstDay && shown > oldest && (shown === today ? pastPieces !== null : true);
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[styles.over, columns && styles.slideWide, logs === 'loading' && styles.waits]}>
         <DaySlide
           key={`${today} ${logs === 'loading'}`}
           day={shown}
-          dayName={showsToday ? null : shownName}
+          dayName={shown === today ? null : shown === yesterday ? 'Yesterday' : longDay(shown)}
           onToday={() => lookAt({ day: today, level: 0 })}
-          waits={!showsToday && !pastPieces}
+          waits={shown !== today && !pastPieces}
           days={cells && cellOf >= 0 ? { cells, shown: cellOf, level, onLevel: (to) => lookAt({ level: to }), onDay: (day) => lookAt({ day }) } : null}
           onRoll={(way) => lookAt({ day: addDays(shown, way) })}
-          before={hasBefore ? beside(-1) : null}
-          after={shown < today ? beside(1) : null}
+          before={canBack}
+          after={shown < today}
           more={
             <SlideWays
               pieces={inBar}
-              isToday={showsToday}
+              isToday={shown === today}
               level={level}
-              before={hasBefore}
-              after={shown < today}
+              before={canBack}
+              onSeveral={several}
               onMove={moveTo}
-              onBeside={(way) => lookAt({ day: addDays(shown, way), level: 0 })}
+              onYesterday={() => lookAt({ day: yesterday, level: 0 })}
               onLevel={(to) => lookAt({ level: to })}
             />
           }
           pieces={inBar}
-          onPress={did}
+          onPress={(p) => p.onPress()}
           onOpen={(p) => p.onOpen()}
           onFill={fill}
+          onSeveral={several}
           onMove={moveTo}
           next={next}
-          count={showsToday ? count : { number: null, words: '' }}
-          whole={showsToday ? WHOLE_DAY : { title: 'Everything that day is done', words: 'May Allah accept it' }}
+          count={shown === today ? count : { number: null, words: '' }}
+          whole={shown === today ? WHOLE_DAY : { title: 'Everything that day is done', words: 'May Allah accept it' }}
         />
       </Enter>
     ) : null;
@@ -556,9 +554,7 @@ export function TodayScreen() {
       {routine.sheets}
       {own.sheets}
       {goals.sheets}
-      {pastDays.map((d) => (
-        <PastDay key={d} day={d} onPieces={known} />
-      ))}
+      {settled && !firstDay && pastDay >= oldest ? <PastDay key={pastDay} day={pastDay} onPieces={setPast} /> : null}
       <MoreSheet
         visible={moreOpen}
         onClose={() => setMoreOpen(false)}

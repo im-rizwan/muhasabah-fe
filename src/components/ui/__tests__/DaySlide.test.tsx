@@ -12,13 +12,14 @@ const piece = (id: string, state: PieceState, prayer = false): SlidePiece => ({
   words: { done: 'Done', open: 'When you’re ready', due: 'Now · Not logged yet', later: 'Begins at 6:04 PM', missed: 'Can still be made up' }[state],
   action: state === 'later' ? null : state === 'done' ? `Take back ${id}` : `Do ${id}`,
   options: state === 'later' ? null : `Options for ${id}`,
-  stops: state === 'later' ? [] : [{ part: 0, words: 'Not done' }, { part: 1, words: 'Done' }], at: state === 'done' ? 1 : 0, moves: false,
+  stops: state === 'later' ? [] : [{ part: 0, words: 'Not done' }, { part: 1, words: 'Done' }], at: state === 'done' ? 1 : 0, paints: !prayer && state === 'open', moves: false,
 });
 const DAY = [piece('Fajr', 'done', true), piece('Quran', 'open'), piece('Dhuhr', 'due', true), piece('Walk', 'open'), piece('Maghrib', 'later', true)];
 
 const pressed = jest.fn();
 const opened = jest.fn();
 const filled = jest.fn();
+const several = jest.fn();
 const moved = jest.fn();
 /** The day as Today holds it: a press does it, or takes it back. */
 function Day({ of = DAY }: { of?: SlidePiece[] }) {
@@ -29,7 +30,11 @@ function Day({ of = DAY }: { of?: SlidePiece[] }) {
     pressed(p.id);
     turn([p.id]);
   };
-  return <DaySlide pieces={pieces} onPress={onPress} onOpen={(p) => opened(p.id)} onFill={(p, n) => filled(p.id, n)} onMove={(p, after) => moved(p.id, after)} next="Maghrib at 6:04 PM" count={left ? { number: left, words: 'left' } : { number: null, words: 'All done' }} whole={{ title: 'Everything for today is done', words: 'May Allah accept it' }} />;
+  const onSeveral = (all: SlidePiece[]) => {
+    several(all.map((p) => p.id));
+    turn(all.map((p) => p.id));
+  };
+  return <DaySlide pieces={pieces} onPress={onPress} onOpen={(p) => opened(p.id)} onFill={(p, n) => filled(p.id, n)} onSeveral={onSeveral} onMove={(p, after) => moved(p.id, after)} next="Maghrib at 6:04 PM" count={left ? { number: left, words: 'left' } : { number: null, words: 'All done' }} whole={{ title: 'Everything for today is done', words: 'May Allah accept it' }} />;
 }
 
 async function open(of?: SlidePiece[]) {
@@ -61,7 +66,7 @@ const finger = (...way: ([number, number] | number)[]) =>
   });
 const tap = (x: number, y = 54) => finger([x, y]);
 
-beforeEach(() => [pressed, opened, filled, moved, ...Object.values(manager)].forEach((f) => f.mockClear()));
+beforeEach(() => [pressed, opened, filled, several, moved, ...Object.values(manager)].forEach((f) => f.mockClear()));
 
 it('opens on the prayer whose time it is, named, with where it stands', async () => {
   await open();
@@ -71,23 +76,19 @@ it('opens on the prayer whose time it is, named, with where it stands', async ()
   expect(said()).toBe('Dhuhr, Now · Not logged yet. 4 left');
 });
 
-it('done, it is shown a moment, then the next thing takes its place; there is no button for it, and its name opens it', async () => {
+it('the round button does it; it is shown a moment, then the next thing takes its place', async () => {
   await open();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Options for Dhuhr' })));
-  expect(opened).toHaveBeenCalledWith('Dhuhr');
-  expect(pressed).not.toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: 'Do Dhuhr' })).toBeNull();
-  await act_('do');
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Do Dhuhr' })));
   expect(pressed).toHaveBeenCalledWith('Dhuhr');
-  expect(bar().props.accessibilityActions).toContainEqual({ name: 'do', label: 'Take back Dhuhr' });
-  // A second one right after it is the same one
-  await act_('do');
+  expect(screen.getByRole('button', { name: 'Take back Dhuhr' })).toBeTruthy();
+  // A second press right after it is the same press
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Take back Dhuhr' })));
   expect(pressed).toHaveBeenCalledTimes(1);
   await wait(900);
   expect(said()).toBe('Walk, When you’re ready. 3 left');
 });
 
-it('one screen-reader slider: a swipe moves along the day, a double tap opens it, doing it is among its actions, and what can’t be done offers nothing', async () => {
+it('one screen-reader slider: a swipe moves along the day, a double tap opens it, the button’s act is among its actions, and what can’t be done offers nothing', async () => {
   await open();
   await act_('increment');
   expect(said()).toBe('Walk, When you’re ready. 4 left');
@@ -100,7 +101,7 @@ it('one screen-reader slider: a swipe moves along the day, a double tap opens it
   await act_('do');
   expect(pressed).not.toHaveBeenCalled();
   expect(opened).not.toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: /Maghrib/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Maghrib. Begins at 6:04 PM' })).toBeDisabled();
   await act_('decrement');
   await act_('activate');
   expect(opened).toHaveBeenCalledWith('Walk');
@@ -167,12 +168,11 @@ it('held and pulled up an amount fills in steps, and what it says as the finger 
   expect(filled).toHaveBeenCalledTimes(1);
 });
 
-it('held and taken along, it slides: it names what it passes, and does nothing', async () => {
+it('held and swept along, the things it goes over are done together, and a prayer is not', async () => {
   await open([piece('Fajr', 'done', true), piece('Quran', 'open'), piece('Dhuhr', 'due', true), piece('Walk', 'open'), piece('Read', 'open'), piece('Maghrib', 'later', true)]);
   await finger([75, 54], 420, [120, 54], [200, 56], [226, 54], 90);
-  expect(said()).toMatch(/^Read/);
+  expect(several.mock.calls).toEqual([[['Quran', 'Walk', 'Read']]]);
   expect(pressed).not.toHaveBeenCalled();
-  expect(opened).not.toHaveBeenCalled();
 });
 
 it('held and pulled down, a thing comes out of the row, and says where it would stand', async () => {
@@ -194,7 +194,7 @@ it('held and let go, it opens as a tap does', async () => {
 
 it('opened right after it was done, it stays the one that is shown', async () => {
   await open();
-  await act_('do');
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Do Dhuhr' })));
   await tap(160);
   expect(opened).toHaveBeenCalledWith('Dhuhr');
   await wait(900);
@@ -203,11 +203,11 @@ it('opened right after it was done, it stays the one that is shown', async () =>
 
 it('the last thing of the day: it says so, and there is nothing left to slide or press', async () => {
   await open([piece('Fajr', 'done', true), piece('Quran', 'open')]);
-  await act_('do');
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Do Quran' })));
   expect(screen.getByText('Everything for today is done')).toBeTruthy();
   expect(screen.getByText('May Allah accept it')).toBeTruthy();
   expect(screen.getByLabelText('All done')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /^Options/ })).toBeNull();
+  expect(screen.queryByTestId('day-slide-do')).toBeNull();
   expect(bar().props.accessibilityRole).toBeUndefined();
 });
 

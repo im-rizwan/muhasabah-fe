@@ -61,9 +61,9 @@ const NOT_YET = 'Not logged yet';
 const optionsFor = (name: string) => `Options for ${name}`;
 
 function prayerPiece(p: DayPrayer, due: boolean, id: string, onPress: () => void, onOpen: () => void): DayPiece {
-  // A pull logs it as prayed, or takes that back.
+  // A pull logs it as prayed, or takes that back. A sweep never does: each asks for an answer of its own
   const pull = [{ part: 0, words: NOT_YET }, { part: 1, words: DONE_WORDS.prayed }];
-  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen, to: null, stops: pull, at: 0, moves: false };
+  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen, to: null, stops: pull, at: 0, paints: false, moves: false };
   switch (p.status) {
     case 'prayed':
     case 'later':
@@ -94,6 +94,7 @@ const thingPiece = (t: DayThing): DayPiece => ({
   stops: t.hand?.stops ?? [],
   at: t.hand?.at ?? 0,
   to: t.hand?.to ?? null,
+  paints: !!t.hand && !t.done,
   // For today: tomorrow it stands where its part of the day is
   moves: !t.done,
 });
