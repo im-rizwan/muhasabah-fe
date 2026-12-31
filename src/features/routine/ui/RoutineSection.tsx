@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { DragList, type DragRow } from '@/components/ui/DragList';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import type { RoutineItem } from '@/api/routine';
@@ -14,10 +15,12 @@ import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useDaySummary } from '@/features/today/queries';
 import { latestSpan } from '../credit';
-import { byPart, ICON_OF, nextOn, planWords } from '../logic';
+import { ICON_OF, nextOn, planWords, PRAYER_NAMES } from '../logic';
+import { byPlace, isPrayer } from '../order';
+import { placeWords } from '../order-words';
 import { START_HREF } from '../routes';
 import { itemAs, nowWords } from '../versions';
-import { space } from '@/theme';
+import { makeStyles, space } from '@/theme';
 import { KindPicture, RoutineMap } from './RoutineMap';
 import { KindTitle, useForAWhile } from './VersionsGroup';
 import { useRoutineSheets } from './useRoutineSheets';
@@ -28,6 +31,7 @@ import { useRoutineSheets } from './useRoutineSheets';
  * days before stay as they were.
  */
 export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) {
+  const styles = useStyles();
   const day = today();
   const summary = useDaySummary(day);
   const sheets = useRoutineSheets(day, summary.data);
@@ -45,7 +49,7 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
   if (error) return <LoadError what="your routine" error={error} onRetry={() => retryLoad([sheets.routine])} />;
   if (pending) return showSkeleton ? <SectionSkeleton rows={5} /> : null;
 
-  const all = [...sheets.items].sort(byPart);
+  const all = [...sheets.items].sort(byPlace);
   // A thing kept to one version shows here only while that is on, and on the version's own page
   const kept = all.filter((i) => !i.archivedAt && (!i.onlyIn || i.onlyIn === sheets.onNow?.version.id));
   const paused = kept.filter((i) => !i.onlyIn && latestSpan(i).endDate !== null);
@@ -53,6 +57,8 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
   const on = sheets.onNow?.version;
   const leftOut = on ? now.filter((i) => itemAs(on, i.id) === 'OUT') : [];
   const active = now.filter((i) => !leftOut.includes(i));
+  const five = active.filter((i) => i.kind === 'PRAYERS');
+  const words = (i: RoutineItem) => (on ? nowWords(i, day) : rowWords(i, day));
   const out = all.filter((i) => i.archivedAt);
 
   if (!kept.length && !sheets.calendar?.versions.length) {
@@ -83,12 +89,29 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
       <RoutineMap calendar={sheets.calendar} today={day} />
       <View style={{ gap: space[2] }}>
         <KindTitle title={on ? `Every day, as ${on.name} has it` : 'Every day'} about={on ? 'The sizes and days it has while this is on.' : 'What you always do, each on its own days.'} note={active.length > 1 ? `${active.length} things` : undefined} />
-        <ListGroup>
-          {[
-            ...active.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={on ? nowWords(i, day) : rowWords(i, day)} onPress={() => sheets.edit(i)} />),
-            <ListRow key="add" icon="plus" title="Add to your routine" tone="action" onPress={() => sheets.add()} />,
-          ]}
-        </ListGroup>
+        <View style={styles.rows}>
+          {five.map((i) => (
+            <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={words(i)} onPress={() => sheets.edit(i)} />
+          ))}
+          {sheets.listed.length ? (
+            <DragList
+              label="The order of your day"
+              rows={sheets.sequence.map((key): DragRow => {
+                if (isPrayer(key)) return { key, name: null, render: () => <Landmark name={PRAYER_NAMES[key]} /> };
+                const item = sheets.listed.find((i) => i.id === key)!;
+                return { key, name: item.name, render: (moves) => <ListRow icon={ICON_OF[item.kind]} title={item.name} subtitle={words(item)} chevron={false} onPress={() => sheets.edit(item)} {...moves} /> };
+              })}
+              onOrder={sheets.reorder}
+              whereIn={placeWords}
+            />
+          ) : null}
+          <ListRow icon="plus" title="Add to your routine" tone="action" onPress={() => sheets.add()} divider={active.length > 0} />
+        </View>
+        {sheets.listed.length ? (
+          <Text variant="caption" color="inkMuted" style={{ paddingHorizontal: space[1] }}>
+            Drag them into the order of your day. Today follows it, every day.
+          </Text>
+        ) : null}
       </View>
       {on && leftOut.length ? (
         <ListGroup title={`Left out of ${on.name}`}>
@@ -115,6 +138,19 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
 /** A thing's line, with its next day when that isn't one known by heart. */
 const rowWords = (item: RoutineItem, day: string) => [planWords(item), nextOn(latestSpan(item), day, item.kind)].filter(Boolean).join(' · ');
 
+/** One of the five, between the things of the day: it stands still, and says where they are. */
+function Landmark({ name }: { name: string }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.landmark}>
+      <Text variant="caption" weight={600} color="inkMuted">
+        {name}
+      </Text>
+      <View style={styles.rule} />
+    </View>
+  );
+}
+
 function Kind({ picture, title, about, children }: { picture: 'always' | 'while'; title: string; about: string; children: ReactNode }) {
   return (
     <Card style={{ gap: space[3] }}>
@@ -139,3 +175,9 @@ function Out({ items, onBring }: { items: ReturnType<typeof useRoutineSheets>['i
     </ListGroup>
   );
 }
+
+const useStyles = makeStyles((t) => ({
+  rows: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
+  landmark: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: t.space[3], paddingHorizontal: t.space[4], paddingVertical: t.space[1] },
+  rule: { flex: 1, height: 1, backgroundColor: t.colors.line },
+}));

@@ -1,7 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { write } from '@/api/endpoint';
 import { rhythmKeys } from '@/api/rhythm';
-import { routineKeys, type ExcusedDays, type Goal, type GoalStep, type RoutineCalendar, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineUnit, type VersionKind } from '@/api/routine';
+import { routineKeys, type ExcusedDays, type Goal, type GoalStep, type RoutineCalendar, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineSpot, type RoutineUnit, type VersionKind } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
@@ -50,6 +50,8 @@ export interface CreateItemVars extends Plan {
   part: RoutinePart;
   startDate: Day;
   sortOrder: number;
+  /** Where it stands, in a routine that has been put in order. */
+  spot?: RoutineSpot;
   /** Asked only while this version is on. */
   onlyIn?: string;
   /** For the row shown before the server answers. */
@@ -60,7 +62,7 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
   key: 'routine.item.create',
   request: (v, ctx) => ({
     ...write('POST /routine/items', {
-      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...(v.onlyIn ? { onlyIn: v.onlyIn } : {}), ...planBody(v) },
+      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...(v.onlyIn ? { onlyIn: v.onlyIn } : {}), ...(v.spot ? { spot: v.spot } : {}), ...planBody(v) },
     }),
     clientId: ctx.clientId,
   }),
@@ -77,6 +79,7 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
             name: v.name,
             refId: v.refId,
             part: v.part,
+            ...(v.spot ? { spot: v.spot } : null),
             sortOrder: v.sortOrder,
             archivedAt: null,
             createdAt: v.createdAt,
@@ -168,16 +171,16 @@ export const removeItem = defineOfflineMutation<FromVars>({
   onConflict: (error, { vars }) => (error.status === 409 ? write('POST /routine/items/{id}/archive', { path: { id: vars.id }, body: { from: vars.from } }) : null),
 });
 
-export const orderItems = defineOfflineMutation<{ ids: string[] }, RoutineItem[]>({
+export const orderItems = defineOfflineMutation<{ ids: string[]; spots?: Record<string, RoutineSpot> }, RoutineItem[]>({
   key: 'routine.order',
-  request: (v) => write('PUT /routine/order', { body: { ids: v.ids } }),
+  request: (v) => write('PUT /routine/order', { body: { ids: v.ids, ...(v.spots ? { spots: v.spots } : {}) } }),
   optimistic: [
     {
       queryKey: () => routineKeys.items,
       update: (old, v) =>
         items(old, (list) => {
           const place = (i: RoutineItem) => (v.ids.includes(i.id) ? v.ids.indexOf(i.id) : v.ids.length + i.sortOrder);
-          return [...list].sort((a, b) => place(a) - place(b)).map((i, at) => ({ ...i, sortOrder: at }));
+          return [...list].sort((a, b) => place(a) - place(b)).map((i, at) => ({ ...i, sortOrder: at, ...(v.spots?.[i.id] ? { spot: v.spots[i.id] } : null) }));
         }),
     },
   ],

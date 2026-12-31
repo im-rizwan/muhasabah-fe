@@ -1,4 +1,4 @@
-import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, OwnKind, RoutineKind, RoutinePart, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
+import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, OwnKind, RoutineKind, RoutinePart, RoutineSpot, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
 
 /**
  * What the app asks of itself and the old spec doesn't know. Entries and
@@ -72,8 +72,9 @@ export interface OnDevice {
   'PUT /quran/notes/{verse}': { text: string; date: string };
 
   'GET /routine/items': undefined;
-  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string };
-  'PUT /routine/order': { ids: string[] };
+  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string; spot?: RoutineSpot };
+  /** `spots`: where they stand in the day, by their id. With them it is the whole order, and of two devices the later one's holds. */
+  'PUT /routine/order': { ids: string[]; spots?: Record<string, RoutineSpot> };
   'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart };
   'PUT /routine/items/{id}/plan': PlanBody & { from: string };
   'POST /routine/items/{id}/pause': { from: string };

@@ -4,6 +4,7 @@ import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
 import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
+import { spotForNew } from './order';
 import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
 
 /** The API's limits. */
@@ -142,6 +143,7 @@ export function planOf(d: ItemDraft): Plan {
 export const samePlan = (a: Plan, b: Plan): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDate: Day, createdAt: string, onlyIn?: string): CreateItemVars {
+  const spot = spotForNew(d.part, items);
   return {
     kind: d.kind,
     name: cleanName(d.name),
@@ -150,6 +152,7 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
     ...planOf(d),
     startDate,
     ...(onlyIn ? { onlyIn } : null),
+    ...(spot ? { spot } : null),
     sortOrder: Math.max(-1, ...items.filter((i) => !i.archivedAt).map((i) => i.sortOrder)) + 1,
     createdAt,
   };

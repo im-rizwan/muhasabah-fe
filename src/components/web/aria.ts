@@ -38,6 +38,15 @@ export function spacePresses(_disabled: boolean): object {
   return {};
 }
 
+/**
+ * The grip a row is dragged by (DragList). On the web it is a button of its own
+ * that takes the arrow keys. On phones a screen reader passes over it: the row
+ * itself has the moves among its actions.
+ */
+export function gripKeys(_: { label: string; onMove: (way: -1 | 1) => void }): object {
+  return { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+}
+
 export interface SliderAria {
   /** The place it is at, from 1. */
   at: number;

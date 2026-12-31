@@ -32,6 +32,7 @@ import { aboutToday, askStill, excusedOn } from '@/features/routine/versions';
 import { shortDay } from '@/features/routine/words';
 import { useOfflineMutation } from '@/sync';
 import { goalsForToday, routineOn } from '@/features/routine/logic';
+import { spotIn } from '@/features/routine/order-words';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
@@ -211,7 +212,8 @@ export function TodayScreen() {
   // Last night's Isha is a piece of the day for as long as it could be prayed when they came: ticking it doesn't take it away
   const nightWaits = useSteady(night.row?.prayer.status === 'open', !!night.row, today);
   const moves = useMoves(today);
-  const pieces = placed(dayPieces({
+  /** The day as it is every day; `pieces` has what was put elsewhere for today. */
+  const everyday = dayPieces({
     prayers: excused ? [] : prayers,
     words,
     onPrayer: logging.onMark,
@@ -226,7 +228,8 @@ export function TodayScreen() {
         return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true), onOpen: () => plan.openTask(t), hand: plan.byHand(t) };
       }),
     ],
-  }), moves, resolve);
+  });
+  const pieces = placed(everyday, moves, resolve);
   /** What the bar shows: today, unless they have gone to another day or stepped back to the weeks. It is today's again when they come back to the page. */
   const [look, setLook] = useState<{ of: string; day: string; level: ZoomLevel }>({ of: today, day: today, level: 0 });
   const shown = look.of === today ? look.day : today;
@@ -356,7 +359,14 @@ export function TodayScreen() {
     const back = putAfter(today, p.id, after);
     const all = placed(pieces, [{ id: p.id, after }]);
     const behind = all.slice(0, all.findIndex((x) => x.id === p.id)).reverse().find((x) => x.prayer);
-    undo(behind ? `${p.name} is after ${behind.name} today` : `${p.name} is first today`, back);
+    const said = behind ? `${p.name} is after ${behind.name} today` : `${p.name} is first today`;
+    // A thing of the routine can stay there: a word is enough, and nobody has to do it again tomorrow
+    const daily = !excused && routine.listed.some((x) => resolve(x.id) === p.id);
+    const every = () => {
+      const kept = routine.keepPlace(p.id, everyday.map((x) => x.id), all.map((x) => x.id));
+      if (kept) undo(`${p.name} is ${spotIn(kept.spot)} every day`, kept.undo);
+    };
+    toast.show({ message: said, action: 'Undo', onAction: back, ...(daily && { also: { label: 'Every day', onPress: every } }) });
   };
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));

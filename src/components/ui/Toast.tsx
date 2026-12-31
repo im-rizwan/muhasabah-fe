@@ -12,6 +12,8 @@ export interface ToastOptions {
   message: string;
   action?: string;
   onAction?: () => void;
+  /** Something else that can be done with what just happened, before the action. */
+  also?: { label: string; onPress: () => void };
   /** default, or danger for genuine system errors (never about worship). */
   tone?: 'default' | 'danger';
   /** An icon, or false for none. Defaults to check. */
@@ -164,6 +166,21 @@ export function ToastHost() {
       >
         {current.icon !== false ? <Icon name={current.icon ?? 'check'} size={theme.size.iconSm} rawColor={fg} /> : null}
         <Text style={[styles.message, { color: fg }]}>{current.message}</Text>
+        {current.also ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              // It can say what came of it in a toast of its own
+              hide(current.id);
+              current.also?.onPress();
+            }}
+            hitSlop={{ top: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2, bottom: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2 }}
+            style={[styles.action, styles.also]}
+            {...focusHolds}
+          >
+            <Text weight={600} style={[styles.actionText, { color: fg }]}>{current.also.label}</Text>
+          </Pressable>
+        ) : null}
         {current.action ? (
           <Pressable
             accessibilityRole="button"
@@ -207,5 +224,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: ACTION_RADIUS,
     justifyContent: 'center',
   },
+  // The two stand together, apart from the words
+  also: { marginRight: -t.space[2] },
   actionText: { fontSize: TOAST_TEXT, lineHeight: TOAST_LINE, textDecorationLine: 'underline' },
 }));
