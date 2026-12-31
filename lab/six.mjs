@@ -60,10 +60,7 @@ const prayed = () => run(`[...document.querySelectorAll('[aria-label]')].map((e)
 const has = (t) => run(`document.body.innerText.includes(${JSON.stringify(t)})`);
 await part('sweep', async () => {
   await size(390, 844); await open(OPEN); await sleep(900); const at = await where(), b = await box(Q('day-slide-bar')), d = await done(), x = at['No phone before Fajr'], p0 = await prayed();
-  const sweep = async () => { await hold(x, b.t + Y); await move([x, b.t + Y], [at.Asr, b.t + Y], 40, 18); await sleep(200); };
-  await record('sweep', async () => { await sleep(300); await sweep(); await shot('sweeping'); await touch('touchEnd'); await sleep(900); }); await shot('asked'); check('it asks how the prayers were prayed', await has('How did you pray these?')); check('and none is logged before the answer', (await prayed()) === p0, `${p0} / ${await prayed()}`);
-  await record('answer', async () => { await sleep(200); await press('Prayed later'); await sleep(1500); }); await shot('answered'); const now = await done(); check('several are done at once, with the prayers', now >= d + 6, `${d} to ${now}, ${await prayed()}`); await undo(); await sleep(700); check('one Undo takes them all back', (await done()) === d && (await prayed()) === p0, `${await done()} ${await prayed()}`);
-  await sweep(); await touch('touchEnd'); await sleep(700); await press('Not now'); await sleep(900); await shot('not-now'); check('closed without an answer no prayer is logged', (await prayed()) === p0 && (await done()) > d, `${await done()} ${await prayed()}`); await undo(); await sleep(600);
+  await hold(x, b.t + Y); await move([x, b.t + Y], [at.Maghrib, b.t + Y], 40, 18); await sleep(200); await touch('touchEnd'); await sleep(900); check('held and taken along, nothing is done, asked or logged', (await done()) === d && (await prayed()) === p0 && !(await has('How did you pray')) && !(await has('Undo')), `${d} to ${await done()}`);
 });
 await part('carry', async () => {
   await open(OPEN); await sleep(900); const at = await where(), b = await box(Q('day-slide-bar')), x = at['No phone before Fajr'];

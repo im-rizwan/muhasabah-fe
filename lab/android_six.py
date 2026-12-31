@@ -126,13 +126,35 @@ def hands():
     def fill(): time.sleep(.4); H.down(at[k], y); time.sleep(.8); H.move((at[k], y), (at[k], y - 75 * D), 34, 18); time.sleep(.4)
     frames('fill', 6, lambda: (fill(), shot('filling'), H.up(), time.sleep(1.2)), '1080x2400'); shot('filled'); check('water is filled by hand', bool(re.search(r'[1-8] of 8 glasses|Drink water, 8 glasses', words())), '; '.join(re.findall(r'[^|]*glasses[^|]*', words()))[:200])
     u = find('Undo', 2); u and press(u, 1.2)
-    L, y, R = open_(); a, b = at[1], at[9]
-    def sweep(film=''): time.sleep(.4); H.down(a, y); time.sleep(.8); H.move((a, y), (b, y), 40, 18); time.sleep(.3); film and shot('sweeping'); H.up(); time.sleep(1.4)
-    frames('sweep', 7, lambda: sweep('film'), '1080x2400'); shot('asked'); t = words(); check('a sweep asks how the prayers were prayed', 'How did you pray' in t, t[-300:]); check('and none is logged before the answer', did() == d, f'{d} to {did()}')
-    frames('answer', 5, lambda: (time.sleep(.3), tap('Prayed later', wait=1.6)), '1080x2400'); t = words(); check('one notice says all of it', 'things are done, and' in t, t[-300:]); shot('answered'); tap('Undo', wait=1.6); check('one Undo takes the prayers back', did() == d, f'{d} to {did()}')
-    L, y, R = open_(); sweep(); back(); time.sleep(.6); t = words(); check('Android’s back closes the question: the things stay, no prayer is logged', 'logged' in t and 'things are done' in t and did() == d, t[-300:]); shot('not-answered')
+    L, y, R = open_(); n0 = left(); H.down(at[1], y); time.sleep(.8); H.move((at[1], y), (at[12], y), 40, 18); time.sleep(.3); H.up(); time.sleep(1); t = words(); check('held and taken along, nothing is done and nothing is asked', left() == n0 and did() == d and 'Undo' not in t and 'How did you pray' not in t, t[-300:]); shot('along')
     L, y, R = open_(); a = at[2]; to = at[13] + 40
     frames('carry', 7, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.8), H.move((a, y), (a, y + 60 * D), 16, 18), H.move((a, y + 60 * D), (to, y + 62 * D), 40, 18), time.sleep(.4), shot('carrying'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a thing is carried to after Maghrib', 'after Maghrib today' in t, t[-300:]); shot('carried')
+def left():
+    m = re.search(r'Your day, .*?(\d+) left', words()); return int(m[1]) if m else -1
+def thumbs():
+    """A thumb's own touches, the same ones as on the iPhone (lab/thumbs.py)."""
+    import json; still(True); D = 2.625; L, y, R = open_(); at = places(L + 16 * D, R - L - 16 * D); names = []; said = []
+    for x in at:
+        a = x - 25 * D if x > 200 else x + 25 * D; H.down(a, y); H.move((a, y), (x, y), 8, 14); H.up(); time.sleep(.5); m = re.search(r'Your day, ([^|]*)', words()); said.append(m[1] if m else ''); names.append(said[-1].split(', ')[0])
+    print('the day:', ' | '.join(said), flush=True); todo = [k for k, s in enumerate(said) if 'When you' in s]; done = [k for k, s in enumerate(said) if ', Done.' in s]; was = left(); ok = dict(tap=0, up=0, down=0); of = dict(ok); how = []
+    def play(k, pts):
+        t0 = time.time(); H.down(at[k], y)
+        for dx, dy, ms in pts[1:]:
+            time.sleep(max(0, t0 + ms / 1000 - time.time())); H.w(*H.at(0, at[k] + dx * D, y + dy * D))
+        H.up()
+    for i, t in enumerate(json.load(open('lab/thumbs.json'))):
+        kind = t['kind']; k = (i * 7) % 13 if kind == 'tap' else todo[i % len(todo)] if kind == 'up' else done[i % len(done)]
+        play(k, t['pts']); time.sleep(1); of[kind] += 1; w = words(); sheet = 'Close' in w
+        if kind == 'tap':
+            if sheet and names[k] in w: ok['tap'] += 1
+            else: how.append(f'tap {i} on {names[k]}: {"another" if sheet else "nothing"}')
+            if sheet: back()
+            continue
+        if sheet: how.append(f'{kind} {i}: a sheet'); back(); continue
+        n = left(); good = n == was + (-1 if kind == 'up' else 1); ok[kind] += good
+        if not good: how.append(f'{kind} {i} on {names[k]}: {n}')
+        if n != was: open_()
+    print('THUMBS Android new:', ', '.join(f'{k} {ok[k]} of {of[k]}' for k in ok), '; '.join(how[:14]), flush=True); check('a thumb’s touches do what they mean', all(ok[k] >= of[k] - 1 for k in ok), f'{ok} of {of}')
 def days():
     still(False); L, y, R = open_(); mid = (L + R) / 2; D = 2.625
     G = 24 * D  # from the glass, as a thumb gets there
@@ -167,7 +189,7 @@ def counted():
         x = rnd.uniform(L + 40, R - 40); H.down(x, y + 500); H.move((x, y + 500), (x, y + 360), 5, 9); H.up(); time.sleep(rnd.uniform(.02, .12)); H.down(rnd.uniform(L + 40, R - 40), y - 190); time.sleep(.05); H.up(); time.sleep(.8); e = words(); 'Close' in e and wrongs.append(e[:80]); 'Close' in e and back()
         shell('input swipe 540 900 540 2200 150'); time.sleep(1.2)
     wrongs = []; [stop() for _ in range(40)]; check(f'a finger that stops the page as it runs opens nothing on the bar: 40 times, {len(wrongs)} wrong', not wrongs, ' ; '.join(wrongs[:3])); open_()
-    count('slides do nothing', 40, slide); count('small slips of two fingers are nothing', 25, slip); count('scrolls are the page’s', 25, scroll); count('swept, and let go off the bar, is nothing', 15, off)
+    count('slides do nothing', 40, slide); count('small slips of two fingers are nothing', 25, slip); count('scrolls are the page’s', 25, scroll); count('held and along, off the bar, is nothing', 15, off)
     # What each frame costs here says little of a phone: this machine draws without a graphics card
     still(False); open_(); reset(); [slide() for _ in range(12)]; print('sliding', gfx()); reset(); [(H.pinch(320 * D, 96 * D, 540, y, 36, 10), time.sleep(.7), H.pinch(90 * D, 330 * D, 540, y + 80, 36, 10), time.sleep(.9)) for _ in range(5)]; print('zooming', gfx())
 def edges():
@@ -197,7 +219,7 @@ def large():
     global LOOK
     still(True); shell('settings put system font_scale 1.6'); time.sleep(1); LOOK = 'large-text'; L, y, R = open_(); shot('day'); D = 2.625; H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('settings put system font_scale 1.0'); LOOK = 'light'
     shell('cmd uimode night yes'); LOOK = 'dark'; time.sleep(1); L, y, R = open_(); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('cmd uimode night no'); LOOK = 'light'
-for f in (hands, edges, days, counted): section(f)
+for f in (thumbs, hands, edges, days, counted): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])

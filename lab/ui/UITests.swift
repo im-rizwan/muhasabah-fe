@@ -56,14 +56,44 @@ final class UITests: XCTestCase {
       check("held and pulled up, water is filled", said().contains(" of 8 glasses") || said().contains("8 glasses"), said()); check("and it can be undone", app.buttons["Undo"].exists); press("Undo", 1)
     } else { check("water is there", false, said()) }
     let left = said().components(separatedBy: ". ").last ?? ""
-    if let a = place("No phone before Fajr"), let b = place("Learn") {
-      func prayed() -> Int { ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].filter { name in app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "\(name): Prayed", "\(name): Made up")).firstMatch.exists }.count }
-      let was = prayed(), c = place("Asr") ?? b
-      func sweep() { at(a).press(forDuration: 0.7, thenDragTo: at(c), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1.2) }
-      sweep(); shot("asked"); check("a sweep asks how the prayers were prayed", has("How did you pray", 2), words()); press("Prayed later", 1.6); shot("answered"); check("one notice says all of it", any("things are done").exists || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "things are done, and")).firstMatch.exists, said()); press("Undo", 1.6); check("one Undo takes them back", said().hasSuffix(left) && prayed() == was, "\(left) / \(said()) \(was) \(prayed())")
-      sweep(); press("Not now", 1.5); shot("not-answered"); check("closed without an answer no prayer is logged", prayed() == was && app.buttons["Undo"].exists, "\(was) \(prayed())"); press("Undo", 1.4)
+    if let a = place("No phone before Fajr") {
+      at(a).press(forDuration: 0.7, thenDragTo: at(a + 150), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); check("held and taken along, nothing is done", said().hasSuffix(left) && !app.buttons["Undo"].exists && !any("How did you pray").exists, said())
       if let a2 = place("No phone before Fajr") { at(a2).press(forDuration: 0.7, thenDragTo: at(a2 + 75, 160), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("carried"); check("held and taken down, it is moved for today, and nothing is done", app.buttons["Undo"].exists && said().hasSuffix(left) && any("No phone before Fajr is after").exists, said()); press("Undo", 1.2) }
     } else { check("the others are there", false, said()) }
+  }
+  /// A thumb's own touches, the same ones as on Android (lab/thumbs.py).
+  func test0Thumbs() {
+    guard start() else { return }
+    struct Touch: Decodable { let kind: String; let pts: [[Double]] }
+    guard let d = FileManager.default.contents(atPath: "/tmp/lab/thumbs.json"), let all = try? JSONDecoder().decode([Touch].self, from: d) else { return check("the touches are there", false) }
+    let newer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Options for")).firstMatch.exists
+    let order = Array("PttttPtttPtttPtttP"), lead: Double = newer ? 16 : 0, f = bar.frame, w = Double(f.width) - lead
+    let units = order.reduce(0.0) { $0 + ($1 == "P" ? 2.1 : 1) } + 0.62 * Double(order.count - 1), unit = min(19, w / units)
+    let widths = order.map { ($0 == "P" ? 2.1 : 1) * unit }, gap = (w - widths.reduce(0, +)) / Double(order.count - 1)
+    var x = lead; let mids = widths.map { v -> Double in let m = x + v / 2; x += v + gap; return m }
+    var names: [String] = [], words: [String] = []
+    for m in mids { at(CGFloat(m > 40 ? m - 25 : m + 25)).press(forDuration: 0.02, thenDragTo: at(CGFloat(m)), withVelocity: .default, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.4); let v = said(); names.append(v.components(separatedBy: ", ").first ?? ""); words.append(v) }
+    say("the day: " + words.joined(separator: " | "))
+    let open = words.indices.filter { words[$0].contains("When you") }, done = words.indices.filter { words[$0].contains(", Done.") }
+    guard !open.isEmpty, !done.isEmpty else { return check("things to do and to undo are there", false) }
+    func left() -> String { said().components(separatedBy: ". ").last ?? "" }
+    let was = left(); var ok = ["tap": 0, "up": 0, "down": 0], of = ok, how: [String] = []
+    for (i, t) in all.enumerated() {
+      let k = t.kind == "tap" ? (i * 7) % 13 : t.kind == "up" ? open[i % open.count] : done[i % done.count]
+      let o = CGPoint(x: Double(f.minX) + mids[k], y: Double(f.minY) + 54), e = playThumb(t.pts.map { [NSNumber(value: Double(o.x) + $0[0]), NSNumber(value: Double(o.y) + $0[1]), NSNumber(value: $0[2])] })
+      if let e, !e.isEmpty { check("a touch can be played", false, e); return }
+      Thread.sleep(forTimeInterval: t.kind == "tap" ? 0.9 : 0.5); of[t.kind]! += 1
+      let sheet = close.exists, right = sheet && app.staticTexts[names[k]].exists
+      if t.kind == "tap" { if right { ok["tap"]! += 1 } else { how.append("tap \(i) on \(names[k]): \(sheet ? "another" : "nothing")") }; shut(); continue }
+      if sheet { how.append("\(t.kind) \(i): a sheet"); shut(); continue }
+      let now = left(), n = { (s: String) in Int(s.components(separatedBy: " ").first ?? "") ?? -1 }
+      let good = t.kind == "up" ? n(now) == n(was) - 1 : n(now) == n(was) + 1
+      if good { ok[t.kind]! += 1 } else { how.append("\(t.kind) \(i) on \(names[k]): \(now)") }
+      if now != was { at(CGFloat(mids[k])).press(forDuration: 0.7, thenDragTo: at(CGFloat(mids[k]), t.kind == "up" ? 160 : -60), withVelocity: .default, thenHoldForDuration: 0.2); Thread.sleep(forTimeInterval: 0.7); shut(); if left() != was { _ = start() } }
+      if app.buttons["Back to today"].exists { how.append("another day"); _ = start() }
+    }
+    say("THUMBS \(newer ? "new" : "1.4.0"): " + ["tap", "up", "down"].map { "\($0) \(ok[$0]!) of \(of[$0]!)" }.joined(separator: ", ") + ". " + how.prefix(14).joined(separator: "; "))
+    shot("after-thumbs")
   }
   func test2Days() {
     guard start() else { return }
