@@ -155,46 +155,63 @@ export function ToastHost() {
   const danger = current.tone === 'danger';
   const fg = danger ? theme.colors.danger : theme.colors.canvas;
 
+  const { also } = current;
+  const words = (
+    <>
+      {current.icon !== false ? <Icon name={current.icon ?? 'check'} size={theme.size.iconSm} rawColor={fg} /> : null}
+      <Text style={[styles.message, { color: fg }]}>{current.message}</Text>
+    </>
+  );
+  const action = current.action ? (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        current.onAction?.();
+        hide(current.id);
+      }}
+      hitSlop={(theme.size.targetMin - ACTION_MIN_HEIGHT) / 2}
+      style={styles.action}
+      {...focusHolds}
+    >
+      <Text weight={600} style={[styles.actionText, { color: fg }]}>{current.action}</Text>
+    </Pressable>
+  ) : null;
+
   return (
     <View pointerEvents="box-none" style={[styles.host, placement, { bottom: anchor?.bottom ?? placement?.bottom ?? insets.bottom + theme.space[2] }]}>
       <Animated.View
-        style={[styles.toast, danger && styles.danger, animated]}
+        style={[styles.toast, also && styles.two, danger && styles.danger, animated]}
         accessibilityRole={danger ? 'alert' : undefined}
         accessibilityLiveRegion="polite"
         {...(HOLDS && !danger ? { role: 'status' as const } : null)}
         {...pauses}
       >
-        {current.icon !== false ? <Icon name={current.icon ?? 'check'} size={theme.size.iconSm} rawColor={fg} /> : null}
-        <Text style={[styles.message, { color: fg }]}>{current.message}</Text>
-        {current.also ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              // It can say what came of it in a toast of its own
-              hide(current.id);
-              current.also?.onPress();
-            }}
-            hitSlop={{ top: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2, bottom: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2 }}
-            style={[styles.action, styles.also]}
-            {...focusHolds}
-          >
-            <Text weight={600} style={[styles.actionText, { color: fg }]}>{current.also.label}</Text>
-          </Pressable>
-        ) : null}
-        {current.action ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              current.onAction?.();
-              hide(current.id);
-            }}
-            hitSlop={(theme.size.targetMin - ACTION_MIN_HEIGHT) / 2}
-            style={styles.action}
-            {...focusHolds}
-          >
-            <Text weight={600} style={[styles.actionText, { color: fg }]}>{current.action}</Text>
-          </Pressable>
-        ) : null}
+        {also ? (
+          <>
+            <View style={styles.wordsAlone}>{words}</View>
+            <View style={styles.both}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  // It can say what came of it in a toast of its own
+                  hide(current.id);
+                  also.onPress();
+                }}
+                hitSlop={{ top: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2, bottom: (theme.size.targetMin - ACTION_MIN_HEIGHT) / 2 }}
+                style={styles.action}
+                {...focusHolds}
+              >
+                <Text weight={600} style={[styles.actionText, { color: fg }]}>{also.label}</Text>
+              </Pressable>
+              {action}
+            </View>
+          </>
+        ) : (
+          <>
+            {words}
+            {action}
+          </>
+        )}
       </Animated.View>
     </View>
   );
@@ -224,7 +241,9 @@ const useStyles = makeStyles((t) => ({
     borderRadius: ACTION_RADIUS,
     justifyContent: 'center',
   },
-  // The two stand together, apart from the words
-  also: { marginRight: -t.space[2] },
+  // With two things to press, the words have the width to themselves
+  two: { flexDirection: 'column', alignItems: 'stretch', gap: 0 },
+  wordsAlone: { flexDirection: 'row', alignItems: 'center', gap: t.space[3], paddingTop: t.space[2], paddingRight: t.space[2] },
+  both: { flexDirection: 'row', justifyContent: 'flex-end' },
   actionText: { fontSize: TOAST_TEXT, lineHeight: TOAST_LINE, textDecorationLine: 'underline' },
 }));
