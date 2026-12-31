@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><script>(function(){try{var p=new URLSearchParams(location.search);var s={};
+if(p.get('reset')!=='1'){try{s=JSON.parse(sessionStorage.getItem('muhasabah.demo')||'{}')||{};}catch(e){}}
+var t=p.get('theme');t=t==='light'||t==='dark'?t:s.theme;var m=p.get('motion');m=m==='reduce'?'reduce':m==='normal'?null:s.motion;
+if(!t&&!m)return;var real=window.matchMedia.bind(window);window.matchMedia=function(q){var a=real(q);var v=null;
+if(t&&q.indexOf('prefers-color-scheme')>=0)v=q.indexOf(t)>=0;if(m&&q.indexOf('prefers-reduced-motion')>=0)v=q.indexOf('reduce')>=0;
+if(v===null)return a;var n=function(){};return{matches:v,media:q,onchange:null,addEventListener:n,removeEventListener:n,addListener:n,removeListener:n,dispatchEvent:function(){return false;}};};
+if(t)document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Muhasabah</title>
+    <meta name="description" content="A calm daily record of prayer, Quran, dhikr and growth." />
+    <meta name="color-scheme" content="light dark" />
+    <!-- canvas in light and dark (design tokens) -->
+    <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Muhasabah" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <style id="expo-reset">
+      /* react-native-web's root setup: full height, the app's own ScrollViews scroll */
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background-color: #f8f6f1;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #1a1917;
+        }
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Focus: a 2px focus-ring with a 2px gap, keyboard only (design-system States) */
+      :focus {
+        outline: none;
+      }
+      :focus-visible {
+        outline: 2px solid #2c5d5b;
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :focus-visible {
+          outline-color: #a9dcd3;
+        }
+      }
+      /* Text fields draw their own ring (TextField, FieldFrame) */
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: none;
+      }
+      /* Reduced motion: changes happen at once (design-system Motion) */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  <link rel="icon" href="/favicon.ico"/><link rel="preload" href="/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
+<link rel="stylesheet" href="/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"></head>
+
+  <body>
+    <noscript>Muhasabah needs JavaScript to run. Turn it on in your browser's settings and reload this page.</noscript>
+    <div id="root"></div>
+  <script src="/_expo/static/js/web/index-6b23ea70f20f4638486d4ace22360d4e.js" defer></script>
+</body>
+</html>
