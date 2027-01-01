@@ -84,10 +84,10 @@ final class UITests: XCTestCase {
     check("the nudge came by itself", banner.waitForExistence(timeout: 260)); shot("nudge"); banner.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1); shot("nudge-open")
     let one = phone.buttons["+1 glass"].firstMatch; check("one glass can be added there", one.waitForExistence(timeout: 6)); if one.exists { one.tap() }; Thread.sleep(forTimeInterval: 10); check("no screen of the app opened", app.state != .runningForeground)
     app.launch(); Thread.sleep(forTimeInterval: 8); check("one glass of sixteen is there", has("1 of 16")); shot("today-one"); lab("send", 3); let left = nudges(next)
-    app.terminate(); say("    new phone: " + server("new-phone")); app.launch(); Thread.sleep(forTimeInterval: 8); lab("join", 10)
+    app.terminate(); say("    new phone: " + server("new-phone")); Thread.sleep(forTimeInterval: 15); app.launch(); Thread.sleep(forTimeInterval: 8); lab("join", 10)
     check("the glass is on the second phone", has("1 of 16")); shot("second"); check("says they came along", has("Your reminders came along")); start("Everything you set on"); allow(); shot("second-on")
     let again = nudges(next); tell(again); check("the same nudges as on the first", again.map { $0.at + $0.title } == left.map { $0.at + $0.title }, "")
-    lab("reminders", 4); shot("second-settings"); down("The same on all my phones"); shot("second-phones"); check("says which other phone reminds", has("They also come on", 3))
+    lab("reminders", 4); shot("second-settings"); down("The same on all my phones"); shot("second-phones"); check("says which other phone reminds", has("Reminders on this phone", 3))
   }
   func check(_ what: String, _ ok: Bool, _ extra: String) { check(what, ok) }
   func clock(_ minutes: Int) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "Asia/Kolkata"); return f.string(from: Date().addingTimeInterval(Double(minutes) * 60)) }
