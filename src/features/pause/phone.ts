@@ -2,10 +2,18 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { apple, shortcut } from '../../../modules/pause/iphone';
+import { goesOn } from './shortcut';
+import { usePauseSettings } from './settings';
 import { native, type PauseStatus, type PhoneApp, type UseDay } from '../../../modules/pause';
 
-/** Android, or an iPhone from iOS 26 on (docs/PAUSE.md, "The iPhone"). */
-export const canPause = native !== null || apple !== null || shortcut !== null;
+/** Android, or an iPhone in a build that Apple approved (docs/PAUSE.md, "The iPhone"). */
+export const canPause = native !== null || apple !== null;
+
+/** Whether this has a place in the app: also for someone whose automation in Shortcuts still asks them, where nothing else can. */
+export function useCanPause(): boolean {
+  const older = usePauseSettings((s) => goesOn(s.settings));
+  return canPause || (shortcut !== null && older);
+}
 
 /** As far back as Android keeps openings one by one. */
 export const DAYS = 7;

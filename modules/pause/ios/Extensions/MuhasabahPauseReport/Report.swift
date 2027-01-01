@@ -1,5 +1,6 @@
 import DeviceActivity
 import SwiftUI
+import UIKit
 
 /**
  How long the phone was used, drawn by Apple's part inside Muhasabah's page. The
@@ -9,7 +10,7 @@ import SwiftUI
 @main
 struct MuhasabahPauseReport: DeviceActivityReportExtension {
   var body: some DeviceActivityReportScene {
-    UsualDay { UsualDayView(day: $0) }
+    OneDay { OneDayView(day: $0) }
   }
 }
 
@@ -19,9 +20,10 @@ struct Day {
   var apps: [App] = []
 }
 
-struct UsualDay: DeviceActivityReportScene {
-  let context = DeviceActivityReport.Context("pause.usual")
-  let content: (Day) -> UsualDayView
+/** The day that our page asks for, or the average of the days it asks for. */
+struct OneDay: DeviceActivityReportScene {
+  let context = DeviceActivityReport.Context("pause.day")
+  let content: (Day) -> OneDayView
 
   func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> Day {
     var days = 0
@@ -45,8 +47,10 @@ struct UsualDay: DeviceActivityReportScene {
   }
 }
 
-struct UsualDayView: View {
+struct OneDayView: View {
   let day: Day
+  /** The app's own green (presence3 in src/theme), light and dark: this part can read nothing of ours. */
+  private let bar = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x4f / 255, green: 0x9a / 255, blue: 0x90 / 255, alpha: 1) : UIColor(red: 0x47 / 255, green: 0x84 / 255, blue: 0x7c / 255, alpha: 1) })
   private func words(_ minutes: Int) -> String { minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min" }
 
   var body: some View {
@@ -59,7 +63,7 @@ struct UsualDayView: View {
             Spacer()
             Text(words(app.minutes)).foregroundStyle(.secondary)
           }
-          ProgressView(value: Double(app.minutes), total: Double(max(day.apps.first?.minutes ?? 1, 1)))
+          ProgressView(value: Double(app.minutes), total: Double(max(day.apps.first?.minutes ?? 1, 1))).tint(bar)
         }
         .font(.subheadline)
         .accessibilityElement(children: .combine)

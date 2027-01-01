@@ -14,7 +14,7 @@ import { ADD_DEVICE_HREF, RECOVERY_HREF } from '@/features/key/home';
 import { earlier } from '@/features/key/words';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PAUSE_HREF, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
 import { usePauseLine } from '@/features/pause/line';
-import { canPause } from '@/features/pause/phone';
+import { useCanPause } from '@/features/pause/phone';
 import { FEATURE } from '@/features/pause/words';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { PRIVACY } from '@/features/privacy/words';
@@ -56,6 +56,7 @@ export function SettingsHubScreen() {
   const add = useAdding();
   const reminders = useRemindersLine();
   const pause = usePauseLine();
+  const canPause = useCanPause();
   const calendar = useCalendar();
   const excused = calendar.data?.excused;
 

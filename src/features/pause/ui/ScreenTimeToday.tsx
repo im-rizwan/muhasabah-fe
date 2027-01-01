@@ -14,7 +14,6 @@ import { PAUSE_HREF } from '@/features/navigation';
 import { closeNote, openNote, useClosedNotes } from '@/features/shared/closed-notes';
 import { fontFace, makeStyles } from '@/theme';
 import { native, type UseDay } from '../../../../modules/pause';
-import { canPause } from '../phone';
 import { usePauseSettings } from '../settings';
 import { notWords, rulesToday, usePhoneToday, type PhoneToday } from '../today';
 import { minutesWords, totalOf } from '../usage';
@@ -38,7 +37,7 @@ export function ScreenTimeToday() {
   const closed = useClosedNotes();
   const [open, setOpen] = useState(false);
   const web = Platform.OS === 'web';
-  if (web ? NOTE_ID in closed : !canPause || !shown || !phone) return null;
+  if (web ? NOTE_ID in closed : !shown || !phone) return null;
 
   const see = () => router.push(PAUSE_HREF);
   const takeOff = () => {

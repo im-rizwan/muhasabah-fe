@@ -13,13 +13,21 @@ export const APP_NAME = 'Muhasabah';
 export const FEATURE = 'Screen time';
 /** Its line where it stands in a list. */
 export const FEATURE_LINE = 'How long you use your phone';
-export const FEATURE_LINE_IPHONE = 'Asks you before an app opens';
+/** For someone who has only the older question, through an automation in Shortcuts. */
+export const FEATURE_LINE_OLDER = 'Asks you before an app opens';
+
+/**
+ * Whether the iPhone app has this. Apple has to approve it first, for the app and each of its four parts
+ * (docs/PAUSE_APPLE.md). The switch is `screenTime` in app.json; this one goes with it, for the website's words,
+ * and a test holds the two together.
+ */
+export const IPHONE_HAS_IT = false;
 
 /** Its place on Today: before it is set up, on an iPhone, and on the website, where it can't work. */
 export const TODAY = {
   android: { title: 'How long are you on your phone?', words: 'See it here, and choose which apps ask you before they open. It all stays on this phone.', action: 'Take a look' },
   iphone: { title: 'Do you open some apps without thinking?', words: `${APP_NAME} can ask you first. Then you choose.`, action: 'Take a look', none: 'An iPhone doesn’t tell apps how long you use it, so there’s no time here.' },
-  web: { title: 'This is in the phone app', words: 'A browser can’t see how long you use your phone. The Android app shows it, and on newer iPhones the app can ask you before others open.' },
+  web: { title: 'This is in the phone app', words: `A browser can’t see how long you use your phone. ${IPHONE_HAS_IT ? 'The app shows it, and can ask you before others open.' : 'The Android app shows it. It isn’t on the iPhone yet.'}` },
 } as const;
 
 /** The page before an app. */
@@ -66,24 +74,25 @@ export const PRAYER = { in: 'It’s time for {prayer}' } as const;
 /** Under a dhikr. It has to stay true: going on never waits for it. */
 export const DHIKR = { once: 'Once, if you’d like to', times: '{n} times, if you’d like to' } as const;
 
-/** Apple's page before an app (only in a build with Apple's Screen Time). Its second button is pressed twice, because it can't count seconds. */
+/** Apple's page before an app, on an iPhone. "Open" is pressed twice there, because the page can't count seconds. */
 export const APPLE = {
-  question: 'Do you want to open this now?',
+  ask: PAUSE.ask,
   leave: PAUSE.leave,
   open: PAUSE.prayer.open,
   openFor: 'For {m} minutes',
   again: 'Press again to open {app}',
   prayFirst: PAUSE.prayer.first,
   prayed: PAUSE.prayer.prayed,
-  limitTitle: 'Your time for {app} today is over',
-  limitBody: 'It opens again tomorrow.',
-  limitLeave: 'Close it',
-  limitLift: 'I need it today',
-  limitWait: 'Press it once more in a minute, and it opens for today.',
-  soon: '5 minutes left of an app you gave a limit',
+  limitBody: PAUSE.limit.body,
+  limitClose: PAUSE.limit.close,
+  limitMore: PAUSE.limit.more,
+  limitMenu: 'More choices',
+  limitChange: PAUSE.limit.change,
+  soon: '5 minutes left today of an app you gave a limit',
+  other: 'this app',
 } as const;
 
-/** More of the iPhone's page before an app, when it comes through Shortcuts. */
+/** More of the page that comes through an automation in Shortcuts. */
 export const SHORTCUT = {
   openYourself: 'Go back to {app}, or open it again. It opens at once now.',
   closed: '{app} stays closed for now',

@@ -9,22 +9,22 @@ import { Text } from '@/components/ui/Text';
 import { makeStyles, size as sizes } from '@/theme';
 import { minutesWords, type AppUse } from '../usage';
 import { ruleWords, type Rule } from '../rules';
-import { APP_NAME, FEATURE } from '../words';
+import { APP_NAME, FEATURE, IPHONE_HAS_IT } from '../words';
 
 const ICON = 36;
 
-/** A website can't come before another app, so it says what each phone's app does. */
+/** A website can't come before another app, so it says that this is in the phone app, and on which phones. */
 export function NotHere() {
   if (Platform.OS !== 'web') {
     return (
-      <Notice icon="phone" title="Not on this phone">
-        On an iPhone it needs iOS 26 or later.
+      <Notice icon="phone" title="Not on the iPhone yet">
+        Apple has to approve it first. It comes with an update, and there’s nothing you need to do.
       </Notice>
     );
   }
   return (
     <PhoneOnly icon="phone" title="This is in the phone app">
-      {`On Android, ${APP_NAME} shows how long you use your phone, can ask you before an app opens, and can close it after the time you choose. On an iPhone with iOS 26 or later, it can ask you before an app opens. In the app, tap Quick and choose ${FEATURE}.`}
+      {`${IPHONE_HAS_IT ? '' : 'On Android, '}${APP_NAME} shows how long you use your phone, can ask you before an app opens, and can close it after the time you choose. ${IPHONE_HAS_IT ? '' : 'It isn’t on the iPhone yet. '}In the app, tap Quick and choose ${FEATURE}.`}
     </PhoneOnly>
   );
 }
