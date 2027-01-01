@@ -10,6 +10,7 @@ export const WHY: Record<Why, string> = {
   mistake: 'One of the letters isn’t right. Compare it once more.',
   wrong: 'This code doesn’t open your entries. If you made a new one since, only the newest works.',
   used: 'This code has been used, or it’s older than ten minutes. Make another one on your other device.',
+  this: 'That’s your new code. Your earlier entries open with the code you had before, or with one from a device that still has them.',
 };
 
 /** "6 January", the day something waits for. */

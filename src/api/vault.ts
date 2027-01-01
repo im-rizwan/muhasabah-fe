@@ -23,6 +23,13 @@ export interface VaultState {
   earlierWraps?: { keyNumber: number; previousWrap: string }[];
   removalDue: string | null;
   generation: string;
+  /**
+   * With the account's own vault: those that stand beside it, the earliest
+   * first. Someone who starts again without their key gets one at once, while
+   * their earlier vault still waits to be erased. A server from before that
+   * leaves it out, and has none.
+   */
+  beside?: VaultState[];
 }
 /** What a device says of a vault it makes or changes. */
 export interface VaultWrite {
@@ -31,6 +38,8 @@ export interface VaultWrite {
   recoveryWrap: string;
   previousWrap: string | null;
   writeTokenHash: string;
+  /** If the account has a vault, this one is to stand beside it. */
+  beside?: true;
 }
 /** A change that is to get ready beside the vault. The password is asked for here, so everything that will count is in it. */
 export interface VaultNext extends Omit<VaultWrite, 'vaultId'> {
@@ -70,6 +79,8 @@ export interface Asking {
   device: string;
   /** It is in the same network as this phone. */
   near: boolean;
+  /** Its app can open a vault that stands beside the account's own. An earlier server doesn't say. */
+  beside?: boolean;
 }
 
 export interface VaultApi {
@@ -100,6 +111,10 @@ export interface VaultApi {
   /** No to it. That device then hears so. */
   turnAway(id: string): Promise<void>;
   records(writeToken: string): VaultServer;
+  /** The same requests about a vault beside the account's own. A server that doesn't have it answers for the account's. */
+  at(vaultId: string): VaultApi;
+  /** Everything in that one, which stood beside, is in this one now. It goes, and nobody wants this one erased any more. */
+  joined(gone: { vaultId: string; writeToken: string }, writeToken: string): Promise<void>;
 }
 
 /**
@@ -109,7 +124,7 @@ export interface VaultApi {
  */
 export const withKey = (writeToken: string | undefined) => (writeToken ? { headers: { 'Vault-Write-Token': writeToken } } : undefined);
 
-async function call<T>(method: string, path: string, { data, token, headers, signedOut }: { data?: unknown; token?: string; headers?: Record<string, string>; signedOut?: true } = {}): Promise<T> {
+async function request<T>(method: string, path: string, { data, token, headers, signedOut }: { data?: unknown; token?: string; headers?: Record<string, string>; signedOut?: true } = {}): Promise<T> {
   try {
     const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, ...(signedOut ? { skipAuth: true } : null), headers: { ...headers, ...withKey(token)?.headers }, ...(data !== undefined ? { data } : null) });
     return answer.data?.data as T;
@@ -120,49 +135,56 @@ async function call<T>(method: string, path: string, { data, token, headers, sig
 const isCode = (error: unknown, ...codes: string[]): error is ApiError => isApiError(error) && codes.includes(error.code);
 
 /** No id, cursor or tag is ever part of an address: those end up in the hosting company's logs, each with its exact time. */
-export const vaultApi: VaultApi = {
-  read: async () => {
-    try {
-      return await call<VaultState>('GET', '/vault');
-    } catch (error) {
-      if (!isCode(error, 'VAULT_NOT_FOUND')) throw error;
-      return { erased: (error.details?.lastRemovalAt as string | null | undefined) ?? null };
-    }
-  },
-  write: (vault) => call('PUT', '/vault', { data: vault }),
-  begin: async (next, token) => void (await call('POST', '/next', { data: next, token })),
-  ready: async (next, changes, token) => void (await call('POST', '/next/records', { data: { next, changes }, token })),
-  take: (take, token) => call('POST', '/next/take', { data: take, token }),
-  remove: async (token) => (await call<{ removalDue: string } | undefined>('POST', '/vault/removal', { token })) ?? null,
-  confirm: async (password) => void (await call('POST', '/confirm', { data: { password } })),
-  waits: (vaultId, token) => call('GET', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true }),
-  stop: async (vaultId, token) => void (await call('DELETE', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true })),
-  leave: (id, box, token) => call('POST', '/transfers', { data: { id, box }, token }),
-  collect: async (id) => {
-    try {
-      return (await call<{ box: string }>('POST', '/transfers/collect', { data: { id } })).box;
-    } catch (error) {
-      if (isCode(error, 'TRANSFER_NOT_FOUND')) return null;
-      throw error;
-    }
-  },
-  collected: (id) => call('POST', '/transfers/done', { data: { id } }),
-  look: (id) => call('POST', '/arrivals/look', { data: { id } }),
-  letIn: async (id, box, token) => void (await call('POST', '/arrivals/let-in', { data: { id, box }, token })),
-  turnAway: async (id) => void (await call('POST', '/arrivals/turn-away', { data: { id } })),
-  records: (token) => ({
-    read: async (after, now) => {
+const requests = (one?: string): VaultApi => {
+  const call = <T,>(method: string, path: string, { headers, ...rest }: Parameters<typeof request>[2] = {}): Promise<T> => request<T>(method, path, { ...rest, headers: { ...(one ? { 'Vault-Id': one } : null), ...headers } });
+  return {
+    read: async () => {
       try {
-        return await call<VaultPage>('GET', '/records', { headers: { 'Vault-After': after, ...(now ? { 'Vault-Now': now } : null) } });
+        return await call<VaultState>('GET', '/vault');
       } catch (error) {
-        throw isCode(error, 'CURSOR_AHEAD') ? new CursorAhead() : error;
+        if (!isCode(error, 'VAULT_NOT_FOUND')) throw error;
+        return { erased: (error.details?.lastRemovalAt as string | null | undefined) ?? null };
       }
     },
-    save: (changes, line) => call<VaultSaved>('POST', '/records', { data: { ...(line === undefined ? null : { line }), changes }, token }),
-    saveNow: (now) => call<NowSaved>('PUT', '/now', { data: now, token }),
-    olderNows: async () => (await call<{ copies: { keyNumber: number; box: string }[] }>('POST', '/records/older', { data: { now: true } })).copies,
-  }),
+    write: (vault) => call('PUT', '/vault', { data: vault }),
+    begin: async (next, token) => void (await call('POST', '/next', { data: next, token })),
+    ready: async (next, changes, token) => void (await call('POST', '/next/records', { data: { next, changes }, token })),
+    take: (take, token) => call('POST', '/next/take', { data: take, token }),
+    remove: async (token) => (await call<{ removalDue: string } | undefined>('POST', '/vault/removal', { token })) ?? null,
+    confirm: async (password) => void (await call('POST', '/confirm', { data: { password } })),
+    waits: (vaultId, token) => call('GET', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true }),
+    // The key of one beside stops only what is about that one, and only signed in: whoever knows the password can make such a key
+    stop: async (vaultId, token) => void (await call('DELETE', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, ...(one ? null : { signedOut: true }) })),
+    leave: (id, box, token) => call('POST', '/transfers', { data: { id, box }, token }),
+    collect: async (id) => {
+      try {
+        return (await call<{ box: string }>('POST', '/transfers/collect', { data: { id } })).box;
+      } catch (error) {
+        if (isCode(error, 'TRANSFER_NOT_FOUND')) return null;
+        throw error;
+      }
+    },
+    collected: (id) => call('POST', '/transfers/done', { data: { id } }),
+    look: (id) => call('POST', '/arrivals/look', { data: { id } }),
+    letIn: async (id, box, token) => void (await call('POST', '/arrivals/let-in', { data: { id, box }, token })),
+    turnAway: async (id) => void (await call('POST', '/arrivals/turn-away', { data: { id } })),
+    records: (token) => ({
+      read: async (after, now) => {
+        try {
+          return await call<VaultPage>('GET', '/records', { headers: { 'Vault-After': after, ...(now ? { 'Vault-Now': now } : null) } });
+        } catch (error) {
+          throw isCode(error, 'CURSOR_AHEAD') ? new CursorAhead() : error;
+        }
+      },
+      save: (changes, line) => call<VaultSaved>('POST', '/records', { data: { ...(line === undefined ? null : { line }), changes }, token }),
+      saveNow: (now) => call<NowSaved>('PUT', '/now', { data: now, token }),
+      olderNows: async () => (await call<{ copies: { keyNumber: number; box: string }[] }>('POST', '/records/older', { data: { now: true } })).copies,
+    }),
+    at: requests,
+    joined: async (gone, token) => void (await call('POST', '/vault/joined', { data: gone, token })),
+  };
 };
+export const vaultApi = requests();
 
 // ── A new device, before it is signed in ─────────────────────────────────────
 
@@ -183,8 +205,9 @@ const orNull = <T>(error: unknown): T | null => {
   throw error;
 };
 export const arrivalApi: ArrivalApi = {
-  begin: async (id, claim) => void (await call('POST', '/arrivals', { data: { id, claim }, signedOut: true })),
-  collect: (id, claim) => call<ArrivalState>('POST', '/arrivals/collect', { data: { id, claim }, signedOut: true }).catch(orNull<ArrivalState>),
-  enter: (id, claim) => call<AuthResponse>('POST', '/arrivals/enter', { data: { id, claim }, signedOut: true }).catch(orNull<AuthResponse>),
-  over: async (id, claim) => void (await call('POST', '/arrivals/over', { data: { id, claim }, signedOut: true })),
+  // `any`: this app can name a vault, so it finds one that stands beside the account's own
+  begin: async (id, claim) => void (await request('POST', '/arrivals', { data: { id, claim }, headers: { 'Vault-Id': 'any' }, signedOut: true })),
+  collect: (id, claim) => request<ArrivalState>('POST', '/arrivals/collect', { data: { id, claim }, signedOut: true }).catch(orNull<ArrivalState>),
+  enter: (id, claim) => request<AuthResponse>('POST', '/arrivals/enter', { data: { id, claim }, signedOut: true }).catch(orNull<AuthResponse>),
+  over: async (id, claim) => void (await request('POST', '/arrivals/over', { data: { id, claim }, signedOut: true })),
 };

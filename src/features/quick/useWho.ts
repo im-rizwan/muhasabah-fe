@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
+import { useAdding } from '@/features/key/adding';
 import { keep } from '@/ledger/here';
 import { canPause } from '@/features/pause/phone';
 import { useCalendar } from '@/features/routine/queries';
@@ -12,7 +13,7 @@ const PAUSE = canPause || Platform.OS === 'web';
 export function usePlaces(): PlaceGroup[] {
   const maybe = useAuthStore((s) => s.user?.sex !== 'MALE');
   const someExcused = !!useCalendar().data?.excused.length;
-  const { standing, hasKey, apart } = keep.state();
-  const key = hasKey && !apart;
+  const { standing } = keep.state();
+  const key = useAdding() === 'now';
   return useMemo(() => groupsFor({ excused: maybe || someExcused, code: standing !== 'closed', key, pause: PAUSE }), [maybe, someExcused, standing, key]);
 }

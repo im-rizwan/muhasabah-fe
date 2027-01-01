@@ -288,7 +288,9 @@ export function TodayScreen() {
   // In the order in which they matter: one stands over the day at most (notes.ts)
   const notes = useNotes(
     [
+      // They lost a code before. So the new one comes first, and then the way back to what they had
       apart ? key.note : null,
+      key.apart,
       dayFailed ? { id: `load:today:${today}`, now: true, ...failed('today', dayError, summary.fetchStatus === 'paused'), onAction: () => void summary.refetch() } : null,
       removal,
       returning

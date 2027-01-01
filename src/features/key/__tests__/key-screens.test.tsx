@@ -18,8 +18,8 @@ import { SignOutSheet } from '../SignOutSheet';
 
 /** What Today says about it. */
 function OnToday() {
-  const { note, sheet } = useKeyNote();
-  const { over, close } = useNotes(note ? [note] : [], true, localDay(new Date(Date.now())));
+  const { note, apart, sheet } = useKeyNote();
+  const { over, close } = useNotes([note, apart].filter((n) => n !== null), true, localDay(new Date(Date.now())));
   return (
     <>
       <NoteStrip note={over} onClose={close} />
@@ -523,7 +523,7 @@ describe('121: starting again is asked for by its name, twice, and can be undone
     expect(screen.getAllByRole('button', hidden).map((b) => b.props.accessibilityLabel ?? '').join()).not.toMatch(/Start again/);
     await press('Erase my earlier entries');
     expect(await find('Erase your earlier entries?')).toBeTruthy();
-    expect(screen.getByText(/They’ll be erased on \d+ \w+, and you begin with nothing logged\. Until then you can stop it on a phone or browser that has them\./)).toBeTruthy();
+    expect(screen.getByText(/They’ll be erased on \d+ \w+\. Until then you can stop it on a phone or browser that has them\./)).toBeTruthy();
     expect(server.waits.removalDue).toBeNull();
     await press('Keep my entries');
     expect([server.waits.removalDue, second.state.apart]).toEqual([null, null]);
@@ -534,14 +534,39 @@ describe('121: starting again is asked for by its name, twice, and can be undone
     expect(server.waits.removalDue).toBeNull();
   });
 
-  it('Today says the day afterwards, also without the internet, and leads back to the entries', async () => {
-    const { server, second, code } = await withoutKey();
+  it('gives the new code right away, and it opens what they log from then on', async () => {
+    const { server, second } = await withoutKey();
     const page = await renderScreen(<Unlock />);
     await press('I don’t have a code');
     await press('Erase my earlier entries');
+    expect(screen.getByText('You begin again right away, with nothing logged and a new recovery code.')).toBeTruthy();
     await press(/^Erase them on /);
-    await until(() => expect(second.state.apart).toEqual({ due: '2027-01-06T10:00:00.000Z' }));
+    await until(() => expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery'));
+    const code = second.state.code!;
     await page.unmount();
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction } as never);
+    const shown = await renderScreen(<RecoveryScreen />);
+    expect(await find('Your way back in')).toBeTruthy();
+    await press('Save it');
+    expect(share.mock.calls[0]![0]).toMatchObject({ message: expect.stringContaining(code) });
+    await press('I’ve saved it');
+    // The page is as for anyone with a code, and still leads back to the earlier entries
+    expect(await find('Your earlier entries are erased on 6 January')).toBeTruthy();
+    expect(screen.getByText('I lost my code')).toBeTruthy();
+    expect(screen.getByText('Add a device')).toBeTruthy();
+    await shown.unmount();
+    await second.add('my new');
+    await second.keep.send();
+    const third = await new Device(server).open();
+    expect(await third.keep.unlock(code)).toMatchObject({ ok: true });
+    await third.keep.send();
+    expect(await third.has()).toEqual(['new']);
+  });
+
+  it('Today says the day afterwards, also without the internet, and leads back to the entries', async () => {
+    const { server, second, code } = await withoutKey();
+    await second.keep.startAgain();
+    await second.keep.codeSaved();
     server.offline = true;
     await second.again();
     mockHere.keep = second.keep;
@@ -549,24 +574,102 @@ describe('121: starting again is asked for by its name, twice, and can be undone
     expect(await find('Your earlier entries are erased on 6 January')).toBeTruthy();
     await press('Get them back');
     expect(mockRouter.push).toHaveBeenCalledWith('/unlock');
+    await today.unmount();
     server.offline = false;
-    await act(async () => void (await second.keep.unlock(code)));
+    // Typing the new code there says which one is wanted
+    const page = await renderScreen(<Unlock />);
+    expect(await find('Open your earlier entries')).toBeTruthy();
+    expect(screen.queryByText('I don’t have a code')).toBeNull();
+    const type = async (typed: string) => {
+      await fireEvent.changeText(screen.getByLabelText('Code'), typed);
+      await press('Open');
+    };
+    await type(second.codes.at(-1)!);
+    expect(await find(/^That’s your new code\./)).toBeTruthy();
+    await type(code);
+    await until(() => expect(second.state.apart).toBeNull());
+    await page.unmount();
+    // Opening them again was the answer: nothing waits any more, and nobody is asked
+    await until(() => expect(server.waits.removalDue).toBeNull());
+    await renderScreen(<><RemovalSheet /><OnToday /></>);
+    await settle();
+    expect(screen.queryByText(/erased on/)).toBeNull();
+    expect(await second.has()).toEqual(['one']);
+  });
+
+  it('someone who never saw their new code is asked first, and the way back comes after that', async () => {
+    const { server, second } = await withoutKey();
+    server.cut = { what: 'PUT /vault', when: 'after' };
+    await second.keep.startAgain();
+    await second.again();
+    mockHere.keep = second.keep;
+    await until(() => expect(second.state).toMatchObject({ codeMark: 'unseen', apart: { own: true } }));
+    const today = await renderScreen(<OnToday />);
+    expect(await find('If you ever lose this phone')).toBeTruthy();
+    // Closed, it brings up nothing else that day
+    await closeIt();
     expect(screen.queryByText(/erased on/)).toBeNull();
     await today.unmount();
-    // It still waits at the server, so this device asks as any other with the key does
-    await renderScreen(<RemovalSheet />);
-    await press('Keep my entries');
-    await until(() => expect(server.waits.removalDue).toBeNull());
+    clock.now += DAY_MS;
+    const next = await renderScreen(<OnToday />);
+    expect(await find('Your earlier entries are erased on 6 January')).toBeTruthy();
+    await next.unmount();
+    await renderScreen(<RecoveryScreen />);
+    await press('Show my code');
+    expect(await find('Your way back in')).toBeTruthy();
+    expect(second.state.code).toBeTruthy();
+  });
+
+  it('says why there is no code yet, and never leaves it at that', async () => {
+    const { server, second } = await withoutKey();
+    server.mostBeside = null;
+    await second.keep.startAgain();
+    await renderScreen(<RecoveryScreen />);
+    expect(screen.getByText('You started again on this device, and don’t have a new code yet. Until you do, what you log stays on this device alone.')).toBeTruthy();
+    expect(screen.getByText('Our server can’t make it yet. It’s here as soon as it can. That is on 6 January at the latest.')).toBeTruthy();
+    const why = (state: object) => act(async () => second.keep.state.setState(state));
+    await why({ failed: true });
+    expect(screen.getByText('You get your new code once you’re online')).toBeTruthy();
+    await why({ failed: false, apart: { due: '2027-01-06T10:00:00.000Z', why: 'full' } });
+    expect(screen.getByText(/You get a new code here on 6 January\./)).toBeTruthy();
+    await why({ apart: { due: '2027-01-06T10:00:00.000Z', why: 'other' } });
+    await press('Type that code');
+    expect(mockRouter.push).toHaveBeenCalledWith('/unlock');
+    // Once the server can, the page has it without a word from them
+    await why({ apart: { due: '2027-01-06T10:00:00.000Z', why: 'server' } });
+    server.mostBeside = 2;
+    await act(async () => void (await second.keep.come()));
+    expect(await find('Show my code')).toBeTruthy();
+    expect(screen.queryByText(/don’t have a new code yet/)).toBeNull();
+  });
+
+  it('two devices that waited: the second can have a code of its own when the first is gone', async () => {
+    const { server, second } = await withoutKey();
+    server.mostBeside = null;
+    await second.keep.startAgain();
+    await second.add('my second');
+    server.mostBeside = 2;
+    await (await new Device(server).open()).keep.startAgain();
+    await second.keep.come();
+    await renderScreen(<RecoveryScreen />);
+    expect(await find('Another device has your new code')).toBeTruthy();
+    await press('Make one here instead');
+    expect(await find('Your way back in')).toBeTruthy();
+    await until(() => expect(second.state).toMatchObject({ codeMark: 'shown', waiting: 0, apart: { own: true } }));
+    expect(server.beside).toHaveLength(2);
   });
 
   it('closes for the day and comes back the next, without answering anything', async () => {
     const { server, second, code } = await withoutKey();
     await second.keep.startAgain();
+    await second.keep.codeSaved();
+    await second.keep.send();
     const asked = server.seen.length;
     const today = await renderScreen(<OnToday />);
     await closeIt();
+    await settle();
     expect(screen.queryByText(/erased on/)).toBeNull();
-    expect([server.waits.removalDue, second.state.apart, server.seen.length]).toEqual(['2027-01-06T10:00:00.000Z', { due: '2027-01-06T10:00:00.000Z' }, asked]);
+    expect([server.waits.removalDue, second.state.apart, server.seen.length]).toEqual(['2027-01-06T10:00:00.000Z', { due: '2027-01-06T10:00:00.000Z', own: true }, asked]);
     await today.unmount();
     // Closed and opened again the same day: still closed, and Settings has it in full
     await second.again();
@@ -594,12 +697,32 @@ describe('121: starting again is asked for by its name, twice, and can be undone
   it('says so when another device kept them, and doesn’t say it before the server has', async () => {
     const { second } = await withoutKey();
     await second.keep.startAgain();
+    await second.keep.codeSaved();
     await renderScreen(<OnToday />);
-    await act(async () => second.keep.state.setState({ apart: {} }));
+    await act(async () => second.keep.state.setState({ apart: { own: true } }));
     expect(screen.getByText('You began again on this device')).toBeTruthy();
     expect(screen.queryByText(/still there/)).toBeNull();
-    await act(async () => second.keep.state.setState({ apart: { due: null } }));
+    await act(async () => second.keep.state.setState({ apart: { due: null, own: true } }));
     expect(screen.getByText('Your earlier entries are still there')).toBeTruthy();
+  });
+
+  it('when another device opened the earlier entries again, this one says so and keeps what it has', async () => {
+    const { server, second, code } = await withoutKey();
+    await second.keep.startAgain();
+    const third = await new Device(server).open();
+    await third.keep.unlock(second.state.code!);
+    await third.keep.send();
+    await second.add('my unsent');
+    await third.keep.unlock(code);
+    await third.keep.send();
+    await second.keep.send();
+    await renderScreen(<Unlock />);
+    expect(await find('Your entries moved')).toBeTruthy();
+    await press('Keep these entries');
+    await until(() => expect(second.standing).toBe('locked'));
+    await second.keep.unlock(code);
+    await second.keep.send();
+    expect(await second.has()).toEqual(['one', 'unsent']);
   });
 
   it('the phone that has them: whoever did it by mistake finds a button that fits', async () => {
