@@ -93,7 +93,7 @@ const WORSHIP: Place[] = [
 ];
 
 const PLAN: Place[] = [
-  { id: 'routine', title: 'Your routine', icon: 'tasks', href: ROUTINE_HREF, line: 'Add, change or pause a habit', words: 'habit habits daily travel ramadan version hard week' },
+  { id: 'routine', title: 'Your routine', icon: 'tasks', href: ROUTINE_HREF, line: 'Add, change or pause a habit, or make another routine', words: 'habit habits daily extra other another optional temporary travel ramadan tahajjud skin care exams' },
   { id: 'goals', title: 'Goals', icon: 'check', href: GOALS_HREF, words: 'goal target milestone' },
   { id: 'tasks', title: 'All your tasks', icon: 'tasks', href: '/plan/tasks', words: 'to do todo list days' },
   { id: 'intentions', title: 'Your intentions', icon: 'intention', href: '/plan/intentions', words: 'intention niyyah hold' },

@@ -1,10 +1,12 @@
 import type { Goal, RoutineCalendar } from '@/api/routine';
 import { creditDay, spanOn } from '@/features/routine/credit';
-import { nextOf, versionOn, whenOn, without } from '@/features/routine/versions';
+import { othersOn } from '@/features/routine/versions';
 import { eachDay } from '@/features/rhythm/dates';
 import { merged } from '@/ledger/merge';
 import { settle } from '@/ledger/settle';
 import { Person } from '@/ledger/__testutils__/person';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 
 /** What a second independent look found by trying to break versions, excused days and habits so many times a week, on one device and on two. Each was wrong once. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
@@ -52,7 +54,7 @@ describe('B. two devices', () => {
     b.at = T('10'); await b.send('DELETE', `/routine/versions/${v}`, { from: D('10') });
     sync(a, b);
     const c = await a.calendar();
-    expect({ shown: versionOn(c, D('12'))?.version.name ?? 'none', size: await sizes(a, read, '12', '12') }).toEqual({ shown: 'none', size: '5' });
+    expect({ shown: othersOn(c, D('12'))[0]?.version.name ?? 'none', size: await sizes(a, read, '12', '12') }).toEqual({ shown: 'none', size: '5' });
   });
   it('B2 changed on a device that did not know it was on: past days keep their size', async () => {
     const { a, b, read, v } = await pair();
@@ -78,11 +80,11 @@ describe('B. two devices', () => {
       expect(await sizes(p, walk, '04', '10')).toBe('1 out out 1 out out 1');
     }
   });
-  it('B4 same version turned on twice: what the page says it goes back to', async () => {
+  it('B4 same version turned on twice: turned off once, it is off', async () => {
     const { a, b, v } = await pair();
     a.at = T('04'); await a.turnOn(v, D('04'), D('10')); b.at = T('04', '12'); await b.turnOn(v, D('04'), D('10')); sync(a, b);
-    a.at = T('05'); const c = await a.calendar();
-    expect(without(c, nextOf(c, v, D('05'))!, D('05'))).toBeNull();
+    a.at = T('05'); await a.send('PUT', `/routine/switches/${(await a.calendar()).switches[0]!.id}`, { endDate: D('04') });
+    expect(othersOn(await a.calendar(), D('05'))).toEqual([]);
   });
   it('B5 excused on both, last day chosen, then an earlier one', async () => {
     const { a, b, read } = await pair();
@@ -108,19 +110,6 @@ describe('C. what was done today still counts', () => {
     p.at = T('10'); await p.tick(t, D('10'));
     const s = (await p.calendar()).switches[0]!; await p.send('PUT', `/routine/switches/${s.id}`, { endDate: D('09') });
     expect((await p.insights(D('08'), D('10'), D('10'))).routine?.items.find((i) => i.id === t)?.keptDays).toEqual([D('10')]);
-  });
-});
-
-describe('D. words', () => {
-  it('D1 "On until" when another, turned on later, takes over before', async () => {
-    const p = await Person.make(T('08')); const r = await p.version(); const t = await p.version('TRAVEL', 'Travel');
-    await p.turnOn(r, D('08'), D('20')); await p.turnOn(t, D('12'), D('25')); const c = await p.calendar();
-    expect(whenOn(c, nextOf(c, r, D('08')), D('08'))).not.toContain('20');
-  });
-  it('D2 "Back after" when a third is on by then', async () => {
-    const p = await Person.make(T('08')); const r = await p.version(); const t = await p.version('TRAVEL', 'Travel'); const h = await p.version('HARD', 'A hard week');
-    await p.turnOn(r, D('08'), D('28')); await p.turnOn(h, D('08'), D('20')); await p.turnOn(t, D('08'), D('10')); const c = await p.calendar();
-    expect(whenOn(c, nextOf(c, r, D('08')), D('08'))).not.toContain('Back after Travel');
   });
 });
 

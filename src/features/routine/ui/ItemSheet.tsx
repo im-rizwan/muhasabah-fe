@@ -22,7 +22,6 @@ import { draftProblem, habitOfDraft, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX,
 import { canMove, isIbadahByItself } from '../ibadah';
 import { amountWords, COUNT, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, whenOf, whenWords } from '../logic';
 import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
-import type { ItemAs } from '../versions';
 import { HowOften } from './HowOften';
 
 const UNIT_LABEL: Record<RoutineUnit, string> = {
@@ -49,23 +48,26 @@ const draftWhen = (d: ItemDraft) => (whenProblem(d) ? undefined : whenWords(when
 /** A name one like it could have. */
 const exampleOf = (d: ItemDraft) => (d.unit === 'STEPS' ? 'My morning adhkar' : (STARTERS.find((s) => s.example && s.kind === d.kind && s.unit !== 'STEPS')?.example ?? 'Read before bed'));
 
-/** What a version makes of the thing: its size and days there, never its name. */
+/** Another routine, whose size of the thing is being changed. */
 export interface InVersion {
   name: string;
-  /** Asked only while the version is on, so its name and time are changed here too. */
+  /** The main routine doesn't have it, so its name and time are changed here too. */
   only: boolean;
-  as: ItemAs;
-  onAs: (as: ItemAs) => void;
-  /** Its usual size, in words, and changing that instead. */
-  usual: string;
-  onUsual?: () => void;
+  /** What the main routine asks of it, in words; null when it isn't there. */
+  main: string | null;
+  /** What is chosen here asks for more than the main routine does, so it counts. */
+  adds: boolean;
+  /** Changing that one instead. */
+  onMain?: () => void;
   onTakeOut?: () => void;
 }
-const AS: { value: ItemAs; label: string }[] = [
-  { value: 'SAME', label: 'As usual' },
-  { value: 'OWN', label: 'Its own' },
-  { value: 'OUT', label: 'Left out' },
-];
+/** Which routines it is in: the main one, or any of the others. */
+export interface InRoutines {
+  options: readonly { id: string; name: string }[];
+  /** None: the main one. */
+  chosen: readonly string[];
+  onChange: (ids: string[]) => void;
+}
 
 export interface ItemSheetProps {
   visible: boolean;
@@ -84,8 +86,8 @@ export interface ItemSheetProps {
   /** Setting it up on the first page, where all of them are saved together and "Try it for" is asked once. */
   inList?: { onLeaveOut?: () => void };
   version?: InVersion;
-  /** Adding while there is a version to keep it to. */
-  onlyIn?: { name: string; value: boolean; onChange: (only: boolean) => void };
+  /** Once there is more than the main one. */
+  routines?: InRoutines;
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
@@ -97,7 +99,7 @@ export interface ItemSheetProps {
 }
 
 /** Adding something to the routine, or changing its size, days or name. */
-export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, inList, version, onlyIn, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
+export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, inList, version, routines, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
   const styles = useStyles();
   const [tried, setTried] = useState(false);
   useEffect(() => {
@@ -105,9 +107,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   }, [visible]);
   const editing = draft.id !== null;
   const problem = tried ? draftProblem(draft) : null;
-  // Only a thing that lives in one version has its name and time there; the others are changed in the routine
+  // A thing of the main routine has its name and time there: here it is only another size
   const words = !version || version.only;
-  const sized = !version || version.as === 'OWN';
   const set = (part: Partial<ItemDraft>) => onDraft({ ...draft, ...part });
 
   const ibadah = draft.ibadah ?? isIbadahByItself(draft);
@@ -122,7 +123,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   const once = (action: () => void) => () => {
     if (visible) action();
   };
-  const save = once(() => (sized && draftProblem(draft) ? setTried(true) : onSave()));
+  const save = once(() => (draftProblem(draft) ? setTried(true) : onSave()));
 
   return (
     <Sheet
@@ -130,22 +131,22 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       // A list can show dhikr: sacred words never sit on glass
       solid
       size="large"
-      title={editing ? savedName : draft.name.trim() || 'Add to your routine'}
+      title={editing ? savedName : draft.name.trim() || `Add to ${routines?.options.find((o) => o.id === routines.chosen[0])?.name ?? 'your routine'}`}
       onClose={onClose}
       onClosed={onClosed}
       actions={
         <>
           <Button variant="primary" size="lg" block onPress={save}>
-            {editing ? 'Save changes' : inList ? 'Done' : 'Add to my routine'}
+            {editing ? 'Save changes' : inList ? 'Done' : routines?.chosen.length ? 'Add it' : 'Add to my routine'}
           </Button>
           {inList?.onLeaveOut ? (
             <Button variant="quiet" size="lg" block onPress={once(inList.onLeaveOut)}>
               Leave it out
             </Button>
           ) : null}
-          {version?.onUsual ? (
-            <Button variant="quiet" size="lg" block onPress={once(version.onUsual)}>
-              Change its usual size
+          {version?.onMain ? (
+            <Button variant="quiet" size="lg" block onPress={once(version.onMain)}>
+              Change it in my main routine
             </Button>
           ) : null}
           {version?.onTakeOut ? (
@@ -168,12 +169,11 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
     >
       {note ? <SheetCaption>{note}</SheetCaption> : null}
       {version && !version.only ? (
-        <Group title={`In ${version.name}`}>
-          <SegmentedControl block label={`In ${version.name}`} options={AS} value={version.as} onChange={version.onAs} />
-          <Text variant="caption" color="inkMuted">
-            {version.as === 'SAME' ? version.usual : version.as === 'OUT' ? 'It isn’t asked then, and a goal that is only about it waits.' : `Your usual: ${version.usual}`}
-          </Text>
-        </Group>
+        <SheetCaption>
+          {version.adds
+            ? `While ${version.name} is on. Your main routine has ${version.main}.`
+            : `Your main routine asks for ${version.main}, and it’s always on. ${version.name} can only ask for more.`}
+        </SheetCaption>
       ) : null}
       {words ? (
       <TextField
@@ -187,7 +187,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       />
       ) : null}
 
-      {!sized ? null : draft.kind === 'PRAYERS' ? (
+      {draft.kind === 'PRAYERS' ? (
         <Group title="Which prayers" error={problem?.field === 'prayers' ? problem.message : undefined}>
           <View style={styles.chips}>
             {FIVE.map((p) => (
@@ -294,7 +294,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       ) : null}
 
       {/* The five prayers are every day's */}
-      {!sized || draft.kind === 'PRAYERS' ? null : (
+      {draft.kind === 'PRAYERS' ? null : (
       <Group title="How often" note={draftWhen(draft)} error={problem?.field === 'days' ? problem.message : undefined}>
         <HowOften key={draft.id ?? 'new'} isNew={!editing} value={whenOf(draft)} fast={draft.kind === 'FASTING'} onChange={(when) => when && set({ perWeek: undefined, every: undefined, month: undefined, ...when, days: [...when.days] })} />
       </Group>
@@ -329,20 +329,25 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         </CountRow>
       ) : null}
 
-      {onlyIn && !editing && draft.kind !== 'PRAYERS' ? (
-        <Group title="Keep it">
-          <GlideRow label="Keep it" style={styles.chips}>
-            <Chip selected={!onlyIn.value} onChange={() => onlyIn.onChange(false)}>
-              All the time
+      {routines ? (
+        <Group title="Which routine">
+          <View style={styles.chips}>
+            <Chip selected={!routines.chosen.length} onChange={() => routines.onChange([])}>
+              Main routine
             </Chip>
-            <Chip selected={onlyIn.value} onChange={() => onlyIn.onChange(true)}>
-              {`Only in ${onlyIn.name}`}
-            </Chip>
-          </GlideRow>
+            {routines.options.map((o) => (
+              <Chip key={o.id} selected={routines.chosen.includes(o.id)} onChange={(on) => routines.onChange(on ? [...routines.chosen, o.id] : routines.chosen.filter((id) => id !== o.id))}>
+                {o.name}
+              </Chip>
+            ))}
+          </View>
+          <Text variant="caption" color="inkMuted">
+            {!routines.chosen.length ? 'Your main routine is always on.' : routines.chosen.length > 1 ? 'It’s asked while any of them is on, and shows once.' : 'It’s asked while that one is on.'}
+          </Text>
         </Group>
       ) : null}
 
-      {editing || inList || onlyIn?.value ? null : (
+      {editing || inList || routines?.chosen.length ? null : (
         <Group title="Try it for">
           <GlideRow label="Try it for" style={styles.chips}>
             {PERIODS.map((p) => (

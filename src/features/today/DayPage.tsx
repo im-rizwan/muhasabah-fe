@@ -87,14 +87,14 @@ export function DayPage({ day, name, past, tab, onTab, now, columns, onToday, on
         : page(
             <>
               <View style={styles.section}>
-                <SectionTitle>{`${past.parts.ibadah.items.length ? 'Ibadah' : 'Salah'} ${when}`}</SectionTitle>
+                <SectionTitle>{`${past.parts.ibadah.empty ? 'Salah' : 'Ibadah'} ${when}`}</SectionTitle>
                 <DayPrayers
                   state={past.state}
                   label={`Salah ${when}`}
                   prayers={past.prayers}
                   words={past.words}
                   logging={past.logging}
-                  footer={past.parts.ibadah.items.length ? <OtherIbadah part={past.parts.ibadah} ready day={day} past /> : null}
+                  footer={past.parts.ibadah.empty ? null : <OtherIbadah part={past.parts.ibadah} ready day={day} past />}
                 />
               </View>
               {past.parts.quran.items.length || past.verses ? (

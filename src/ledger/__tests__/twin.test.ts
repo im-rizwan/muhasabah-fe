@@ -18,7 +18,7 @@ jest.mock('../falls', () => {
  */
 const twins = readTwins(process.env.TWINS ?? path.join(__dirname, 'twins'));
 
-const only = (habits: HabitPlan[]) => ({ real: habits, usual: habits, calendar: { versions: [], switches: [], excused: [] } });
+const only = (habits: HabitPlan[]) => ({ real: habits, usual: habits, calendar: { versions: [], switches: [], excused: [], beside: null } });
 
 it.each(twins.map((t) => [t.seed, t] as const))('person %i: every number is the server’s', (_, twin) => {
   const book = bookOf(twin);

@@ -3,6 +3,8 @@ import { creditDay } from '@/features/routine/credit';
 import { plainText } from '../merge';
 import { Person } from '../__testutils__/person';
 import { all, D, join, sizes, sync, T } from '../__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 
 /** What was done today stays done when its day gets another size, also when it was logged as itself; and a goal's moved last day leaves its own record alone. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });

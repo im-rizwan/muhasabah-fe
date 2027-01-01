@@ -351,7 +351,7 @@ export class World {
     goal({ kind: 'KEEP', title: 'Morning adhkar for two weeks', habit: morning.id, target: 11, start: addDays(today, -44), end: addDays(today, -31) });
   }
 
-  /** A week away that is over, and Ramadan, ready for when it comes. */
+  /** Two routines on beside the main one, a week away that is over, and Ramadan, ready for when it comes. */
   private versions({ quran, learn, gym }: Record<string, HabitRecord>, long: boolean) {
     const { today, ledger } = this;
     const at = midnight(addDays(today, -20));
@@ -368,7 +368,29 @@ export class World {
     ledger.versions.set(ramadan, { id: ramadan, at, changed: at, kind: 'RAMADAN', name: long ? 'Ramadan with the whole family staying' : 'Ramadan', items: [like(quran, { target: 20 }), like(learn, null), like(tarawih, {}, true)] });
     const travel = this.id('ve');
     ledger.versions.set(travel, { id: travel, at, changed: at, kind: 'TRAVEL', name: 'Travel', items: [like(quran, { target: 1 }), like(gym, null)] });
-    if (this.joined < addDays(today, -40)) ledger.calendar.set('me', { switches: [{ id: this.id('sw'), at, changed: at, version: travel, start: addDays(today, -11), end: addDays(today, -7) }], excused: [] });
+    const other = (name: string, habits: (Pick<HabitRecord, 'kind' | 'name' | 'part'> & Partial<PlanSize>)[], n: number) => {
+      const items = habits.map(({ kind, name: called, part, ...size }, i) => {
+        const habit: HabitRecord = { id: this.id('ha'), kind, name: called, refId: null, part, order: 91 + n * 10 + i, at, changed: at, spansAt: at, orderAt: at, spans: [{ ...once, ...size }] };
+        ledger.habits.set(habit.id, habit);
+        return like(habit, {}, true);
+      });
+      const id = this.id('ve');
+      ledger.versions.set(id, { id, at: at + n, changed: at, kind: 'OWN', name, items });
+      return id;
+    };
+    const skin = other(long ? 'Skin care, as the doctor wrote it down' : 'Skin care', [{ kind: 'CUSTOM', name: 'Sunscreen', part: 'MORNING' }, { kind: 'CUSTOM', name: 'Night cream', part: 'EVENING' }], 1);
+    const night = other('Tahajjud', [{ kind: 'OTHER_PRAYER', name: 'Tahajjud', part: 'EVENING', unit: 'RAKAHS', target: 2 }, { kind: 'DHIKR', name: 'Istighfar before Fajr', part: 'MORNING', unit: 'COUNT', target: 100 }], 2);
+    const begun = addDays(today, -6);
+    const year = addDays(begun, 365);
+    ledger.calendar.set('me', {
+      switches: [
+        ...(this.joined < addDays(today, -40) ? [{ id: this.id('sw'), at, changed: at, version: travel, start: addDays(today, -11), end: addDays(today, -7) }] : []),
+        { id: this.id('sw'), at: at + 1, changed: at, version: skin, start: begun, end: year, open: year },
+        { id: this.id('sw'), at: at + 2, changed: at, version: night, start: begun, end: addDays(today, 13) },
+      ],
+      excused: [],
+      beside: [{ id: begun, at, changed: at, from: begun }],
+    });
   }
 
   // ---- Signing in, which is only played ------------------------------------
