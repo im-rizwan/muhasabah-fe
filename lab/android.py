@@ -74,7 +74,7 @@ def today():
     go(TODAY); find('Your day', 12); pages('today', 5); top(); reach('Tahajjud'); shot('with-the-prayers'); t = words(); check('Tahajjud stands by its name among the worship', 'Tahajjud' in t, t[:300])
     to('Routine ', 1); reach('Night cream'); shot('routine-tab'); t = words(); check('Skin care stands by its name in the routine', 'Skin care' in t and 'Night cream' in t, t[:600])
     to('Sunscreen: Not yet'); shot('ticked'); t = words(); check('ticked in place', '1 of 2 done' in t, t[:500])
-    to('Skin care', 1); shot('folded'); check('its name folds it', not there('Night cream', 1)); to('Skin care', 1); check('and opens it', there('Night cream', 3))
+    to('Skin care, ', 1); shot('folded'); check('its name folds it', not there('Night cream', 1)); to('Skin care, ', 1); check('and opens it', there('Night cream', 3))
 def plan():
     go(PLAN); pages('plan', 4); top(); check('Main routine is named', bool(reach('Main routine'))); check('Other routines too', bool(reach('Other routines'))); reach('Skin care'); shot('others')
     to('Make another routine', 2); shot('make'); tap('Make it'); shot('make-no-name'); check('it asks for a name', there('Give it a name', 3), words()[:300])

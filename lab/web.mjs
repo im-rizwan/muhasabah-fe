@@ -15,7 +15,7 @@ const run = (script, ...args) => at('POST', '/execute/sync', { script, args });
 const shot = async (name) => { n += 1; if (which === 'safari') { execSync('open -a Safari'); await sleep(350); execSync(`screencapture -x -R ${BOX} "shots/${String(n).padStart(2, '0')}-${size}-${name}.png"`); return; } fs.writeFileSync(`shots/${String(n).padStart(2, '0')}-${size}-${name}.png`, Buffer.from(await at('GET', '/screenshot'), 'base64')); };
 const FIND = `const [what, all] = arguments, top = [...document.querySelectorAll('[role=dialog]')].at(-1) ?? document.body;
   const seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', name = (e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\\s+/g, ' ').trim();
-  const list = [...top.querySelectorAll('button,a,input,textarea,[role]')].filter(seen), low = what.toLowerCase();
+  const list = [...top.querySelectorAll('button,a,input,textarea,[role]')].filter((e) => seen(e) && e.getAttribute('role') !== 'list'), low = what.toLowerCase();
   const e = list.find((x) => name(x).toLowerCase() === low) ?? list.find((x) => name(x).toLowerCase().startsWith(low)) ?? (all ? list.find((x) => name(x).toLowerCase().includes(low)) : null);`;
 const find = async (what, ms = 6000, all = false) => { for (const end = Date.now() + ms; ; await sleep(200)) { const e = await run(`${FIND} e?.scrollIntoView({ block: 'center' }); return e ?? null;`, what, all); if (e) return e; if (Date.now() > end) return null; } };
 const words = () => run('return (([...document.querySelectorAll("[role=dialog]")].at(-1) ?? document.body).innerText).replace(/\\n+/g, " | ")');

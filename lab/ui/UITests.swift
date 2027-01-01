@@ -63,7 +63,7 @@ final class UITests: XCTestCase {
     pages("today", 5); top(); _ = reach("Tahajjud"); shot("with-the-prayers"); check("Tahajjud stands by its name", any("Tahajjud").exists)
     to("Routine ", 1); _ = reach("Night cream"); shot("routine-tab"); check("Skin care stands by its name in the routine", any("Skin care").exists && any("Night cream").exists)
     to("Sunscreen: Not yet"); shot("ticked"); check("ticked in place", labelled("1 of 2 done").exists)
-    to("Skin care", 1); shot("folded"); check("its name folds it", !any("Night cream").exists); to("Skin care", 1); check("and opens it", has("Night cream", 3))
+    to("Skin care, ", 1); shot("folded"); check("its name folds it", !any("Night cream").exists); to("Skin care, ", 1); check("and opens it", has("Night cream", 3))
   }
   func test2Plan() {
     go(PLAN); pages("plan", 4); top(); check("Main routine is named", reach("Main routine") != nil); check("Other routines too", reach("Other routines") != nil); _ = reach("Make another routine"); shot("others")
