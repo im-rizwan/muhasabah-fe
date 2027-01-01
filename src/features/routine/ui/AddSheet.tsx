@@ -13,6 +13,8 @@ const taken = (starter: Starter, items: readonly RoutineItem[]) => starter.kind 
 export interface AddSheetProps {
   /** Read the lists it offers from before it opens. */
   readAhead?: boolean;
+  /** What it is added to, when that isn't the main routine. */
+  title?: string;
   visible: boolean;
   items: readonly RoutineItem[];
   /** With the person's lists, to find the dhikr or prayer it stands for. */
@@ -22,13 +24,13 @@ export interface AddSheetProps {
 }
 
 /** Choosing what to add to the routine; its size and days come next. */
-export function AddSheet({ readAhead = true, visible, items, onChoose, onClose, onClosed }: AddSheetProps) {
+export function AddSheet({ title = 'Add to your routine', readAhead = true, visible, items, onChoose, onClose, onClosed }: AddSheetProps) {
   const dhikr = useList('dhikr-types', readAhead || visible);
   const prayers = useList('other-prayer-types', readAhead || visible);
   const food = useList('nutrition-foods', readAhead || visible);
   const lists = [...(dhikr.data ?? []), ...(prayers.data ?? []), ...(food.data ?? [])];
   return (
-    <Sheet visible={visible} title="Add to your routine" size="large" onClose={onClose} onClosed={onClosed}>
+    <Sheet visible={visible} title={title} size="large" onClose={onClose} onClosed={onClosed}>
       <SheetLead>Pick one. You choose its size and days next, and small is a good size.</SheetLead>
       {STARTER_GROUPS.map((g) => (
         <ListGroup key={g.title} title={g.title}>

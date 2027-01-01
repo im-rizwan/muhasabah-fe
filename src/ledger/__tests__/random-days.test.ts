@@ -33,7 +33,7 @@ async function step(p: Person, day: string, w: W) {
   const c = await p.calendar(); const items = await p.items(); const op = process.env.HOT ? pick([0, 1, 0, 1, 3, 4, 5, 6, 5, 6, 8, 10, 11, 12, 13, 14, 17, 18, 20, 21, 23])! : roll(24); w.touched = new Set(); w.less = false; let said = '';
   const v = pick(c.versions); const live = items.filter((i) => !i.archivedAt); const h = pick(live); const sum = await p.day(day);
   const stop = h && (creditDay(h, day, sum)?.amount ?? 0) > 0 ? addDays(day, 1) : day; const usual = h && h.usual ? h.usual : h?.spans[h.spans.length - 1];
-  const cur = c.switches.filter((s) => s.startDate <= day && s.endDate >= day); const touch = (d: string) => eachDay(d, addDays(d, 6)).forEach((x) => w.touched.add(x));
+  const cur = c.switches.filter((s) => s.startDate <= day && s.endDate! >= day); const touch = (d: string) => eachDay(d, addDays(d, 6)).forEach((x) => w.touched.add(x));
   const nowDone = (d: string, id: string) => `${id}|${d}`;
   switch (op) {
     case 0: case 1: case 2: if (v) { const s = roll(3) ? day : addDays(day, roll(3)); said = `on ${v.name} ${s}`; await p.turnOn(v.id, s, addDays(s, roll(7))); } break;
@@ -42,7 +42,7 @@ async function step(p: Person, day: string, w: W) {
     case 7: if (v && roll(3) === 0) { said = `remove ${v.name}`; await p.send('DELETE', `/routine/versions/${v.id}`, { from: day }); } break;
     case 8: { const [kind, name] = pick(KINDS)!; if (c.versions.length < 5) await p.send('POST', '/routine/versions', { kind, name }); if (v && roll(3) === 0) await p.send('PUT', `/routine/versions/${v.id}`, { name: `${v.name.slice(0, 8)}${roll(9)}` }); break; }
     case 9: if (live.length < 9 && v && roll(2)) { const kind = pick(['CUSTOM', 'QURAN', 'DHIKR'])!; await p.habit({ kind, name: `Only${(w.n += 1)}`, ...sizeOf(kind, ''), onlyIn: v.id }, day); } break;
-    case 10: { const e = c.excused.find((x) => x.startDate <= day && (x.endDate === null || x.endDate >= day)); if (!e) await p.send('POST', '/routine/excused', { startDate: day }); else { const end = addDays(day, roll(3) - 1); if (end >= e.startDate) { if (end < day) w.touched.add(day); await p.send('PUT', `/routine/excused/${e.id}`, { endDate: end }); } } break; }
+    case 10: { const e = c.excused.find((x) => x.startDate <= day && (x.endDate === null || x.endDate! >= day)); if (!e) await p.send('POST', '/routine/excused', { startDate: day }); else { const end = addDays(day, roll(3) - 1); if (end >= e.startDate) { if (end < day) w.touched.add(day); await p.send('PUT', `/routine/excused/${e.id}`, { endDate: end }); } } break; }
     case 11: case 12: case 13: case 14: case 15: { const d = addDays(day, -roll(3)); if (d < START) break; const s = await p.day(d); const i = pick(items.filter((x) => spanOn(x, d) && x.kind !== 'PRAYERS')); if (!i) break; const span = spanOn(i, d)!; const was = creditDay(i, d, s)!; const e = s.routine?.find((x) => x.itemId === i.id);
       if (w.many && w.done.has(nowDone(d, i.id))) break; touch(d);
       if (span.unit === 'STEPS') { const steps = span.steps.slice(0, 1 + roll(span.steps.length)).map((x) => x.id); said = `ticks ${i.name} ${d} ${steps.length}/${span.target}`; await p.send('PUT', `/routine/items/${i.id}/days/${d}`, { steps: [...new Set([...(e?.steps ?? []), ...steps])], raise: true }); }
@@ -67,6 +67,9 @@ async function state(p: Person, day: string) {
 const tell = (e: unknown, w: W, r: number, from: number, last = 9) => `round ${r} seed ${from}: ${(e as Error).message.replace(/\u001b\[\d+m/g, '').slice(0, 420)}\n   ${w.log.slice(-last).join('\n   ')}`;
 const start = async (name: string) => { const a = await Person.make(`${START}T06:00:00Z`, name); await a.habit({ kind: 'QURAN', name: 'Quran', unit: 'VERSES', target: 5 }, START); await a.habit({ name: 'Read', target: 3, perWeek: 3 }, START); await a.habit({ name: 'Water', unit: 'COUNT', word: 'glasses', target: 8 }, START); await a.habit({ kind: 'DHIKR', name: 'Adhkar', ...list(3) }, START); for (const i of await a.items()) for (const kind of i.name === 'Adhkar' ? ['KEEP'] : ['KEEP', 'REACH']) await a.send('POST', '/routine/goals', { kind, title: 'g', itemIds: [i.id], target: kind === 'KEEP' ? 20 : 900, startDate: START, endDate: addDays(START, 60) }); return a; };
 const world = (many: boolean): W => ({ log: [], touched: new Set(), less: false, n: 0, done: new Map(), logs: [], many });
+/** As it is, and the days from before they were on side by side: those are kept, and counted as they were. */
+describe.each([['side by side', false], ['before', true]])('%s', (_name, before) => {
+beforeAll(() => { Person.before = before; });
 it('one device', async () => {
   const bad: string[] = [];
   for (let r = 0; r < ROUNDS; r++) {
@@ -98,7 +101,7 @@ it('several devices', async () => {
           const order = [...ps].sort(() => roll(3) - 1); for (let k = 0; k < 4; k++) for (const x of order) for (const y of order) if (x !== y) join(x, all(y));
           w.log.push('all'); for (const x of ps.slice(1)) { expect(text(x)).toBe(text(a)); expect(await x.calendar()).toEqual(await a.calendar()); expect(await x.items()).toEqual(await a.items()); expect(await x.goals()).toEqual(await a.goals()); }
           const now = await state(a, day); for (const [k, s] of before) if (!now.get(k)?.includes(' kept')) expect(`${k} ${now.get(k)}`).toBe(`${k} ${s}`);
-          const c = await a.calendar(); for (const s of c.switches) if (s.endDate >= day) expect(c.versions.some((v) => v.id === s.versionId)).toBe(true); w.done.clear();
+          const c = await a.calendar(); for (const s of c.switches) if (s.endDate! >= day) expect(c.versions.some((v) => v.id === s.versionId)).toBe(true); w.done.clear();
           const reads = new Set<string>(); for (const l of w.logs) if (a.ledger.find('quran', l.id)) reads.add(l.id); w.logs = w.logs.filter((l) => reads.has(l.id));
         }
         if (n % 12 === 11 || roll(4) === 0) day = addDays(day, 1);
@@ -107,4 +110,5 @@ it('several devices', async () => {
   }
   if (bad.length) throw new Error(`${bad.length} of ${ROUNDS}\n${bad.slice(0, 3).join('\n\n')}`);
 }, 600_000);
+});
 export type { RoutineCalendar }; void plainText;

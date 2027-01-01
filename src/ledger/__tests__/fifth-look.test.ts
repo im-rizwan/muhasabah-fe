@@ -3,6 +3,8 @@ import { Person } from '@/ledger/__testutils__/person';
 import { boxesOf } from '@/ledger/sync';
 import { merged, plainText } from '@/ledger/merge';
 import { all, D, join, OWN, page, sync, text, T } from '@/ledger/__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 /** What a fifth independent look found when a version changes twice in a day, or on two devices at once. Each was wrong once. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 const goal = async (p: Person, id: string, kind = 'REACH', target = 100, more = {}) => (await p.send<Goal>('POST', '/routine/goals', { kind, title: 'x', itemIds: [id], target, startDate: D('01'), ...more })).id;

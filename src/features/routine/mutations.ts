@@ -18,7 +18,7 @@ const goals = (old: unknown, change: (list: Goal[]) => Goal[]): unknown => (Arra
 const onItem = (id: string, change: (item: RoutineItem) => RoutineItem) => (old: unknown) => items(old, (list) => list.map((i) => (i.id === id ? change(i) : i)));
 const onGoal = (id: string, change: (goal: Goal) => Goal) => (old: unknown) => goals(old, (list) => list.map((g) => (g.id === id ? change(g) : g)));
 
-/** Its usual size follows the change at once; what a version makes of it comes with the answer. */
+/** Its usual size follows the change at once; what another routine makes of it comes with the answer. */
 const usually = (item: RoutineItem): RoutineItem => (item.usual ? { ...item, usual: item.spans[item.spans.length - 1]! } : item);
 
 /** What a routine change touches: the list, how far each goal has come, and Rhythm's numbers. */
@@ -54,7 +54,7 @@ export interface CreateItemVars extends Plan {
   ibadah?: boolean;
   /** Where it stands, in a routine that has been put in order. */
   spot?: RoutineSpot;
-  /** Asked only while this version is on. */
+  /** Not in the main routine: asked while this other one is on. */
   onlyIn?: string;
   /** For the row shown before the server answers. */
   createdAt: string;
@@ -122,6 +122,32 @@ export const planItem = defineOfflineMutation<Plan & { id: string; from: Day }, 
     },
   ],
   invalidate: refresh,
+});
+
+/** The routines beside the main one that it is in, in place of the main one; none: it's in the main one. */
+export const setRoutines = defineOfflineMutation<{ id: string; from: Day; in: string[]; /** At this size, where it wasn't yet. */ plan: Plan }, RoutineItem>({
+  key: 'routine.item.routines',
+  request: (v) => write('PUT /routine/items/{id}/routines', { path: { id: v.id }, body: { from: v.from, in: v.in } }),
+  optimistic: [
+    {
+      queryKey: () => routineKeys.items,
+      update: (old, v) =>
+        onItem(v.id, ({ onlyIn: _was, ...i }) => (v.in.length ? { ...i, onlyIn: v.in[0]! } : usually({ ...i, spans: planFrom(i.spans, v.from, sizeOf(v.plan)) })))(old),
+    },
+    {
+      queryKey: () => routineKeys.calendar,
+      update: (old, v) =>
+        calendar((c) => ({
+          ...c,
+          versions: c.versions.map((x) => {
+            const was = x.items.find((i) => i.itemId === v.id);
+            const rest = x.items.filter((i) => i.itemId !== v.id);
+            return { ...x, items: v.in.includes(x.id) ? [...rest, { itemId: v.id, plan: was?.plan ?? sizeOf(v.plan), only: true }] : rest };
+          }),
+        }))(old),
+    },
+  ],
+  invalidate: () => refreshAll(),
 });
 
 export interface FromVars {
@@ -357,7 +383,7 @@ export const removeGoal = defineOfflineMutation<{ id: string }>({
   invalidate: () => [routineKeys.goals],
 });
 
-// ── Versions and excused days ─────────────────────────────────────────────────
+// ── The other routines and excused days ─────────────────────────────────────────────────
 
 /** They change what every day asks, so all that is counted is read again. */
 const refreshAll = (): QueryKey[] => [routineKeys.calendar, ...refresh(), trackingSummaryKeys.all];
@@ -390,7 +416,7 @@ export const removeVersion = defineOfflineMutation<{ id: string; from: Day }, Ro
   invalidate: refreshAll,
 });
 
-/** What a version makes of a habit, from a day on: as usual, left out, or its own size. */
+/** What another routine asks of a habit, from a day on. 'SAME': it isn't in it. */
 export const setInVersion = defineOfflineMutation<{ id: string; itemId: string; from: Day; plan: Plan | null | 'SAME' }, RoutineCalendar>({
   key: 'routine.version.item',
   request: ({ id, itemId, from, plan }) =>
@@ -413,7 +439,8 @@ export const setInVersion = defineOfflineMutation<{ id: string; itemId: string; 
   invalidate: refreshAll,
 });
 
-export const switchOn = defineOfflineMutation<{ versionId: string; startDate: Day; endDate: Day }, RoutineCalendar>({
+/** No last day: until it's turned off. */
+export const switchOn = defineOfflineMutation<{ versionId: string; startDate: Day; endDate: Day | null }, RoutineCalendar>({
   key: 'routine.switch.on',
   request: (body, ctx) => ({ ...write('POST /routine/switches', { body }), clientId: ctx.clientId }),
   optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v, ctx) => calendar((c) => ({ ...c, switches: [{ id: ctx.clientId, ...v }, ...c.switches.filter((s) => s.id !== ctx.clientId)] }))(old) }],
@@ -421,13 +448,13 @@ export const switchOn = defineOfflineMutation<{ versionId: string; startDate: Da
 });
 
 /** Other days for it. A last day before its first takes it off. */
-export const moveSwitch = defineOfflineMutation<{ id: string; startDate?: Day; endDate: Day }, RoutineCalendar>({
+export const moveSwitch = defineOfflineMutation<{ id: string; startDate?: Day; endDate: Day | null }, RoutineCalendar>({
   key: 'routine.switch.move',
   request: ({ id, ...body }) => write('PUT /routine/switches/{id}', { path: { id }, body }),
   optimistic: [
     {
       queryKey: () => routineKeys.calendar,
-      update: (old, { id, ...days }) => calendar((c) => ({ ...c, switches: c.switches.map((s) => (s.id === id ? { ...s, ...days } : s)).filter((s) => s.endDate >= s.startDate) }))(old),
+      update: (old, { id, ...days }) => calendar((c) => ({ ...c, switches: c.switches.map((s) => (s.id === id ? { ...s, ...days } : s)).filter((s) => s.endDate === null || s.endDate >= s.startDate) }))(old),
     },
   ],
   invalidate: refreshAll,

@@ -11,9 +11,9 @@ import { routineKind, routinePart, routineSpot } from '@/api/schemas';
 import { spanOn } from '@/features/routine/credit';
 import { UNITS_OF } from '@/features/routine/logic';
 import type { RoutineSpot } from '@/api/schemas';
-import type { GoalRecord, HabitRecord, MovedRow, PlanSize, RoutineKind, RoutineSpan, Tick } from '../record';
+import type { GoalRecord, HabitRecord, MovedRow, PlanSize, RoutineKind, RoutineSpan, Tick, VersionItem } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
-import { setVersionItem, versionIn } from './versions';
+import { homesOf, setVersionItem, versionIn } from './versions';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
@@ -27,8 +27,13 @@ const MAX_HABITS = 60;
 /** With the ones taken out over the years. */
 const MAX_KEPT_HABITS = 300;
 const MAX_GOALS = 200;
+/** As many as there can be beside the main routine (versions.ts). */
+const MAX_IN = 20;
 const MAX_GOAL_DAYS = 366;
 const MAX_GOAL_HABITS = 20;
+
+/** Written one after the other, at one press. */
+const TOGETHER = 1000;
 
 /** The list a habit's thing comes from. The prayers, Quran and the person's own words have none. */
 const LIST_OF: Partial<Record<RoutineKind, ListName>> = { DHIKR: 'dhikr-types', OTHER_PRAYER: 'other-prayer-types', FASTING: 'fasting-types', CHARITY: 'charity-types', STUDY: 'islamic-study-subjects', MOVEMENT: 'fitness-activities', FOOD: 'nutrition-foods', CARE: 'fitrah-practices' };
@@ -76,7 +81,7 @@ const goalChange = z.object({
 const cutFrom = (spans: readonly RoutineSpan[], from: Day): RoutineSpan[] => spans.filter((s) => s.startDate < from).map((s) => (s.endDate === null || s.endDate >= from ? { ...s, endDate: addDays(from, -1) } : s));
 
 const iso = (ms: number) => new Date(ms).toISOString();
-/** `real`: the same habit with the versions and excused days worked into its spans. */
+/** `real`: the same habit with the other routines and excused days worked into its spans. */
 const viewOf = (h: HabitRecord, real: HabitRecord, onlyIn: string | undefined) => ({
   id: h.id, kind: h.kind, name: h.name, refId: h.refId, part: h.part, sortOrder: h.order, archivedAt: h.archived === undefined ? null : iso(h.archived), createdAt: iso(h.at), spans: real.spans,
   ...(real.spans === h.spans ? null : { usual: h.spans[h.spans.length - 1]! }), ...(onlyIn ? { onlyIn } : null), ...(h.ibadah === undefined ? null : { ibadah: h.ibadah }), ...(h.spot ? { spot: h.spot } : null),
@@ -87,7 +92,7 @@ const planOfGoal = (g: GoalRecord): GoalPlan => ({ id: g.id, kind: g.kind, title
 
 export function routineRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
-  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.versions.values().find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
+  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), h.spans[h.spans.length - 1]!.endDate === null ? undefined : homesOf(desk, h.id)[0]?.id);
   const inOrder = () => ledger.habits.values().sort((a, b) => a.order - b.order || a.at - b.at);
   const active = () => ledger.habits.values().filter((h) => h.archived === undefined);
   const habit = (id: string): HabitRecord => {
@@ -179,7 +184,7 @@ export function routineRoutes(desk: Desk): Route[] {
       const version = onlyIn ? versionIn(desk, onlyIn) : null;
       const now = desk.now();
       ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] || kind === 'SKILL' ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, ...(ibadah === undefined ? null : { ibadah }), ...(spot ? { spot, spotAt: now } : null), spans: [{ ...planOf(plan), startDate, endDate: version ? addDays(startDate, -1) : null }] });
-      // Only in a version: outside it an empty span keeps the size, for when it's wanted every day
+      // Only in another routine: outside it an empty span keeps the size, for when it's wanted every day
       if (version) setVersionItem(desk, version, { id, at: now, changed: now, plan: planOf(plan), only: true }, startDate);
       return made(habitView(habit(id)), 'Added to your routine');
     }),
@@ -227,14 +232,34 @@ export function routineRoutes(desk: Desk): Route[] {
           if (h.kind === 'PRAYERS' && others.some((o) => o.kind === 'PRAYERS')) throw prayersTwice();
           if (others.length >= MAX_HABITS) throw full();
         }
-        // It was only ever in a version: it is there again, and not in the usual routine
+        // It wasn't in the main routine: it is there again in the ones it was in, not in one it had left before
         const [first, ...later] = h.spans;
-        const only = !later.length && first!.endDate !== null && first!.endDate < first!.startDate && ledger.versions.values().some((v) => v.items.some((i) => i.id === h.id && i.only && i.plan));
-        if (only) for (const v of ledger.versions.values()) for (const i of v.items) if (i.id === h.id && i.only && i.plan && i.dropped !== undefined) setVersionItem(desk, v, { id: h.id, at: i.at, changed: desk.now(), plan: i.plan, only: true }, body.from);
+        const gone = ledger.versions.values().flatMap((v) => v.items.filter((i) => i.id === h.id && i.only && i.plan && i.dropped !== undefined).map((i) => ({ v, i, when: i.dropped! })));
+        const last = Math.max(0, ...gone.map((g) => g.when));
+        const never = !later.length && first!.endDate !== null && first!.endDate < first!.startDate && ledger.versions.values().some((v) => v.items.some((i) => i.id === h.id && i.only && i.plan));
+        // In the main one until then, its size there was ended with it
+        const wasMain = h.archived !== undefined && Math.abs(h.archived - h.spansAt) < TOGETHER;
+        const only = never || (!wasMain && h.archived !== undefined && Math.abs(h.archived - last) < TOGETHER);
+        if (only) for (const { v, i, when } of gone) if (last - when < TOGETHER) setVersionItem(desk, v, { id: h.id, at: i.at, changed: desk.now(), plan: i.plan, only: true }, body.from);
         const { archived: _was, ...rest } = only ? h : resumed(h, body.from);
         return rest;
       })),
     ),
+    // Which routines it is in: none of the others is the main one. It goes there at the size it has
+    route('PUT /routine/items/{id}/routines', { path: is.withId, body: z.object({ from: is.changeDay, in: z.array(is.id).max(MAX_IN) }) }, steady(desk, ({ path, body }) => {
+      const h = inRoutine(habit(path.id!));
+      if (h.kind === 'PRAYERS') throw new Refusal(400, 'The five prayers are in your main routine', 'PRAYERS_IN_EVERY_VERSION');
+      const to = [...new Set(body.in as string[])].map((id) => versionIn(desk, id));
+      const homes = homesOf(desk, h.id);
+      const span = h.spans[h.spans.length - 1]!;
+      const has = (v: { items: readonly VersionItem[] }) => v.items.find((i) => i.id === h.id && i.dropped === undefined);
+      const plan = planOf((span.endDate !== null && homes[0] && has(homes[0])?.plan) || span);
+      for (const v of ledger.versions.values()) if (has(v) && !to.some((t) => t.id === v.id)) setVersionItem(desk, v, null, body.from, h.id);
+      if (!to.length) return change(h.id, () => (span.endDate === null ? h : { ...h, spans: [...cutFrom(h.spans, body.from), { ...plan, startDate: body.from, endDate: null }] }));
+      const now = desk.now();
+      for (const v of to) if (!has(v)?.only) setVersionItem(desk, v, { id: h.id, at: now, changed: now, plan: has(v)?.plan ?? plan, only: true }, body.from);
+      return change(h.id, () => paused(h, body.from));
+    })),
     // Only something never ticked and with no goal is deleted (Undo of adding it); the rest is put away
     route('DELETE /routine/items/{id}', { path: is.withId }, ({ path }) => {
       const { id } = habit(path.id!);
@@ -255,7 +280,7 @@ export function routineRoutes(desk: Desk): Route[] {
       let tick: Tick = unit === 'STEPS' ? { unit, amount: 0, steps: [...new Set(body.steps as string[])] } : { unit, amount: body.amount, steps: [] };
       const was = ledger.days.get(date)?.ticks?.[h.id];
       if (body.raise && was && was.unit === unit) tick = { unit, amount: Math.max(was.amount, tick.amount), steps: [...new Set([...was.steps, ...tick.steps])] };
-      // What the day asked: how much, of what, and in which version
+      // What the day asked: how much, of what, and in which routine
       tick = { ...tick, of: span.target, ...(span.word ? { word: span.word } : null), ...(span.versionId ? { version: span.versionId } : null) };
       const now = desk.now();
       const planned = spanOn(ledger.planned(h), date);

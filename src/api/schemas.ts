@@ -532,7 +532,7 @@ export const routineSpan = z.object({
   month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)) }).optional(),
   /** An excused day: it can be done, and nothing is asked. */
   excused: z.literal(true).optional(),
-  /** The version of the routine this comes from; the usual one has none. */
+  /** The other routine this comes from; the main one has none. */
   versionId: id.optional(),
   /** A fast while the person's own Ramadan is on: asked for also where the calendar already has Eid. */
   ramadan: z.literal(true).optional(),
@@ -551,11 +551,11 @@ export const routineItem = z.object({
   sortOrder: z.number().int(),
   archivedAt: dateTime.nullable(),
   createdAt: dateTime,
-  /** What it asks for day by day, oldest first, with the versions and the excused days worked in; they never overlap. */
+  /** What it asks for day by day, oldest first, with the other routines and the excused days worked in; they never overlap. */
   spans: z.array(routineSpan),
-  /** The size it has when no version is on, or had when it was paused or taken out (then with a last day). */
+  /** The size it has in the main routine, or had when it was paused or taken out (then with a last day). */
   usual: routineSpan.optional(),
-  /** It is only in this version. */
+  /** It isn't in the main routine: it is in this one, and maybe in more (`RoutineVersion.items`, `only`). */
   onlyIn: id.optional(),
   /** The person said whether it stands with their ibadah on Today; without it, the app goes by what it is (features/routine/ibadah.ts). */
   ibadah: z.boolean().optional(),
@@ -574,23 +574,23 @@ export type GoalStep = z.infer<typeof goalStep>;
 export const versionKind = z.enum(['RAMADAN', 'TRAVEL', 'HARD', 'OWN']);
 export type VersionKind = z.infer<typeof versionKind>;
 const planOfVersion = routineSpan.omit({ startDate: true, endDate: true, excused: true, versionId: true, ramadan: true });
-/** Another way the routine can be for a while. Only what is different from the usual one is in it. */
+/** A routine beside the main one, with what is in it. */
 export const routineVersion = z.object({
   id,
   kind: versionKind,
   name: z.string(),
   createdAt: dateTime,
-  /** `plan` null: left out of this version. */
+  /** `only`: it isn't in the main routine. Without it, it is there too, and this is what it asks for here. `plan` null: left out, which counted only before they were on side by side. */
   items: z.array(z.object({ itemId: id, plan: planOfVersion.nullable(), only: z.boolean() })),
 });
 export type RoutineVersion = z.infer<typeof routineVersion>;
-/** From when to when a version is on. The one turned on last is first, and of two on the same day it is the one that is on. */
-export const routineSwitch = z.object({ id, versionId: id, startDate: day, endDate: day });
+/** From when to when a routine is on beside the main one; no end: until it's turned off. The one turned on last is first. */
+export const routineSwitch = z.object({ id, versionId: id, startDate: day, endDate: day.nullable() });
 export type RoutineSwitch = z.infer<typeof routineSwitch>;
 /** `wanted`: asked after some days whether they're still wanted, and they were. */
 export const excusedDays = z.object({ id, startDate: day, endDate: day.nullable(), wanted: z.boolean() });
 export type ExcusedDays = z.infer<typeof excusedDays>;
-export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays), /** Of what was just added. */ id: id.optional() });
+export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays), /** The first day on which any number of them can be on; before it, the one turned on last was. */ beside: day.nullable().optional(), /** Of what was just added. */ id: id.optional() });
 export type RoutineCalendar = z.infer<typeof routineCalendar>;
 
 /** Something to aim for. value, reachedOn and the milestones are worked out by the server from what was logged. */
