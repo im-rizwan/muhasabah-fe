@@ -62,7 +62,7 @@ final class UITests: XCTestCase {
     guard start() else { return }
     pages("today", 5); top(); _ = reach("Tahajjud"); shot("with-the-prayers"); check("Tahajjud stands by its name", any("Tahajjud").exists)
     to("Routine ", 1); _ = reach("Night cream"); shot("routine-tab"); check("Skin care stands by its name in the routine", any("Skin care").exists && any("Night cream").exists)
-    to("Sunscreen"); shot("ticked"); check("ticked in place", labelled("1 of 2 done").exists)
+    to("Sunscreen: Not yet"); shot("ticked"); check("ticked in place", labelled("1 of 2 done").exists)
     to("Skin care", 1); shot("folded"); check("its name folds it", !any("Night cream").exists); to("Skin care", 1); check("and opens it", has("Night cream", 3))
   }
   func test2Plan() {
@@ -73,7 +73,7 @@ final class UITests: XCTestCase {
     press("Add something", 2); shot("add")
   }
   func test3Dates() {
-    go(PLAN); to("Skin care", 2); pages("its-page", 2); top(); to("On until you turn it off", 2); shot("dates"); press("40 days"); shot("forty"); press("Save its days", 2); shot("dated"); check("a last day given", labelled("On until").exists && !labelled("On until you turn it off").exists, words())
+    go(PLAN); to("Skin care", 2); pages("its-page", 2); top(); to("On, Until you turn it off", 2); shot("dates"); press("40 days"); shot("forty"); press("Save its days", 2); shot("dated"); check("a last day given", labelled("On until").exists && !labelled("Until you turn it off").exists, words())
     press("Turn it off", 2); shot("off"); check("off, and what is in it kept", any("Turn it on").exists && any("Sunscreen").exists, words()); press("Turn it on", 2); check("on again", has("Turn it off", 3))
     to("Sunscreen", 2); shot("thing"); for _ in 0..<6 { if any("Which routine").exists && any("Which routine").isHittable { break }; drag(0.7, 0.45, slow: true) }
     check("which routine it is in can be changed there", any("Which routine").exists); shot("which"); press("Tahajjud", 1); shot("in-two"); press("Save", 2); shot("in-two-saved"); check("and says what else it is in", labelled("Also in Tahajjud").exists, words())

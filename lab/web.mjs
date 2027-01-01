@@ -1,5 +1,5 @@
 /** Routines beside the main one, in a real browser, pressed as a person would: Chrome at a phone's and a laptop's size, and Safari. */
-import fs from 'node:fs';
+import fs from 'node:fs'; import { execSync } from 'node:child_process'; let BOX = '';
 const which = process.env.BROWSER, [PORT, SITE, OLD] = [9515, 'http://localhost:8123', 'http://localhost:8124'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), results = []; let n = 0; fs.mkdirSync('shots', { recursive: true });
 const check = (what, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} ${what}${extra !== '' ? ` (${extra})` : ''}`); console.log(results.at(-1)); };
@@ -8,10 +8,11 @@ let id, size = ''; const at = (method, path, body) => call(method, `/session/${i
 const begin = async (name, wide) => {
   size = name; if (id) await at('DELETE', '').catch(() => {});
   const caps = which === 'safari' ? { browserName: 'safari' } : { browserName: 'chrome', 'goog:loggingPrefs': { browser: 'ALL' }, 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', `--window-size=${wide ? '1280,900' : '500,900'}`, '--force-device-scale-factor=2'], ...(wide ? null : { mobileEmulation: { deviceMetrics: { width: 390, height: 844, pixelRatio: 2, touch: true } } }) } };
-  id = (await call('POST', '/session', { capabilities: { alwaysMatch: caps } })).sessionId; if (which === 'safari') await at('POST', '/window/rect', { width: wide ? 1280 : 560, height: 900 });
+  id = (await call('POST', '/session', { capabilities: { alwaysMatch: caps } })).sessionId; if (which === 'safari') await at('POST', '/window/rect', { x: 0, y: 30, width: wide ? 1280 : 560, height: 700 }), BOX = `0,30,${wide ? 1280 : 560},700`;
 };
 const run = (script, ...args) => at('POST', '/execute/sync', { script, args });
-const shot = async (name) => { n += 1; fs.writeFileSync(`shots/${String(n).padStart(2, '0')}-${size}-${name}.png`, Buffer.from(await at('GET', '/screenshot'), 'base64')); };
+/** Safari's own pictures come out empty here, so the Mac's screen is taken. */
+const shot = async (name) => { n += 1; if (which === 'safari') { execSync('open -a Safari'); await sleep(350); execSync(`screencapture -x -R ${BOX} "shots/${String(n).padStart(2, '0')}-${size}-${name}.png"`); return; } fs.writeFileSync(`shots/${String(n).padStart(2, '0')}-${size}-${name}.png`, Buffer.from(await at('GET', '/screenshot'), 'base64')); };
 const FIND = `const [what, all] = arguments, top = [...document.querySelectorAll('[role=dialog]')].at(-1) ?? document.body;
   const seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', name = (e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\\s+/g, ' ').trim();
   const list = [...top.querySelectorAll('button,a,input,textarea,[role]')].filter(seen), low = what.toLowerCase();
@@ -32,17 +33,17 @@ const everything = async () => {
   await part('today', async () => {
     await open('/today'); await pages('today', 5); await fits(`${size} today`); await press('Routine', 700); await to('Sunscreen'); await sleep(400); await shot('today-routine-tab');
     const t = await words(); check(`${size}: each stands under its own name`, t.includes('Skin care') && t.includes('Tahajjud') && t.includes('Sunscreen'), t.slice(0, 900));
-    check(`${size}: the main routine is there too`, t.includes('Add to your routine')); await press('Sunscreen'); await shot('ticked'); check(`${size}: ticked in place`, await has('1 of 2 done'), await row('Skin care'));
+    check(`${size}: the main routine is there too`, t.includes('Add to your routine')); await press('Sunscreen: Not yet'); await shot('ticked'); check(`${size}: ticked in place`, await has('1 of 2 done'), await row('Skin care'));
     await press('Skin care'); await shot('folded'); check(`${size}: its name folds it`, !(await words()).includes('Night cream')); await press('Skin care'); check(`${size}: and opens it`, await has('Night cream'));
   });
   await part('full', async () => { await open('/today', 'data=long&at=15:50'); await pages('full', 5); await fits(`${size} full day`); await press('Routine', 700); await shot('full-routine-tab'); });
   await part('plan', async () => {
-    await open('/plan?section=routine'); await pages('plan', 3); await fits(`${size} plan`); const t = await words(); check(`${size}: plan names both kinds`, t.includes('Main routine') && t.includes('Other routines') && t.includes('On until you turn it off'), t.slice(0, 900)); check(`${size}: nothing stands in another’s place`, !/in its place/.test(t));
+    await open('/plan?section=routine'); await pages('plan', 3); await fits(`${size} plan`); const t = await words(); check(`${size}: plan names both kinds`, t.includes('Main routine') && t.includes('Other routines') && t.includes('On · 2 things'), t.slice(0, 900)); check(`${size}: nothing stands in another’s place`, !/in its place/.test(t));
     await press('Make another routine', 1100); await shot('make'); await press('Make it'); await shot('make-no-name'); check(`${size}: it asks for a name`, await has('Give it a name')); await type('Evening walk'); await press('Make it', 1800); await shot('made'); check(`${size}: made, and on with no last day`, (await has('Evening walk')) && (await has('Turn it off')), (await words()).slice(0, 400));
-    await press('Add something', 1300); await shot('add'); await press('Something of your own', 1200) ; await shot('add-own');
+    await press('Add something', 1300); await shot('add'); await press('Something of my own', 1200) ; await shot('add-own');
   });
   await part('dates', async () => {
-    await open('/plan?section=routine'); await press('Skin care', 1500); await shot('its-page'); await fits(`${size} its page`); await press('On until you turn it off', 1200); await shot('dates'); await press('40 days', 500); await press('Save its days', 1500); await shot('dated'); check(`${size}: a last day given`, (await has('On until')) && !(await words()).includes('On until you turn it off'), (await words()).slice(0, 300));
+    await open('/plan?section=routine'); await press('Skin care', 1500); await shot('its-page'); await fits(`${size} its page`); await press('Until you turn it off', 1200); await shot('dates'); await press('40 days', 500); await press('Save its days', 1500); await shot('dated'); check(`${size}: a last day given`, (await has('On until')) && !(await words()).includes('Until you turn it off'), (await words()).slice(0, 300));
     await press('Turn it off', 1500); await shot('off'); check(`${size}: off, and what’s in it kept`, (await has('Turn it on')) && (await words()).includes('Sunscreen'), (await words()).slice(0, 300)); await press('Turn it on', 1500); check(`${size}: and on again`, await has('Turn it off'));
     await press('Sunscreen', 1400); await shot('thing'); const t = await words(); check(`${size}: which routine it is in can be changed there`, t.includes('Which routine') && t.includes('Main routine'), t.slice(0, 500)); await to('Which routine'); await shot('which'); await press('Tahajjud', 500); await shot('in-two'); await press('Save', 1500); await shot('in-two-saved'); check(`${size}: and says what else it is in`, await has('Also in Tahajjud'), (await words()).slice(0, 400));
   });

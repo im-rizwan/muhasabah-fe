@@ -73,7 +73,7 @@ def to(what, wait=1.5, most=10):
 def today():
     go(TODAY); find('Your day', 12); pages('today', 5); top(); reach('Tahajjud'); shot('with-the-prayers'); t = words(); check('Tahajjud stands by its name among the worship', 'Tahajjud' in t, t[:300])
     to('Routine ', 1); reach('Night cream'); shot('routine-tab'); t = words(); check('Skin care stands by its name in the routine', 'Skin care' in t and 'Night cream' in t, t[:600])
-    to('Sunscreen'); shot('ticked'); t = words(); check('ticked in place', '1 of 2 done' in t, t[:500])
+    to('Sunscreen: Not yet'); shot('ticked'); t = words(); check('ticked in place', '1 of 2 done' in t, t[:500])
     to('Skin care', 1); shot('folded'); check('its name folds it', not there('Night cream', 1)); to('Skin care', 1); check('and opens it', there('Night cream', 3))
 def plan():
     go(PLAN); pages('plan', 4); top(); check('Main routine is named', bool(reach('Main routine'))); check('Other routines too', bool(reach('Other routines'))); reach('Skin care'); shot('others')
@@ -81,7 +81,7 @@ def plan():
     tap('Evening walk') ; shell('input text Evening%swalk'); time.sleep(1); shell('input keyevent BACK'); time.sleep(1); shot('make-named'); tap('Make it', wait=3); shot('made'); t = words(); check('made, and on with no last day', 'Evening walk' in t and 'Turn it off' in t, t[:400])
     tap('Add something', wait=2); shot('add')
 def dates():
-    go(PLAN); to('Skin care', 2); pages('its-page', 2); top(); to('On until you turn it off', 2); shot('dates'); tap('40 days'); shot('forty'); tap('Save its days', wait=2); shot('dated'); t = words(); check('a last day given', 'On until' in t and 'On until you turn it off' not in t, t[:300])
+    go(PLAN); to('Skin care', 2); pages('its-page', 2); top(); to('Until you turn it off', 2); shot('dates'); tap('40 days'); shot('forty'); tap('Save its days', wait=2); shot('dated'); t = words(); check('a last day given', 'On until' in t and 'Until you turn it off' not in t, t[:300])
     tap('Turn it off', wait=2); shot('off'); t = words(); check('off, and what is in it kept', 'Turn it on' in t and 'Sunscreen' in t, t[:300]); tap('Turn it on', wait=2); check('on again', there('Turn it off', 3))
     to('Sunscreen', 2); shot('thing'); at = None
     for _ in range(6):
