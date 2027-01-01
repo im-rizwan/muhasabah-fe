@@ -14,15 +14,19 @@ import { Platform } from 'react-native';
  *   stronger one each time the circle is full" on every platform, because counting without
  *   looking at the screen is what a tasbih is for. The web has none.
  *   And so does sliding along the day (`pass`, `whole`): the finger covers the
- *   piece it is on.
+ *   piece it is on. The same goes for every row of choices a finger can glide
+ *   along (components/glide), the tab bar first: a tick for each one passed
+ *   (`pass`), and a clear one for the one it is let go on or that is tapped
+ *   (`land`). Both follow the phone's own setting for touch feedback.
  *   And so does turning to face the Qibla (`facing`): the hand knows it before
  *   the eye does, and someone who can't see the dial needs it.
  * - A log buzzes once. A log is saved by a primary Button, which already gives
  *   the light impact (Button README), so features don't add their own. The logs
  *   made without a Button carry their own: the dhikr counter's circle and the
  *   marks.
- * - Selection ticks belong to the choosing controls (SegmentedControl,
- *   SectionTabs, the tab bar, Switch, Stepper, Rating, DayStrip, Chip).
+ * - `land` belongs to the rows of choices (SegmentedControl, SectionTabs, the
+ *   tab bar, Rating, DayStrip, GlideRow), selection ticks to the other choosing
+ *   controls (Switch, Stepper, the days of the week).
  *   Nothing buzzes for editing a list, choosing a day or an error.
  */
 const enabled = (): boolean => Platform.OS === 'ios';
@@ -56,6 +60,11 @@ export const haptics = {
   pass(deep = false): void {
     if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(deep ? Haptics.AndroidHaptics.Context_Click : Haptics.AndroidHaptics.Clock_Tick).catch(() => undefined);
     else if (enabled()) (deep ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium) : Haptics.selectionAsync()).catch(() => undefined);
+  },
+  /** A choice is made in a row of them: let go on, or tapped. Clearer than `pass`. iOS and Android. */
+  land(): void {
+    if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Context_Click).catch(() => undefined);
+    else if (enabled()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
   },
   /** A piece of the day lifts under a finger that rests on it. iOS and Android. */
   held(): void {

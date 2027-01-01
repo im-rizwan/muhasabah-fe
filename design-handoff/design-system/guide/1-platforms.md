@@ -13,7 +13,7 @@ Five top-level destinations on every platform: **Today** · **Worship** (Salah, 
 - **Sheets:** use the system sheet with our styling (Sheet `platform="ios"`): grabber, medium and large detents, swipe to dismiss. Confirmation of deletion uses a sheet, not an action sheet, so the copy can be kind and complete.
 - **Controls:** native UISwitch, date and time pickers, and keyboard, tinted `accent`. Our Switch component mirrors the native look for web and previews.
 - **Type:** map our styles to Dynamic Type text styles so they scale: `display`→largeTitle, `title-1`→title1, `title-2`→title2, `headline`→headline, `body-lg`/`body`→body, `label`→callout, `caption`→caption1, `overline`→caption2. Use UIFontMetrics with our custom fonts.
-- **Haptics:** `.light` impact when a Mark marks something done (on Android too) or a log is saved; `.selection` on segmented controls. No haptics for errors about worship (there are none).
+- **Haptics:** `.light` impact when a Mark marks something done (on Android too) or a log is saved; on rows of choices (the tab bar, segments, section tabs, days, ratings, chips) the lightest tick for each one a finger glides past and a clear one for the one it is let go on or that is tapped, on Android too. No haptics for errors about worship (there are none).
 - **System integration:** Home Screen and Lock Screen widgets for next prayer time and today's log (no streak counts); Live Activity is not used for prayer countdowns, which would add pressure. Focus filters respected for notifications.
 - **Safe areas:** primary buttons sit `space-4` above the home indicator; content scrolls under the translucent tab bar.
 

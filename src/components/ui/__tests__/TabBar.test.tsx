@@ -4,7 +4,7 @@ import { TabBar, TAB_BAR_HEIGHT, type TabBarItem } from '../TabBar';
 
 // expo-font needs expo-asset, which isn't installed for tests; the theme only needs the font names
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('@/utils/haptics', () => ({ haptics: { selection: jest.fn(), light: jest.fn() } }));
+jest.mock('@/utils/haptics', () => ({ haptics: { selection: jest.fn(), light: jest.fn(), land: jest.fn(), pass: jest.fn() } }));
 
 const items: TabBarItem[] = [
   { id: 'today', label: 'Today', icon: 'today' },

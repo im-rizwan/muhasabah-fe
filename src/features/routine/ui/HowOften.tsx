@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Stepper } from '@/components/ui/Stepper';
@@ -66,7 +67,7 @@ export function HowOften({ value, onChange, ways, never, isNew = false, fast = f
 
   return (
     <View style={styles.all}>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="How often">
+      <GlideRow label="How often" style={styles.chips}>
         {never ? (
           <Chip selected={!value} onChange={() => value && onChange(null)}>
             {never}
@@ -77,16 +78,16 @@ export function HowOften({ value, onChange, ways, never, isNew = false, fast = f
             {w.label}
           </Chip>
         ))}
-      </View>
+      </GlideRow>
       {!value ? null : way === 'week' ? (
         <>
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Times a week">
+          <GlideRow label="Times a week" style={styles.chips}>
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <Chip key={n} selected={value.perWeek === n} onChange={() => onChange({ days: [...EVERY_DAY], perWeek: n })} accessibilityLabel={weeklyWords(n)}>
                 {String(n)}
               </Chip>
             ))}
-          </View>
+          </GlideRow>
           <Text variant="caption" color="inkMuted">
             On whichever days suit you. A week begins on Monday.
           </Text>

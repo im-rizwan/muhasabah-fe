@@ -110,7 +110,7 @@ export function SettingsHubScreen() {
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart && !apart.own ? earlier(apart.due) : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
-      {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet. It can ask you before you open an app, and on Android it also shows how long you use your phone.</PhoneOnly> : null}
+      {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet. It lets you feel each page and choice as you slide over it. It can ask you before you open an app, and on Android it also shows how long you use your phone.</PhoneOnly> : null}
     </ScrollView>
   );
 }
