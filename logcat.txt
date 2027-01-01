@@ -1,0 +1,116 @@
+01-01 20:32:50.894  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah:///?lab=paused'
+01-01 20:32:50.906  7802  7826 I ReactNativeJS: '[lab]', 'PAUSE', '{"on":true,"apps":{"com.android.chrome":"Chrome","com.google.android.youtube":"YouTube","com.google.android.apps.maps":"Maps"},"limits":{"com.android.chrome":15,"com.google.android.apps.maps":30},"offer":"words","dhikr":{"name":"Subhanallah","times":3},"words":"qzwords","prayers":true,"line":true}'
+01-01 20:32:51.451  7802  7826 I ReactNativeJS: '[lab]', 'DONE', 'paused'
+01-01 20:32:55.406  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://settings/pause'
+01-01 20:33:03.583  7908  7908 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:03.585  7908  7908 I AndroidRuntime: Using default boot image
+01-01 20:33:03.585  7908  7908 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:03.638  7908  7908 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:04.671  7908  7908 D AndroidRuntime: Shutting down VM
+01-01 20:33:08.303  7941  7941 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:08.306  7941  7941 I AndroidRuntime: Using default boot image
+01-01 20:33:08.306  7941  7941 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:08.363  7941  7941 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:09.395  7941  7941 D AndroidRuntime: Shutting down VM
+01-01 20:33:12.297  7975  7975 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:12.300  7975  7975 I AndroidRuntime: Using default boot image
+01-01 20:33:12.300  7975  7975 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:12.351  7975  7975 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-01 20:33:12.366  7975  7975 I AndroidRuntime: VM exiting with result code 0.
+01-01 20:33:21.690  8157  8157 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:21.692  8157  8157 I AndroidRuntime: Using default boot image
+01-01 20:33:21.692  8157  8157 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:21.744  8157  8157 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:22.868  8157  8157 D AndroidRuntime: Shutting down VM
+01-01 20:33:27.141  8196  8196 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:27.143  8196  8196 I AndroidRuntime: Using default boot image
+01-01 20:33:27.144  8196  8196 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:27.198  8196  8196 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-01 20:33:27.225  8196  8196 I AndroidRuntime: VM exiting with result code 0.
+01-01 20:33:28.772  8237  8237 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:28.774  8237  8237 I AndroidRuntime: Using default boot image
+01-01 20:33:28.774  8237  8237 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:28.826  8237  8237 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:29.902  8237  8237 D AndroidRuntime: Shutting down VM
+01-01 20:33:31.957  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://settings/pause-apps'
+01-01 20:33:38.331  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://settings/pause-question'
+01-01 20:33:44.519  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://settings/pause'
+01-01 20:33:50.698  8307  8307 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:50.700  8307  8307 I AndroidRuntime: Using default boot image
+01-01 20:33:50.700  8307  8307 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:50.754  8307  8307 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:51.794  8307  8307 D AndroidRuntime: Shutting down VM
+01-01 20:33:52.683  7802  7802 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{554c79f V.E...... ......ID 0,0-0,0 #d0c}
+01-01 20:33:52.753  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.FocusedInputObserver.<init>(FocusedInputObserver.kt:46)
+01-01 20:33:52.753  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.KeyboardAnimationCallback.<init>(KeyboardAnimationCallback.kt:129)
+01-01 20:33:52.753  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.modal.ModalAttachedWatcher.onEventDispatch(ModalAttachedWatcher.kt:58)
+01-01 20:33:54.947  8340  8340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:54.950  8340  8340 I AndroidRuntime: Using default boot image
+01-01 20:33:54.950  8340  8340 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:55.008  8340  8340 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:56.026  8340  8340 D AndroidRuntime: Shutting down VM
+01-01 20:33:56.900  8362  8362 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:33:56.902  8362  8362 I AndroidRuntime: Using default boot image
+01-01 20:33:56.902  8362  8362 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:33:56.955  8362  8362 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:33:57.969  8362  8362 D AndroidRuntime: Shutting down VM
+01-01 20:34:00.863  8389  8389 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:00.865  8389  8389 I AndroidRuntime: Using default boot image
+01-01 20:34:00.865  8389  8389 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:00.920  8389  8389 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:01.934  8389  8389 D AndroidRuntime: Shutting down VM
+01-01 20:34:02.870  7802  7802 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{554c79f V.E...... ......ID 0,0-1080,2400 #d0c}
+01-01 20:34:02.893  7802  7802 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{a06a933 V.E...... ......ID 0,0-0,0 #d5e}
+01-01 20:34:02.976  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.FocusedInputObserver.<init>(FocusedInputObserver.kt:46)
+01-01 20:34:02.976  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.KeyboardAnimationCallback.<init>(KeyboardAnimationCallback.kt:129)
+01-01 20:34:02.976  7802  7802 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.modal.ModalAttachedWatcher.onEventDispatch(ModalAttachedWatcher.kt:58)
+01-01 20:34:06.998  8422  8422 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:07.001  8422  8422 I AndroidRuntime: Using default boot image
+01-01 20:34:07.001  8422  8422 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:07.054  8422  8422 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:08.067  8422  8422 D AndroidRuntime: Shutting down VM
+01-01 20:34:10.986  8458  8458 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:10.989  8458  8458 I AndroidRuntime: Using default boot image
+01-01 20:34:10.989  8458  8458 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:11.041  8458  8458 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-01 20:34:11.142  8458  8458 I AndroidRuntime: VM exiting with result code 0.
+01-01 20:34:12.778  8512  8512 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:12.781  8512  8512 I AndroidRuntime: Using default boot image
+01-01 20:34:12.781  8512  8512 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:12.849  8512  8512 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:14.817  8512  8512 D AndroidRuntime: Shutting down VM
+01-01 20:34:16.864  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://today'
+01-01 20:34:17.137  7802  7802 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{a06a933 V.E...... ......ID 0,0-1080,2400 #d5e}
+01-01 20:34:25.392  8561  8561 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:25.394  8561  8561 I AndroidRuntime: Using default boot image
+01-01 20:34:25.394  8561  8561 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:25.451  8561  8561 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:26.542  8561  8561 D AndroidRuntime: Shutting down VM
+01-01 20:34:30.283  8600  8600 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:30.286  8600  8600 I AndroidRuntime: Using default boot image
+01-01 20:34:30.286  8600  8600 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:30.345  8600  8600 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:31.429  8600  8600 D AndroidRuntime: Shutting down VM
+01-01 20:34:35.070  8631  8631 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:35.072  8631  8631 I AndroidRuntime: Using default boot image
+01-01 20:34:35.073  8631  8631 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:35.129  8631  8631 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:36.179  8631  8631 D AndroidRuntime: Shutting down VM
+01-01 20:34:39.824  8666  8666 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:39.827  8666  8666 I AndroidRuntime: Using default boot image
+01-01 20:34:39.827  8666  8666 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:39.885  8666  8666 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:40.945  8666  8666 D AndroidRuntime: Shutting down VM
+01-01 20:34:44.562  8697  8697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:44.564  8697  8697 I AndroidRuntime: Using default boot image
+01-01 20:34:44.564  8697  8697 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:44.621  8697  8697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:45.668  8697  8697 D AndroidRuntime: Shutting down VM
+01-01 20:34:49.307  8727  8727 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 20:34:49.309  8727  8727 I AndroidRuntime: Using default boot image
+01-01 20:34:49.310  8727  8727 I AndroidRuntime: Leaving lock profiling enabled
+01-01 20:34:49.365  8727  8727 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 20:34:50.414  8727  8727 D AndroidRuntime: Shutting down VM
+01-01 20:34:51.312  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://today'
+01-01 20:35:02.508  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://today'
+01-01 20:35:16.135  7802  7826 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah://settings/pause'
