@@ -24,7 +24,7 @@ const FIRST: Record<number, string[]> = {
 const NTH = ['First time', 'Second time', 'Third time', 'Fourth time', 'Fifth time', 'Sixth time'];
 const fitting = (at: readonly string[], perDay: number) => FIRST[perDay]!.map((time, i) => at[i] ?? time);
 
-/** The reminder of one thing in a list as its sheet holds it. It is this phone's own, and is kept when the thing is saved. */
+/** The reminder of one thing in a list as its sheet holds it. It is kept when the thing is saved, for all of their phones. */
 export function useThingReminder() {
   const { settings, change } = useReminderSettings();
   const { turnOn } = useTurnOn();
@@ -41,7 +41,7 @@ export function useThingReminder() {
     save: (id: string, thing: Pick<ItemDraft, 'when' | 'perDay'>) => {
       const on = draft && thing.when;
       keep(id, on ? { ...draft, at: fitting(draft.at, thing.perDay) } : null);
-      if (on && !settings.on) void turnOn();
+      if (on && !settings.on && canRemind) void turnOn();
     },
     forget: (id: string) => keep(id, null),
   };
@@ -50,7 +50,6 @@ export function useThingReminder() {
 /** For a thing that has its days. The website says where reminders are. */
 export function ThingReminder({ draft, reminder }: { draft: ItemDraft; reminder: ReturnType<typeof useThingReminder> }) {
   if (!draft.when) return null;
-  if (!canRemind) return <PhoneOnly>In the phone app you can be reminded on those days.</PhoneOnly>;
   const { draft: on, setDraft } = reminder;
   const at = on ? fitting(on.at, draft.perDay) : [];
   return (
@@ -64,10 +63,11 @@ export function ThingReminder({ draft, reminder }: { draft: ItemDraft; reminder:
           ))}
           <Switch label="Say its name" description="Anyone who sees your lock screen could read it" checked={on.named} onChange={(named) => setDraft({ ...on, named })} />
           <Text variant="caption" color="inkMuted">
-            On this phone only. A phone can bring a reminder late, or not at all when it’s off, so don’t rely on this alone for anything that has to be on time.
+            A phone can bring a reminder late, or not at all when it’s off, so don’t rely on this alone for anything that has to be on time.
           </Text>
         </>
       ) : null}
+      {canRemind ? null : <PhoneOnly>Reminders come from the phone app, and not from this website. What you choose here is on your phone too.</PhoneOnly>}
     </View>
   );
 }

@@ -16,8 +16,10 @@ import { native } from '../../../modules/reminders';
 import { memory, type SavedAnswer } from './memory';
 import { fewer } from './levels';
 import { ownDoneOn, ownKey } from './own';
-import { prayerKey, type ActionId, type HabitTap, type TapData } from './plan';
+import { habitKey, prayerKey, type ActionId, type HabitTap, type TapData } from './plan';
 import { readSettings, saveSettings } from './settings';
+// Hears of "Fewer", so the other phones do too
+import './shared';
 
 /** An answer given on a reminder, as the phone's own part keeps it until the app has it. */
 export interface Tap {
@@ -117,6 +119,24 @@ function logHabits(tap: Tap, data: Extract<TapData, { kind: 'habits' }>, userId:
   return settled(tap, userId);
 }
 
+/** Some of a day's amount: a glass, or the tablet of this hour. It adds to what the day has by now, whatever the reminder said. */
+function logPart(tap: Tap, { date, item: habit }: Extract<TapData, { kind: 'part' }>, userId: string, n: number): Outcome {
+  const id = outbox.serverIdOf(habit.id);
+  setPart(userId, date, habit, id, n);
+  memory.addAnswer(userId, { tap: tap.id, kind: 'part', date, id, n });
+  return settled(tap, userId);
+}
+
+function setPart(userId: string, date: Day, habit: Pick<HabitTap, 'unit' | 'kind' | 'logged'>, id: string, n: number): void {
+  const summary = dayOf(date, userId);
+  const item = itemsOf(userId).find((i) => outbox.serverIdOf(i.id) === id);
+  const was = entryOf(summary, id);
+  const amount = Math.max(0, (was?.unit === habit.unit ? was.amount : 0) + n);
+  const logged = (item && summary && creditDay(item, date, summary)?.logged) ?? habit.logged;
+  outbox.enqueue(setDay, { itemId: id, date, amount, steps: [], unit: habit.unit, raise: n > 0, total: logged + amount, kind: habit.kind });
+  memory.setEntry(userId, { itemId: id, date, amount, unit: habit.unit, steps: [] });
+}
+
 /** Each thing logged once, at the time of the press. One logged by now, here or elsewhere, isn't logged twice. */
 function logThings(tap: Tap, data: Extract<TapData, { kind: 'own' }>, userId: string): Outcome {
   const { date } = data;
@@ -147,6 +167,11 @@ function takeBack(tap: Tap, userId: string, habits: (id: string) => RoutineItem 
   if (answer?.kind === 'prayer') outbox.enqueue(clearDailyPrayer, { date: answer.date, id: answer.clientId });
   if (answer?.kind === 'prayers') for (const id of answer.clientIds) outbox.enqueue(clearDailyPrayer, { date: answer.date, id });
   if (answer?.kind === 'own') for (const { id, clientId } of answer.items) outbox.enqueue(clearOwn, { id: clientId, itemId: id, date: answer.date });
+  if (answer?.kind === 'part') {
+    const item = habits(answer.id);
+    const span = item && creditDay(item, answer.date, undefined)?.span;
+    if (item && span) setPart(userId, answer.date, { unit: span.unit, kind: item.kind, logged: 0 }, answer.id, -answer.n);
+  }
   if (answer?.kind === 'habits') {
     for (const was of answer.items) {
       const item = habits(was.id);
@@ -169,7 +194,9 @@ export function saveAnswer(tap: Tap, userId: string): Outcome {
   // Saved before, and the app stopped before the phone could be told
   if (memory.answers(userId).some((a) => a.tap === tap.id)) return 'saved';
   if (tap.action === 'skip') {
-    memory.skip(userId, tap.about ?? [], shiftDay(localDay(), -1));
+    // "Enough today" is about the day, and not only the one it was pressed on
+    const all = tap.data?.kind === 'part' && tap.data.rest ? [habitKey(tap.data.date, outbox.serverIdOf(tap.data.item.id))] : [];
+    memory.skip(userId, [...(tap.about ?? []), ...all], shiftDay(localDay(), -1));
     return 'saved';
   }
   // "In an hour" has a reminder of its own, so the one that would have come by itself doesn't
@@ -184,6 +211,8 @@ export function saveAnswer(tap: Tap, userId: string): Outcome {
   if (tap.data?.kind === 'prayers' && tap.action === 'all') return logPrayers(tap, tap.data, userId);
   if (tap.data?.kind === 'place') return logPlace(tap, tap.data, userId);
   if (tap.data?.kind === 'habits' && (tap.action === 'done' || tap.action === 'alldone')) return logHabits(tap, tap.data, userId);
+  const added = /^add:(\d+)$/.exec(tap.action);
+  if (tap.data?.kind === 'part' && added) return logPart(tap, tap.data, userId, Number(added[1]));
   if (tap.data?.kind === 'own' && (tap.action === 'done' || tap.action === 'alldone')) return logThings(tap, tap.data, userId);
   return 'saved';
 }

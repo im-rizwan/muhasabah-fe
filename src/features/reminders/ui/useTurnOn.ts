@@ -10,10 +10,11 @@ export function useTurnOn(onDone?: () => void) {
   async function turnOn() {
     setAsking(true);
     // Kept on even if the phone says no: Settings then shows how to allow it, and nothing here asks again
-    await askPhone();
+    const allowed = await askPhone();
     change({ on: true, offered: true });
     setAsking(false);
     onDone?.();
+    return allowed;
   }
 
   function notNow() {

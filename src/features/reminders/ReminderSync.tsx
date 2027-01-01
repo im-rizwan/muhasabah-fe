@@ -23,6 +23,7 @@ import { memory, type Basis } from './memory';
 import { doneOn, prayerKey } from './plan';
 import { placeOf, placesFrom, schedule, unschedule } from './schedule';
 import { useReminderSettings } from './settings';
+import { useMeetOthers } from './useShared';
 
 /** Long enough for a burst of changes (a day loading, five taps in a row) to become one plan. */
 const SETTLE_MS = 400;
@@ -38,6 +39,7 @@ export function ReminderSync() {
   const loaded = useReminderSettings((s) => s.userId === userId);
   const on = useReminderSettings((s) => s.settings.on);
   useEffect(() => useReminderSettings.getState().load(userId), [userId]);
+  useMeetOthers(userId);
   useEffect(() => {
     if (loaded && userId && !on) void unschedule();
   }, [loaded, userId, on]);

@@ -15,8 +15,10 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 import type { RoutineKind, RoutineUnit } from '@/api/routine';
+import { inGlasses } from '@/features/reminders/fit';
+import { HabitReminderPicker } from '@/features/reminders/ui/HabitReminderPicker';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
-import { draftProblem, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
+import { draftProblem, habitOfDraft, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
 import { canMove, isIbadahByItself } from '../ibadah';
 import { amountWords, COUNT, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, whenOf, whenWords } from '../logic';
 import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
@@ -112,6 +114,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   const units = UNITS_OF[draft.kind];
   const sizes = sizesOf(draft.kind, draft.unit);
   const night = draft.kind === 'SLEEP' && draft.unit === 'MINUTES';
+  const glasses = inGlasses(draft);
   const step = night ? 15 : stepOf(draft.unit, draft.target);
   const choose = (unit: RoutineUnit) => unit !== draft.unit && set({ unit, target: draft.kind === 'SLEEP' && unit === 'MINUTES' ? 420 : draft.kind === 'FOOD' && unit === 'COUNT' ? 8 : FIRST_SIZE[unit] });
 
@@ -251,6 +254,11 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   error={problem?.field === 'word' ? problem.message : undefined}
                 />
               ) : null}
+              {glasses ? (
+                <Button size="sm" onPress={() => set(glasses)}>
+                  {`Count it as ${amountWords({ unit: 'COUNT', word: glasses.word }, glasses.target)}, easier to log`}
+                </Button>
+              ) : null}
               <GlideRow label="Common sizes" style={styles.chips}>
                 {sizes.map((n) => (
                   <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft, n)}>
@@ -312,6 +320,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
           onChange={(on) => set({ ibadah: on })}
         />
       )}
+
+      {!words || draft.kind === 'PRAYERS' ? null : <HabitReminderPicker habit={habitOfDraft(draft)} value={draft.remind ?? null} onChange={(remind) => set({ remind, remindChosen: true })} />}
 
       {editing && place && onMove ? (
         <CountRow label="Its place in your day" caption={place.words}>

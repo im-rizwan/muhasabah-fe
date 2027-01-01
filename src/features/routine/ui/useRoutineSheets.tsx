@@ -3,6 +3,10 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { RoutineItem, RoutinePart, RoutineSpot, RoutineVersion } from '@/api/routine';
 import { trackingSummaryApi, trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import type { CustomItem } from '@/api/lists';
+import { toast } from '@/components/ui/Toast';
+import { habitReminders } from '@/features/reminders/habits';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { setHabitReminder } from '@/features/reminders/shared';
 import { useOfflineMutation } from '@/sync';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
@@ -221,9 +225,19 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   }
 
   function open(next: ItemDraft) {
-    setDraft(next);
+    setDraft({ ...next, remind: reminderOf(next.id), remindChosen: true });
     if (flow.open) flow.swap('item');
     else flow.show('item');
+  }
+
+  const remindersOf = useReminderSettings((s) => s.userId);
+  const reminderOf = (id: string | null) => (id ? (habitReminders(useReminderSettings.getState().settings.habits)[resolve(id)] ?? null) : null);
+  /** Beside the item, and at once: it doesn't wait for tomorrow as a new size does. Answers with its Undo, or null when it is as it was. */
+  function saveReminder(id: string, reminder: ItemDraft['remind']): (() => void) | null {
+    const was = reminderOf(id);
+    if (!remindersOf || reminder === undefined || JSON.stringify(was) === JSON.stringify(reminder)) return null;
+    setHabitReminder(remindersOf, resolve(id), reminder);
+    return () => setHabitReminder(remindersOf, resolve(id), was);
   }
 
   function saveItem() {
@@ -239,6 +253,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
           onAction: () => {
             if (goalId) removeGoalM.mutate({ id: goalId }, { toast: null });
             removeM.mutate({ id: itemId, from: start }, { toast: null });
+            if (remindersOf) setHabitReminder(remindersOf, resolve(itemId), null);
             undoRef?.();
           },
         },
@@ -253,7 +268,11 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const wordsChanged = moved || countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
-    if (!wordsChanged && !planChanged) return;
+    const undoReminder = saveReminder(editing.id, draft.remind);
+    if (!wordsChanged && !planChanged) {
+      if (undoReminder) toast.show({ message: 'Changes saved', icon: 'check', action: 'Undo', onAction: undoReminder });
+      return;
+    }
     // One that is paused stays paused, at its new size; from tomorrow, so nothing done today is touched
     const paused = latestSpan(editing).endDate !== null;
     const from = paused ? tomorrow : changeFrom;
@@ -268,12 +287,13 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part, ...(moved ? { ibadah: before.ibadah ?? null } : null) }, { toast: null });
       if (planChanged) setPlan(planOf(before), { toast: null });
       ref.undo?.();
+      undoReminder?.();
     };
     const later = planChanged && !paused && from === tomorrow;
-    const toast = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
+    const saved = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
     // One toast for all of the writes, on the last of them
-    if (planChanged) setPlan(plan, { toast });
-    else updateItemM.mutate(words, { toast });
+    if (planChanged) setPlan(plan, { toast: saved });
+    else updateItemM.mutate(words, { toast: saved });
   }
 
   function saveIn(item: RoutineItem, v: RoutineVersion) {
@@ -288,7 +308,11 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const before = { id, name: item.name, refId: item.refId, part: item.part, ...(moved ? { ibadah: item.ibadah ?? null } : null) };
     const wordsChanged = only && (countsByName(draft) || JSON.stringify(words) !== JSON.stringify(before));
     const planChanged = typeof plan === 'object' && plan && was?.plan ? !samePlan(plan, planOf(draftOfItem(item, was.plan))) : plan !== wasPlan;
-    if (!wordsChanged && !planChanged) return;
+    const undoReminder = only ? saveReminder(item.id, draft.remind) : null;
+    if (!wordsChanged && !planChanged) {
+      if (undoReminder) toast.show({ message: 'Changes saved', icon: 'check', action: 'Undo', onAction: undoReminder });
+      return;
+    }
     const ref = wordsChanged ? fromDraft.refOf(draft) : null;
     if (ref) updateItemM.mutate({ ...words, refId: ref.refId }, { toast: planChanged ? null : { message: 'Changes saved', offline: 'Changes saved' } });
     if (!planChanged) return;
@@ -296,6 +320,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const undo = () => {
       if (wordsChanged) updateItemM.mutate(before, { toast: null });
       ref?.undo?.();
+      undoReminder?.();
       set(was?.plan ? planOf(draftOfItem(item, was.plan)) : wasPlan, { toast: null });
     };
     const message = inNow && from === tomorrow ? 'Saved. It starts tomorrow' : `Saved in ${v.name}`;

@@ -3,10 +3,13 @@ import { create } from 'zustand';
 import type { Slot } from '@/features/today/prayers';
 import type { Day } from '@/features/shared/dates';
 import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import { uuid } from '@/utils/uuid';
+import { reminderFrom, type HabitReminder } from './fit';
 
 /**
- * How someone wants to be reminded. Kept on this phone, by account: another
- * phone has its own, and the server never hears of it.
+ * How someone wants to be reminded. This is this phone's copy, by account: it
+ * is there with the app closed. The same is in the person's locked records, so
+ * that their other devices have it too (shared.ts); the server can't read it.
  */
 export interface ReminderSettings {
   on: boolean;
@@ -39,8 +42,8 @@ export interface ReminderSettings {
   /** After an answer, says what could come next. */
   talks: boolean;
   evening: { on: boolean; at: string };
-  /** Habits (routine item ids) with a time of their own, "HH:MM". The rest are in the evening. */
-  habits: Record<string, string>;
+  /** Habits (routine item ids) reminded of in a way of their own. The rest are asked about together. */
+  habits: Record<string, HabitReminder>;
   /** Things in the person's own lists (their ids), each with the times of its day. */
   own: Record<string, OwnReminder>;
   /** Nothing comes from `from` until `to`, except a habit at a time they chose themselves. */
@@ -51,6 +54,25 @@ export interface ReminderSettings {
   pausedUntil: Day | null;
   /** When reminders, or which of them come, last changed ("2026-12-22T16:27"): none from before it is shown after all. */
   since: string;
+
+  // Between this phone and the person's others
+  /** It has met what their other devices have: from then on a change goes both ways. */
+  joined?: boolean;
+  /** They want this phone to differ, so nothing goes either way. */
+  apart?: boolean;
+  /** When reminders were turned on or off here, in ms: what another device says of it holds if it is later. */
+  turnedAt?: number;
+  /** They were turned off here from another device, by its name. Said once. */
+  movedTo?: string;
+}
+
+/** What is about this phone alone. All the rest is the same on each of theirs. */
+const OF_THIS_PHONE = ['on', 'offered', 'told', 'hadCalls', 'since', 'joined', 'apart', 'turnedAt', 'movedTo'] as const;
+export type SharedSettings = Omit<ReminderSettings, (typeof OF_THIS_PHONE)[number]>;
+export function sharedOf(settings: ReminderSettings): SharedSettings {
+  const shared: Partial<ReminderSettings> = { ...settings };
+  for (const key of OF_THIS_PHONE) delete shared[key];
+  return shared as SharedSettings;
 }
 
 /** `at`: "HH:MM", as many as it is for in a day. `named`: its name may stand on the lock screen. */
@@ -101,11 +123,33 @@ export function settingsFrom(raw: string | undefined): ReminderSettings {
     // Settings added by a later version start at their usual value
     if (!raw) return DEFAULTS;
     const kept = JSON.parse(raw) as Partial<ReminderSettings>;
-    return { ...DEFAULTS, ...kept, ...(kept.calls && kept.told === undefined ? { hadCalls: true } : null) };
+    return { ...DEFAULTS, ...kept, habits: habitsFrom(kept.habits), ...(kept.calls && kept.told === undefined ? { hadCalls: true } : null) };
   } catch {
     return DEFAULTS;
   }
 }
+
+/** Before there were ways, a habit only had a time. */
+export const habitsFrom = (kept: Record<string, unknown> | undefined): ReminderSettings['habits'] =>
+  Object.fromEntries(Object.entries(kept ?? {}).flatMap(([id, one]) => {
+    const reminder = reminderFrom(one);
+    return reminder ? [[id, reminder] as const] : [];
+  }));
+
+/** What the person's other devices know this one by. It says nothing about the phone. */
+const PHONE = 'settings.~phone';
+export function phoneId(): string {
+  const known = store().getString(PHONE);
+  if (known) return known;
+  const made = uuid();
+  store().set(PHONE, made);
+  return made;
+}
+
+type Told = (userId: string, before: ReminderSettings, after: ReminderSettings) => void;
+let told: Told | null = null;
+/** Hears of every change made here (shared.ts). */
+export const whenChanged = (listener: Told): void => void (told = listener);
 
 interface SettingsState {
   userId: string | null;
@@ -129,7 +173,20 @@ export const useReminderSettings = create<SettingsState>((set, get) => ({
 
 /** A change for this account, on the screen or, after an answer on a reminder, without one. Whoever makes one knows the choice is there. */
 export function saveSettings(userId: string, next: Partial<ReminderSettings>): void {
-  const settings = { ...readSettings(userId), told: true, ...next, since: format(new Date(), "yyyy-MM-dd'T'HH:mm") };
+  const before = readSettings(userId);
+  const after = { ...before, told: true, ...next, ...(next.on === undefined ? null : { turnedAt: Date.now(), movedTo: undefined }) };
+  keep(userId, after);
+  told?.(userId, before, readSettings(userId));
+}
+
+/** What came from another device, or is only about how this one stands with them: nobody is told. `quiet`: nothing that comes is different. */
+export function takeSettings(userId: string, next: Partial<ReminderSettings>, { quiet = false } = {}): void {
+  const before = readSettings(userId);
+  keep(userId, { ...before, ...next }, quiet ? before.since : undefined);
+}
+
+function keep(userId: string, next: ReminderSettings, since = format(new Date(), "yyyy-MM-dd'T'HH:mm")): void {
+  const settings = { ...next, since };
   store().set(keyOf(userId), JSON.stringify(settings));
   if (useReminderSettings.getState().userId === userId) useReminderSettings.setState({ settings });
 }

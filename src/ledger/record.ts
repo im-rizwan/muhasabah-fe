@@ -350,6 +350,30 @@ export interface CalendarRecord {
   moved?: MovedRow[];
 }
 
+/**
+ * How the person wants to be reminded, on all of their devices: one record.
+ * What is in a choice is the app's to say (features/reminders), so a way of
+ * reminding that a newer app adds is kept by an older one.
+ */
+export interface RemindersRecord {
+  /** The level, quiet hours, the evening's time and so on: one thing together. */
+  how?: { changed: number } & Record<string, unknown>;
+  /** Those of one habit, or of one thing in a list, by its id. */
+  things?: RemindRow[];
+  phones?: PhoneRow[];
+}
+export interface RemindRow extends Dated {
+  habit?: Record<string, unknown>;
+  own?: Record<string, unknown>;
+}
+/** A phone that reminds them, or did. The id is made up there, and the name is only what kind it is. */
+export interface PhoneRow extends Dated {
+  name: string;
+  on: boolean;
+  /** About when it last made its reminders. */
+  seen: Day;
+}
+
 /** About the person. The email and the account itself stay with the server. */
 export interface ProfileRecord {
   changed: number;

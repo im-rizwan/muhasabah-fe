@@ -672,6 +672,21 @@ export const ownList = z.object({
 export type OwnList = z.infer<typeof ownList>;
 
 // ---------------------------------------------------------------------------
+// Reminders, as the person's devices share them
+// ---------------------------------------------------------------------------
+
+const chosen = z.record(z.string(), z.unknown());
+const remindRow = z.object({ id, reminder: chosen });
+export const sharedReminders = z.object({
+  /** null: nobody has chosen anything yet. What is in it, and in each reminder, is for features/reminders to read. */
+  how: chosen.nullable(),
+  habits: z.array(remindRow),
+  own: z.array(remindRow),
+  phones: z.array(z.object({ id: z.string(), name: z.string(), on: z.boolean(), seen: day, changed: z.number() })),
+});
+export type SharedReminders = z.infer<typeof sharedReminders>;
+
+// ---------------------------------------------------------------------------
 // Day summaries (Today)
 // ---------------------------------------------------------------------------
 

@@ -48,10 +48,10 @@ describe('the five levels', () => {
   it('are read back from the switches, and keep what is the person’s own', () => {
     for (const level of LEVEL_IDS) expect(levelOf({ ...ON, ...atLevel(level, ON) })).toBe(level);
     expect(levelOf(DEFAULTS)).toBe('steady');
-    const mine: ReminderSettings = { ...ON, calls: { ...ON.calls, FAJR: true }, habits: { q: '06:15' }, details: 'prayed', evening: { on: true, at: '20:00' } };
+    const mine: ReminderSettings = { ...ON, calls: { ...ON.calls, FAJR: true }, habits: { q: { way: 'TIMES', at: ['06:15'] } }, details: 'prayed', evening: { on: true, at: '20:00' } };
     const close = { ...mine, ...atLevel('close', mine) };
     expect(levelOf(close)).toBe('close');
-    expect(close).toMatchObject({ habits: { q: '06:15' }, details: 'prayed', evening: { at: '20:00' }, calls: { FAJR: true } });
+    expect(close).toMatchObject({ habits: { q: { way: 'TIMES', at: ['06:15'] } }, details: 'prayed', evening: { at: '20:00' }, calls: { FAJR: true } });
     expect(levelOf({ ...close, ending: true })).toBeNull();
   });
   it('go down one at a time with "Fewer", and stop at the fewest', () => {
