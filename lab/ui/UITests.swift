@@ -87,24 +87,13 @@ final class UITests: XCTestCase {
     }
     func reset() { if app.buttons["Undo"].exists { app.buttons["Undo"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.9) }; if left() != was || app.buttons["Back to today"].exists || abs(Double(bar.frame.minY) - y0) > 2 { _ = start() } }
     if FileManager.default.fileExists(atPath: "/tmp/lab/why") {
-      /// Held for .7 s and pulled up 100: with the thumb's own trembling up and down or along, told every 16.7 or 17.5 ms, and begun softly or at once
-      func up(_ dx: Double, _ dy: Double, _ step: Double, _ soft: Bool) -> [[Double]] {
-        var p: [[Double]] = [[0, 0, 0]], s: UInt64 = 9; func r() -> Double { s = s &* 6364136223846793005 &+ 1442695040888963407; return Double(s >> 40) / Double(1 << 24) * 2 - 1 }
-        var t = step; while t <= 700 { let q = t / 700; p.append([dx * r(), 4 * (1 - (1 - q) * (1 - q)) + dy * r(), t]); t += step }
-        while t <= 1100 { let q = (t - 700) / 400; p.append([dx * r() * 0.2, 4 - 100 * (soft ? q * q * (3 - 2 * q) : q), t]); t += step }; p.append([0, -96, 1240]); return p
-      }
-      for (name, pts) in [("as before", up(0, 0, 17.5, false)), ("each 16.7", up(0, 0, 16.7, false)), ("soft", up(0, 0, 17.5, true)), ("trembling up and down", up(0, 0.6, 17.5, false)), ("trembling along", up(0.6, 0, 17.5, false)), ("trembling both, soft", up(0.6, 0.6, 16.7, true)), ("the same again", up(0.6, 0.6, 16.7, true))] {
-        let e = play(15, pts); Thread.sleep(forTimeInterval: 0.8)
-        say("WHY \(name): \(left()) left, scrolled \(Int(Double(bar.frame.minY) - y0)) \(e)"); shut(); reset()
-      }
-      for way in ["", "again", "lock"] {
-        hand = way; _ = start(); var n = 0, m = 0, no: [String] = []
-        for (i, t) in all.enumerated() where t.kind != "tap" && i % 2 == 0 {
-          let k = t.kind == "up" ? open[i % open.count] : done[i % done.count]; _ = play(k, t.pts); Thread.sleep(forTimeInterval: 0.7); m += 1; shut()
-          let now = left(), moved = Int(Double(bar.frame.minY) - y0); if now == was + (t.kind == "up" ? -1 : 1) { n += 1 } else { no.append("\(t.kind) \(i) on \(names[k]): \(now) left, scrolled \(moved)") }
-          reset()
+      let log = { (t: String) in if !FileManager.default.fileExists(atPath: "/tmp/lab/shots/native.txt") { FileManager.default.createFile(atPath: "/tmp/lab/shots/native.txt", contents: nil) }; if let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/native.txt") { h.seekToEndOfFile(); h.write((t + "\n").data(using: .utf8)!); h.closeFile() } }
+      for way in ["", "lock"] {
+        hand = way; _ = start()
+        for i in [30, 32, 36, 38, 50, 76, 72] {
+          let t = all[i], k = t.kind == "up" ? open[i % open.count] : done[i % done.count]; log("=== \(way) \(i) \(t.kind)"); _ = play(k, t.pts); Thread.sleep(forTimeInterval: 0.7); shut()
+          let now = left(), moved = Int(Double(bar.frame.minY) - y0); say("WAY '\(way)' \(i) \(t.kind): \(now) left, scrolled \(moved)"); log("--- over: \(now) left, scrolled \(moved)"); reset()
         }
-        say("WAY '\(way)': \(n) of \(m). " + no.joined(separator: "; "))
       }
       hand = ""; return
     }
