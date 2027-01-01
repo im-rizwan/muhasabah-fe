@@ -1,0 +1,68 @@
+install old.apk Performing Streamed Install
+Success
+['versionCode=5', 'minSdk=24', 'targetSdk=36', 'versionName=1.4.0']
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+    GOT muhasabah:///?lab=more
+    DONE more
+server: {'vault': True, 'deleted': False, 'records': 0, 'asked': 17}
+    GOT muhasabah:///?lab=again
+    AT signedOut
+    AT answered
+    AT started
+    BEFORE locked
+    DONE again
+    GOT muhasabah:///?lab=key
+    KEY {"standing":"open","apart":{"due":"2027-01-06T10:00:00.000Z"},"codeMark":null,"code":false,"hasKey":false,"waiting":2,"failed":false}
+    DONE key
+    GOT muhasabah:///?lab=snap
+    SNAP 5 pieces 2 waiting
+    DONE snap
+  snap again-before {'GET /users/profile': 18, 'GET /prayer-times/config': 'FAILED ApiError: Prayer times not configured. Please enable prayer times with location access.', 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 5, 'GET /own/lists': 0, 'GET /quran/kept': 3, 'GET /routine/items': 1, 'GET /routine/goals': 0, 'GET /routine/calendar': 3, 'GET /tracking/summary': 16, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 14, 'reminders': 21, 'pause': 9, 'key': 6, 'status': 'signedIn'}
+install new.apk Performing Streamed Install
+Success
+['versionCode=6', 'minSdk=24', 'targetSdk=36', 'versionName=1.5.0']
+    GOT muhasabah:///?lab=snap
+    SNAP 5 pieces 2 waiting
+    DONE snap
+  snap again-offline {'GET /users/profile': 18, 'GET /prayer-times/config': 'FAILED ApiError: Prayer times not configured. Please enable prayer times with location access.', 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 5, 'GET /own/lists': 0, 'GET /quran/kept': 3, 'GET /routine/items': 1, 'GET /routine/goals': 0, 'GET /routine/calendar': 4, 'GET /tracking/summary': 16, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 14, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== started again, without the internet 1 DIFFER
+    new /GET /routine/calendar/beside: null
+    GONE /pause/openFor: 5
+    GOT muhasabah:///?lab=snap
+    SNAP 5 pieces 2 waiting
+    DONE snap
+  snap again-online {'GET /users/profile': 18, 'GET /prayer-times/config': 'FAILED ApiError: Prayer times not configured. Please enable prayer times with location access.', 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 5, 'GET /own/lists': 0, 'GET /quran/kept': 3, 'GET /routine/items': 1, 'GET /routine/goals': 0, 'GET /routine/calendar': 4, 'GET /tracking/summary': 16, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 14, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== started again, with the server as it is live 1 DIFFER
+    new /GET /routine/calendar/beside: null
+    GONE /pause/openFor: 5
+    GOT muhasabah:///?lab=key
+    KEY {"standing":"open","apart":{"due":"2027-01-06T10:00:00.000Z","why":"server"},"codeMark":null,"code":false,"hasKey":false,"waiting":2,"failed":false}
+    DONE key
+server: {'vault': True, 'deleted': False, 'records': 0, 'asked': 35} {'beside': 0, 'records': []}
+['Friday 1 January · 23 Rajab', 'Good morning', 'Your profile and settings', 'L', 'Your earlier entries are erased on 6 January. Get them back', 'Your earlier entries are erased on 6 January', 'Get them back', 'Close “Your earlier entries are erased on 6 January”', '4 left', '4', 'left', 'Options for qznewhabit', 'qznewhabit', 'When you’re ready', 'Task, add one', 'Task', 'More ways to use the bar', 'Your day, qznewhabit, When you’re ready. 4 left', 'Maghrib', 'Dhuhr', 'Isha', 'Fajr', 'Asr', 'Salah today', 'Qibla', 'Qibla', 'Fajr: Prayed', 'Fajr, , Prayed', 'Fajr', 'الفجر', 'Prayed', 'Dhuhr: Prayed', 'Dhuhr, , Prayed', 'Dhuhr', 'الظهر', 'Prayed', 'Asr: Log when ready', 'Asr, , Log when ready', 'Asr', 'العصر', 'Log when ready', 'Maghrib: Log when ready', 'Maghrib, , Log when ready', 'Maghrib', 'المغرب', 'Log when ready', 'Isha: Log when ready', 'Isha, , Log when ready', 'Isha', 'العشاء', 'Log when ready', 'Quran', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm']
+['Settings', 'Close settings', 'lab@example.org, Edit your profile', '?', 'lab@example.org', 'Edit your profile', 'Prayer times, Not set up yet', 'Prayer times', 'Not set up yet', 'Reminders, Off', 'Reminders', 'Off', 'Screen time, How long you use your phone', 'Screen time', 'How long you use your phone', 'Choices when you log, Places you pray, dhikr, fasts, food and more', 'Choices when you log', 'Places you pray, dhikr, fasts, food and more', 'Account, Email, password and devices', 'Account', 'Email, password and devices', 'Add a device, As soon as you have your new code here', 'Add a device', 'As soon as you have your new code here', 'Your privacy, Only you can read what you log', 'Your privacy', 'Only you can read what you log', 'Recovery code, Your earlier entries are erased on 6 January', 'Recovery code', 'Your earlier entries are erased on 6 January', 'Connection, Syncing your entries', 'Connection', 'Syncing your entries']
+['Back to Settings', 'Settings', 'Recovery code', 'You started again on this device, and don’t have a new code yet. Until you do, what you log stays on this device alone.', 'Your new code is on its way', 'Our server can’t make it yet. It’s here as soon as it can. That is on 6 January at the latest.', 'Your earlier entries are erased on 6 January', 'Until then you can stop it on a phone or browser that has them, or open them here.', 'Get them back', 'Get them back', 'If you also asked to delete your account, everything you’ve logged since goes with it that day.']
+['Back', 'Back', 'Add a device', 'You started again on this phone. It can let another device in as soon as it has your new code.', 'Your new code is on its way', 'Our server can’t make it yet. It’s here as soon as it can. That is on 6 January at the latest.']
+== the newer server
+    GOT muhasabah:///?lab=key
+    KEY {"standing":"open","apart":{"due":"2027-01-06T10:00:00.000Z","own":true},"codeMark":"unseen","code":false,"hasKey":true,"waiting":0,"failed":false}
+    DONE key
+server: {'vault': True, 'deleted': False, 'records': 0, 'asked': 53} {'beside': 1, 'records': [0]}
+    GOT muhasabah:///?lab=snap
+    SNAP 5 pieces 0 waiting
+    DONE snap
+  snap again-newer {'GET /users/profile': 18, 'GET /prayer-times/config': 'FAILED ApiError: Prayer times not configured. Please enable prayer times with location access.', 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 5, 'GET /own/lists': 0, 'GET /quran/kept': 3, 'GET /routine/items': 1, 'GET /routine/goals': 0, 'GET /routine/calendar': 4, 'GET /tracking/summary': 16, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 14, 'reminders': 22, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== started again, with the newer server 3 DIFFER
+    new /GET /routine/calendar/beside: null
+    new /reminders/joined: true
+    GONE /pause/openFor: 5
+    CHANGED /key/hasKey: false now true
+    CHANGED /key/codeMark: null now "unseen"
+['Friday 1 January · 23 Rajab', 'Good morning', 'Your profile and settings', 'L', 'If you ever lose this phone. One code opens your entries on a new one. Save it now', 'If you ever lose this phone', 'One code opens your entries on a new one. Save it now', 'Close “If you ever lose this phone”', '4 left', '4', 'left', 'Options for qznewhabit', 'qznewhabit', 'When you’re ready', 'Task, add one', 'Task', 'More ways to use the bar', 'Your day, qznewhabit, When you’re ready. 4 left', 'Maghrib', 'Dhuhr', 'Isha', 'Fajr', 'Asr', 'Salah today', 'Qibla', 'Qibla', 'Fajr: Prayed', 'Fajr, , Prayed', 'Fajr', 'الفجر', 'Prayed', 'Dhuhr: Prayed', 'Dhuhr, , Prayed', 'Dhuhr', 'الظهر', 'Prayed', 'Asr: Log when ready', 'Asr, , Log when ready', 'Asr', 'العصر', 'Log when ready', 'Maghrib: Log when ready', 'Maghrib, , Log when ready', 'Maghrib', 'المغرب', 'Log when ready', 'Isha: Log when ready', 'Isha, , Log when ready', 'Isha', 'العشاء', 'Log when ready', 'Quran', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm']
+['Back to Settings', 'Settings', 'Recovery code', 'It opens your entries on a new device if this phone is lost or broken. You don’t have one yet, and nobody else can open them for you.', 'Show my code', 'Show my code', 'Your earlier entries are erased on 6 January', 'Until then you can stop it on a phone or browser that has them, or open them here.', 'Get them back', 'Get them back', 'If you also asked to delete your account, everything you’ve logged since goes with it that day.', 'Your new code opens this version of Muhasabah and newer ones. Earlier versions know it from 6 January on.', 'Add a device', 'Add a device', 'Scan the code that your other phone or the browser shows. Or get one here to type there.', 'Someone may have seen it, Or a phone was lost: lock everything with a new key', 'Someone may have seen it', 'Or a phone was lost: lock everything with a new key']
+['Back', 'Back', 'Add a device', 'Open Muhasabah in the browser or on your other phone, and press “Sign in with your phone” there. Then scan the code it shows.', 'Only scan a screen of your own that’s in front of you. Never a code that someone sent you, or that a website asks you to scan.', 'Your phone may ask about pictures and video. Muhasabah only reads the code, and keeps no picture.', 'Get a code to type instead', 'Get a code to type instead', 'Works once, for ten minutes. You type it on the other device after signing in there.', 'Scan the code', 'Scan the code']
+closed by itself: 0
