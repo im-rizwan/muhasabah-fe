@@ -1,0 +1,73 @@
+shot top
+shot day-0
+shot day-1
+shot day-2
+shot day-3
+SMALL ['Goals 121x38', 'More ways to use the bar 36x36', 'Read on, Al-Kahf, verse 10 98x44', 'Routine 4 121x38', 'Task, add one 88x44', 'Tasks 3 120x38']
+== PASS Task stands beside the name
+shot task-sheet
+shot task-typed
+shot task-added
+== PASS the new task is under Tasks (Istighfar, 100 of 300 times | Fast: Not yet | Fast | Fast | Before I sleep: Not yet, 4 adhkar | 1 done | 1 done | Before I sleep, 4 adhkar · Evening | Before I sleep | 4 adhkar · Evening | Quran | Al-Kahf | الكهف | You stopped at verse 10 · 10 verses today | Read on, Al-Kahf, verse 10 | Read on | Qu)
+shot task-there
+== PASS the tabs are reached
+shot routine
+== PASS Routine shows its things (Al-Kahf | الكهف | You stopped at verse 10 · 10 verses today | Read on, Al-Kahf, verse 10 | Read on | Quran: 1 of 2 pages | Quran, 1 of 2 pages | Quran | 1 of 2 pages | Surahs | Surahs | Bookmarks | Bookmarks | Log reading | Log reading | What to look at | Routine 4 | Routine 4 | Tasks 3 | Tasks 3 | )
+shot goals
+== PASS Goals has the intentions
+shot hold
+== PASS holding one opens over Today
+== PASS Beyond the five stands under the prayers
+shot beyond
+[('Before I sleep: Not yet, 4 adhkar', 137, 1934, [74, 1871, 200, 1997]), ('Before I sleep, 4 adhkar · Evening', 612, 1934, [200, 1857, 1025, 2012]), ('Before I sleep', 569, 1910, [218, 1879, 920, 1942])]
+shot beyond-ticked
+== PASS ticked in place (Options for Asr | Now · Not logged yet | Task, add one | Task | Your day, Asr, Now · Not logged yet. 13 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Ibadah today | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:33 PM, Log when ready | Dhuhr | الظهر | Log when ready | 12:33 PM | Asr: Now, until 6:04 PM )
+shot reader
+== PASS Read on opens the Quran (Back | Al-Kahf, Page 294 · Juz 15 | Al-Kahf | Page 294 · Juz 15 | How it looks | ⁠¹ | Al-Kahf, verse 10 | 18:10 | More for verse 10 | إِذۡ أَوَى ٱلۡفِتۡيَةُ إِلَى ٱلۡكَهۡفِ فَقَالُواْ رَبَّنَآ ءَاتِن)
+shot yesterday
+== PASS the page is yesterday’s (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Options for No phone before Fajr | No phone before Fajr | When you’re ready | More ways to use the bar | Your day, No phone before Fajr, When you’re ready | Maghrib | Dhuhr | Isha | Fajr | Asr | Yesterday | Sunday 13 December · 4 Rajab | Back to today | Back to today | Ibadah )
+shot yesterday-0
+shot yesterday-1
+shot yesterday-2
+== PASS nothing of today on it (Maghrib: Prayed · Masjid | Maghrib, 6:00 PM, Prayed · Masjid | Prayed · Masjid | Isha: Prayed later · Home | Isha, 7:18 PM, Prayed later · Home | Isha | العشاء | Prayed later · Home | 7:18 PM | Beyond the five | 1 of 3 done | Morning adhkar: Done | Morning adhkar, Morning | Morning adhkar | Morning | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Before I sleep: Not yet, 4 adhkar | Before I sleep, 4 adhkar · Evening | Before I sleep | 4 adhkar · Evenin)
+shot yesterday-rows
+== PASS and back (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Options for Asr | Asr | Now · Not logged yet | Task, add one | Task | )
+== PASS after a glance it is still yesterday
+== PASS after a minute away it is today (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Options for Asr | Asr | Now · Not logged yet | Task, add one | Task | )
+shot again
+shot screen-invite
+== PASS before it is allowed: what it can do, and no figure (What to look at | Routine 4 | Routine 4 | Tasks 3 | Tasks 3 | Goals | Goals | Call my mother: To do | Call my mother, Be gentle at home · High | Call my mother | Be gentle at home · High | Post the parcel to Hyderabad: To do | Post the parcel to Hyderabad, From yesterday | Post the parcel to Hyderab)
+shot screen-used
+== PASS allowed: how long so far (What to look at | Routine 4 | Routine 4 | Tasks 3 | Tasks 3 | Goals | Goals | Call my mother: To do | Call my mother, Be gentle at home · High | Call my mother | Be gentle at home · High | Post the parcel to Hyderabad: To do | Post the parcel to Hyderabad, From yesterday | Post the parcel to Hyderabad | From yesterday | Read with the children: Doing | 1 done | 1 done | Read with the children, Doin)
+shot screen-ways
+== PASS taken off, and back with Undo
+shot screen-off
+== PASS taken off
+shot foot
+== PASS the last row stands clear of the bar
+shot log
+== PASS Log something opens
+shot new-0
+shot new-1
+shot new-2
+shot full-0
+shot full-1
+shot full-2
+shot full-3
+shot day-0
+shot day-1
+shot day-2
+shot day-3
+shot day-4
+shot day-5
+shot yesterday-0
+shot yesterday-1
+shot yesterday-2
+shot yesterday-3
+shot yesterday-4
+shot evening-0
+shot evening-1
+shot evening-2
+shot evening-3
+== PASS nothing crashed
+== PASS no errors from the app’s code
