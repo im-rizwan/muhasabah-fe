@@ -5,8 +5,9 @@ import { today } from '@/features/shared/dates';
 import { native, type PauseStatus, type UseDay } from '../../../modules/pause';
 import { apple, shortcut } from '../../../modules/pause/iphone';
 import { troubleOf } from './health';
-import { canPause, DAYS } from './phone';
-import type { PauseSettings } from './settings';
+import { canPause, DAYS, useCanPause } from './phone';
+import { usePauseSettings, type PauseSettings } from './settings';
+import { goesOn } from './shortcut';
 import { decidedNot } from './usage';
 
 /**
@@ -23,7 +24,7 @@ export type PhoneToday =
 
 const INVITE: PhoneToday = { kind: 'invite' };
 
-async function ask(): Promise<PhoneToday> {
+async function ask(): Promise<PhoneToday | null> {
   if (native) {
     const status = await native.status();
     if (!status.use) return INVITE;
@@ -31,25 +32,28 @@ async function ask(): Promise<PhoneToday> {
   }
   if (apple) {
     const status = await apple.status();
-    return status.allowed && status.chosen ? { kind: 'asks', not: decidedNot(status.turnedBack, today()) } : INVITE;
+    if (status.allowed && status.chosen.length) return { kind: 'asks', not: decidedNot(status.turnedBack, today()) };
   }
-  const status = await shortcut?.shortcutStatus();
-  return status?.ran ? { kind: 'asks', not: decidedNot(status.turnedBack, today()) } : INVITE;
+  // An automation of theirs from before goes on until they choose in Apple's list. Nobody is led to make one
+  const older = goesOn(usePauseSettings.getState().settings) ? await shortcut?.shortcutStatus() : null;
+  if (older?.ran) return { kind: 'asks', not: decidedNot(older.turnedBack, today()) };
+  return canPause ? INVITE : null;
 }
 
 /** Asked on every return to the page. Null until the phone answered, and where there is no screen time. */
 export function usePhoneToday(): PhoneToday | null {
   const [phone, setPhone] = useState<PhoneToday | null>(null);
   const [asked, setAsked] = useState(0);
+  const has = useCanPause();
   const again = useCallback(() => setAsked((n) => n + 1), []);
   useFocusEffect(again);
   useEffect(() => {
-    if (!canPause) return undefined;
+    if (!has) return undefined;
     const sub = AppState.addEventListener('change', (state) => state === 'active' && again());
     return () => sub.remove();
-  }, [again]);
+  }, [again, has]);
   useEffect(() => {
-    if (!canPause || !asked) return undefined;
+    if (!has || !asked) return undefined;
     let here = true;
     void ask().then(
       (next) => here && setPhone(next),
@@ -59,8 +63,8 @@ export function usePhoneToday(): PhoneToday | null {
     return () => {
       here = false;
     };
-  }, [asked]);
-  return phone;
+  }, [asked, has]);
+  return has ? phone : null;
 }
 
 export interface Said {

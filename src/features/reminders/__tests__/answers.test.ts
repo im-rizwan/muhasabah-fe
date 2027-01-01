@@ -249,3 +249,45 @@ describe('the details a reminder asks for', () => {
     expect(levelOf(readSettings(ME))).toBe('close');
   });
 });
+
+describe('some of a day’s amount', () => {
+  const WATER: RoutineItem = { ...QURAN, id: 'w', kind: 'FOOD', name: 'Drink water', spans: [{ ...QURAN.spans[0]!, unit: 'COUNT', target: 8, word: 'glasses' }] };
+  const glass = (action: ActionId, nth = 0, over: Partial<Tap> = {}) =>
+    press({ action, about: [`${DAY}/habit/w/nudge/${nth}`], data: { kind: 'part', date: DAY, item: { id: 'w', kind: 'FOOD', unit: 'COUNT', target: 8, steps: [], logged: 0 }, rest: true }, ...over });
+  beforeEach(() => memory.setBasis(ME, basis({ routine: [WATER] })));
+
+  it('adds each press to the last one, with the app closed all day', async () => {
+    glass('add:1');
+    await takeAnswers(ME);
+    glass('add:2', 1);
+    await takeAnswers(ME);
+    expect(waiting().map((w) => w.vars)).toMatchObject([{ itemId: 'w', amount: 1, raise: true }, { itemId: 'w', amount: 3, raise: true }]);
+    // The next plan knows it too
+    expect(memory.basis(ME)!.today!.routine).toEqual([{ itemId: 'w', date: DAY, amount: 3, unit: 'COUNT', steps: [] }]);
+  });
+
+  it('adds to what was logged in the app, and Undo takes back only its own', async () => {
+    memory.setBasis(ME, basis({ routine: [WATER], today: day({ routine: [{ itemId: 'w', date: DAY, amount: 4, unit: 'COUNT', steps: [] }] }) }));
+    const first = glass('add:1');
+    glass('add:2', 1);
+    press({ action: 'undo', of: first.id, about: first.about });
+    await takeAnswers(ME);
+    expect(waiting().map((w) => w.vars.amount)).toEqual([5, 7, 6]);
+  });
+
+  it('is counted once, however often the phone hands it over', async () => {
+    glass('add:1');
+    mockTaps.stopBeforeAck = true;
+    await expect(takeAnswers(ME)).rejects.toThrow();
+    mockTaps.stopBeforeAck = false;
+    await takeAnswers(ME);
+    expect(waiting()).toHaveLength(1);
+  });
+
+  it('"Enough today" is about all of the day’s', async () => {
+    glass('skip');
+    await takeAnswers(ME);
+    expect(memory.skipped(ME, '2000-01-01')).toContain(`${DAY}/habit/w`);
+    expect(waiting()).toEqual([]);
+  });
+});

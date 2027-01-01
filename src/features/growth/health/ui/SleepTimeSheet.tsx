@@ -90,7 +90,7 @@ export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoo
           </Chip>
         ))}
         {onOtherDay ? (
-          <Chip icon="today" selected={false} onChange={onOtherDay}>
+          <Chip icon="today" opens selected={false} onChange={onOtherDay}>
             Another day
           </Chip>
         ) : null}

@@ -40,6 +40,8 @@ export type TapData =
   /** Where the prayer just logged was prayed. The tap's `of` is the answer that logged it, its action `at:` and the place's id. */
   | { kind: 'place'; date: Day; slot: Slot; places: Place[] }
   | { kind: 'habits'; date: Day; items: HabitTap[] }
+  /** Some of a day's amount, `add:` how much. `rest`: "Enough today" is about all of the day's. */
+  | { kind: 'part'; date: Day; item: HabitTap; rest: boolean }
   | { kind: 'own'; date: Day; items: OwnTap[] }
   /** How many reminders come. */
   | { kind: 'level' }
@@ -62,7 +64,7 @@ export interface HabitTap {
   logged: number;
 }
 
-export type ActionId = 'prayed' | 'later' | 'madeup' | 'jumuah' | 'dhuhr' | 'all' | 'one' | 'notyet' | 'done' | 'alldone' | 'skip' | 'open' | 'keep' | 'fewer' | `at:${string}`;
+export type ActionId = 'prayed' | 'later' | 'madeup' | 'jumuah' | 'dhuhr' | 'all' | 'one' | 'notyet' | 'done' | 'alldone' | 'skip' | 'open' | 'keep' | 'fewer' | `at:${string}` | `add:${number}`;
 
 export interface Said {
   title: string;
@@ -134,6 +136,8 @@ export interface NativePlan {
 
 export const prayerKey = (date: Day, slot: Slot) => `${date}/${slot}`;
 export const habitKey = (date: Day, id: string) => `${date}/habit/${id}`;
+/** One of several about a habit on a day, from 0. */
+export const nudgeKey = (date: Day, id: string, nth: number) => `${habitKey(date, id)}/nudge/${nth}`;
 
 // ── What it is worked out from ────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+import { midMonth } from '@/features/shared/__testutils__/mid-month';
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -199,7 +200,7 @@ it('says what to do next from the routine, and does it from here', async () => {
   expect(screen.getByText('Done on 2 of 14 days. 1 page instead of 2 pages may be easier to keep.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /^Make “Read” lighter/ }));
   expect(await screen.findByText('Save changes', {}, { timeout: 2000 })).toBeTruthy();
-  jest.useRealTimers();
+  midMonth();
 });
 
 it('lists the milestones reached in the range', async () => {

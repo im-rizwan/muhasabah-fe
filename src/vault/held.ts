@@ -20,6 +20,14 @@ export interface Held<Key = unknown> {
   recoveryWrap: string;
   /** The account key before this one, locked with this one, for the same reason. */
   previousWrap?: string;
+  /**
+   * The vault stands beside the account's own, which waits to be erased: they
+   * started again without their key. Requests name it. Gone once it has taken
+   * the other's place.
+   */
+  beside?: true;
+  /** The earlier vault was opened again, and this one stood beside it. It goes once everything it had is in this one. */
+  left?: { vaultId: string; writeToken: string };
   /** Made here, and not confirmed by the server yet: it may turn out that another device was first. */
   waiting?: true;
   /** A phone's: the account key, and those of lower numbers until `sure`. The recovery code is never kept: a new one can be made. */

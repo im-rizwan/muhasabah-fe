@@ -4,7 +4,7 @@ import { http, __setAdapterForTests } from '../client';
 import { mayBeSent, untilSeen } from '../quiet';
 
 let mockQuiet = true;
-jest.mock('../../../modules/pause/iphone', () => ({ apple: null, UsualDay: null, shortcut: { isQuiet: () => mockQuiet, addListener: jest.fn() } }));
+jest.mock('../../../modules/pause/iphone', () => ({ apple: null, shortcut: { isQuiet: () => mockQuiet, addListener: jest.fn() } }));
 const { shortcut } = jest.requireMock<{ shortcut: { addListener: jest.Mock } }>('../../../modules/pause/iphone');
 const seen = () => shortcut.addListener.mock.calls[0][1]();
 

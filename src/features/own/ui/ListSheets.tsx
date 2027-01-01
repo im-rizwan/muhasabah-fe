@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { OwnItem, OwnList } from '@/api/own';
 import { Button } from '@/components/ui/Button';
+import { GlideRow, useGlideSpot } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
@@ -13,6 +14,7 @@ import { ariaChecked } from '@/components/web/aria';
 import { Mover } from '@/features/routine/ui/ItemSheet';
 import { ChipGroup, CountRow, SheetLead } from '@/features/shared/FormParts';
 import { makeStyles, size as sizes } from '@/theme';
+import { haptics } from '@/utils/haptics';
 import { cleanName, EMPTY, iconLabel, ICONS, kindOf, LIST_NAME_MAX, PLACES, startingFor, type ItemDraft, type Starting } from '../logic';
 
 /** A list as its sheet holds it. */
@@ -132,16 +134,11 @@ export function ListSheet({ visible, draft, onDraft, savedName, taken, away, onB
 
       <View style={styles.group}>
         <SectionTitle flush>Its icon</SectionTitle>
-        <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel="Its icon">
-          {ICONS.map((icon) => {
-            const on = draft.icon === icon;
-            return (
-              <Pressable key={icon} accessibilityRole="radio" accessibilityLabel={iconLabel(icon)} accessibilityState={{ checked: on }} {...ariaChecked(on)} onPress={() => set({ icon })} style={[styles.icon, on && styles.iconOn]}>
-                <Icon name={icon} size={sizes.iconMd} color={on ? 'accentInk' : 'inkMuted'} />
-              </Pressable>
-            );
-          })}
-        </View>
+        <GlideRow label="Its icon" style={styles.icons}>
+          {ICONS.map((icon) => (
+            <IconChoice key={icon} icon={icon} on={draft.icon === icon} onChoose={() => set({ icon })} />
+          ))}
+        </GlideRow>
       </View>
 
       {editing && place && place.of > 1 && onMove ? (
@@ -216,6 +213,31 @@ export const draftOfStarting = (s: Starting, today: string): ListDraft => ({
   offered: s.items.map((item) => ({ on: true, item: item.when?.every ? { ...item, when: { ...item.when, every: { ...item.when.every, from: today } } } : item })),
 });
 export const draftOfList = (l: OwnList, icon: IconName): ListDraft => ({ id: l.id, name: l.name, icon, place: l.place, offered: [] });
+
+/** One of the icons a list can have. */
+function IconChoice({ icon, on, onChoose }: { icon: IconName; on: boolean; onChoose: () => void }) {
+  const styles = useStyles();
+  const spot = useGlideSpot(on, onChoose);
+  const lit = spot.over || (on && !spot.passed);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={iconLabel(icon)}
+      accessibilityState={{ checked: on }}
+      {...ariaChecked(on)}
+      onLayout={spot.onLayout}
+      onPress={() =>
+        spot.press(() => {
+          if (!on) haptics.land();
+          onChoose();
+        })
+      }
+      style={[styles.icon, lit && styles.iconOn]}
+    >
+      <Icon name={icon} size={sizes.iconMd} color={lit ? 'accentInk' : 'inkMuted'} />
+    </Pressable>
+  );
+}
 
 const useStyles = makeStyles((t) => ({
   group: { gap: t.space[2], alignItems: 'stretch' },

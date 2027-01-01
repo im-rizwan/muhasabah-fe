@@ -251,7 +251,7 @@ export function FitrahSheet({ visible, draft, onDraft, practices, onAdd, onChoos
         <Actions editing={editing} canSave={draft.practices.length > 0} saveLabel={fitrahSaveLabel(draft.practices.length)} onSave={onSave} onClear={onClear} />
       }
     >
-      <ChipGroup heading="What you did · pick all that apply">
+      <ChipGroup several heading="What you did · pick all that apply">
         {practices.map((p) => (
           <Chip key={p.id} selected={chosen.has(p.id)} onChange={() => toggle(p)}>
             {p.name}
