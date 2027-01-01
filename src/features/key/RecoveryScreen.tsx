@@ -16,10 +16,10 @@ import { Unused } from '@/vault/door';
 import { CodeCard, handOver } from './CodeCard';
 import { CodeField } from './CodeField';
 import { ADD_DEVICE_HREF } from './home';
-import { ApartNotice, KeyNeedNotice, useAskUnseen } from './KeyNeed';
+import { ApartNotice, KeyNeedNotice, NoCodeYet, useAskUnseen } from './KeyNeed';
 import { RemovalNotice } from './RemovalSheet';
 import { useConfirmed } from './useConfirmed';
-import { records, WHY } from './words';
+import { dayOf, records, WHY } from './words';
 
 type Shown = { code: string; key: boolean } | null;
 /** What they're about to do, explained first. */
@@ -61,11 +61,11 @@ export function RecoveryScreen() {
 
   if (first) return <FirstCode code={first} />;
   if (shown) return <NewCode code={shown.code} newKey={shown.key} onDone={() => setShown(null)} />;
-  if (apart) {
+  if (apart && !apart.own) {
     return (
-      <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Recovery code" body="You started again on this device. What you log stays here for now.">
-        <ApartNotice due={apart.due} />
-        {apart.due === null ? null : <Text color="inkMuted">If you also asked to delete your account, everything you’ve logged since goes with it that day.</Text>}
+      <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Recovery code" body="You started again on this device, and don’t have a new code yet. Until you do, what you log stays on this device alone.">
+        <NoCodeYet />
+        <Earlier due={apart.due} />
       </SettingsScreen>
     );
   }
@@ -111,6 +111,8 @@ export function RecoveryScreen() {
           <ListRow icon="check" title={codeKept ? 'Check your code again' : 'Check that you still have it'} subtitle={codeKept ? 'You have typed it before' : 'Type it once, so you know that it works'} chevron onPress={() => setChecking(true)} />
         </ListGroup>
         )}
+        {apart ? <Earlier due={apart.due} /> : null}
+        {apart ? <Text color="inkMuted">Your new code opens this version of Muhasabah and newer ones. {apart.due ? `Earlier versions know it from ${dayOf(apart.due)} on.` : 'Update the app on your other devices first.'}</Text> : null}
         {hasKey ? (
           <ListGroup footer="Scan the code that your other phone or the browser shows. Or get one here to type there.">
             <ListRow icon="phone" title="Add a device" chevron onPress={() => router.push(ADD_DEVICE_HREF)} />
@@ -175,6 +177,16 @@ export function RecoveryScreen() {
         <Text color="inkMuted">Going on without {lacking?.count === 1 ? 'it' : 'them'} is for good.</Text>
       </Sheet>
       {confirmed.sheet}
+    </>
+  );
+}
+
+/** What becomes of the entries from before they started again. */
+function Earlier({ due }: { due: string | null | undefined }) {
+  return (
+    <>
+      <ApartNotice due={due} />
+      {due === null ? null : <Text color="inkMuted">If you also asked to delete your account, everything you’ve logged since goes with it that day.</Text>}
     </>
   );
 }

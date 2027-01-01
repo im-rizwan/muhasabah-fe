@@ -5,7 +5,7 @@ import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { beforeQuiet, clearAt, DAY, GONE_AT, goodbyeFor, habitKey, hopeFor, isQuiet, keptFor, TODAY_URL, wallClock, WAY_BACK_URL, type DayPlan, type HabitTap, type PlanItem, type Step, type TapData } from './item';
 import type { Rank } from './levels';
 import {
-  ALL_DONE, askHabit, askHowMany, askLaterToday, BUTTON, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, GOOD_NIGHT, goodNight, greet, GREETING, HOPE, logged, NOW, room, smallTonight, stillOpen,
+  ALL_DONE, askHabit, askHowMany, askLaterToday, BUTTON, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, GOOD_NIGHT, goodNight, greet, GREETING, HOPE, logged, NOW, room, smallTonight, stillOpen, toAvoid,
 } from './words';
 
 /** Every reminder about the day itself: good morning, the routine through the day, the evening and good night. */
@@ -29,7 +29,7 @@ const BACK_AFTER = 75;
 const MOST_COME_BACK = 2;
 const LATE_AFTER = 45;
 
-const habitTap = ({ item, credit }: DayItem): HabitTap => ({
+export const habitTap = ({ item, credit }: DayItem): HabitTap => ({
   id: item.id,
   kind: item.kind,
   unit: credit.span.unit,
@@ -56,10 +56,10 @@ export function openStep({ day, input }: DayPlan, open: readonly DayItem[]): Ste
   const only = open.length === 1 ? open[0]! : null;
   if (!open.length) return null;
   const asks = { about: open.map((r) => habitKey(day, r.item.id)), data: tapsOf(day, open) };
-  if (only) return { ...asks, ...say(askHabit(only)), actions: [DONE, NOT_TODAY], said: { done: discreet ? 'Saved' : logged(only.item.name) } };
+  if (only) return { ...asks, ...say(askHabit(only)), actions: [toAvoid(only) && !discreet ? { ...DONE, title: BUTTON.keptTo } : DONE, NOT_TODAY], said: { done: discreet ? 'Saved' : logged(only.item.name) } };
   return {
     ...asks,
-    ...say(stillOpen(open.map((r) => r.item.name))),
+    ...say(stillOpen(open.filter((r) => !toAvoid(r)).map((r) => r.item.name), open.filter(toAvoid).map((r) => r.item.name))),
     // Discreet, "All done" would tick things nobody named: the app shows which
     actions: discreet ? [OPEN] : [{ id: 'alldone', title: BUTTON.allDone }, OPEN],
     said: { alldone: 'All logged' },
@@ -91,7 +91,9 @@ export function eveningItems(at: number, open: readonly DayItem[], complete: boo
 }
 
 /** Once more, for what is left. */
-export function lateItem(evening: number, open: readonly DayItem[], plan: DayPlan): PlanItem | null {
+export function lateItem(evening: number, all: readonly DayItem[], plan: DayPlan): PlanItem | null {
+  // "Even a little" means nothing of what they stay away from
+  const open = all.filter((r) => !toAvoid(r));
   const { day, input, rank, taken } = plan;
   const step = openStep(plan, open);
   const at = clearAt(evening + LATE_AFTER, taken, input.settings.quiet, APART[rank]);
@@ -115,7 +117,7 @@ export function lateItem(evening: number, open: readonly DayItem[], plan: DayPla
 // ── The routine ───────────────────────────────────────────────────────────────
 
 /** A question about one thing from the routine, and once more an hour after "In an hour". */
-function habitQuestion(row: DayItem, at: number, body: string, { day, input }: DayPlan) {
+export function habitQuestion(row: DayItem, at: number, body: string, { day, input }: DayPlan) {
   const { discreet, quiet } = input.settings;
   const key = habitKey(day, row.item.id);
   const said = { done: discreet ? 'Saved' : logged(row.item.name) };
@@ -136,14 +138,8 @@ function habitQuestion(row: DayItem, at: number, body: string, { day, input }: D
   };
 }
 
-/** At the time someone gave it themselves. */
-export function ownItem(at: number, row: DayItem, plan: DayPlan): PlanItem {
-  plan.taken.push(at);
-  return { ...habitQuestion(row, at, askHabit(row), plan), id: habitKey(plan.day, row.item.id), channel: 'evening', away: keptFor(0, plan.rank) };
-}
-
-/** What suits "now" and "next": a fast is kept until Maghrib and a night's sleep is over, so neither does. */
-const suitsNow = (r: DayItem) => r.item.kind !== 'FASTING' && r.item.kind !== 'SLEEP';
+/** What suits "now" and "next": a fast is kept until Maghrib, a night's sleep is over, and staying away from something takes the whole day. */
+const suitsNow = (r: DayItem) => r.item.kind !== 'FASTING' && r.item.kind !== 'SLEEP' && !toAvoid(r);
 /** What could come next after an answer, whatever the hour: nothing that belongs to the morning, and the evening's last. */
 export const upNext = (open: readonly DayItem[]): DayItem[] => [...open.filter((r) => suitsNow(r) && ['ANY', 'DAY'].includes(r.item.part)), ...open.filter((r) => suitsNow(r) && r.item.part === 'EVENING')];
 

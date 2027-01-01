@@ -1,3 +1,4 @@
+import '@/features/shared/__testutils__/mid-month';
 import 'react-native-gesture-handler/jestSetup';
 import { rhythmApi } from '@/api/rhythm';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';

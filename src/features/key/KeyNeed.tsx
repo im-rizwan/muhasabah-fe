@@ -1,6 +1,6 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { router } from 'expo-router';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Notice } from '@/components/ui/Notice';
 import { LinkButton } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
@@ -10,7 +10,7 @@ import { keep } from '@/ledger/here';
 import { Lacking, type KeepState } from '@/ledger/keep';
 import { RECOVERY_HREF, UNLOCK_HREF } from './home';
 import { useConfirmed } from './useConfirmed';
-import { earlier, records } from './words';
+import { dayOf, earlier, records } from './words';
 
 const DAY = 86_400_000;
 /** After this long without having typed it back, one reminder on Today. */
@@ -27,14 +27,14 @@ const daysBetween = (from: number, to: number) => differenceInCalendarDays(to, f
 /** A copy follows within hours, or with the nightly one where there was one already that day. */
 const COPIED_AFTER = 1.2 * DAY;
 
-export type KeyNeed = 'apart' | 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
+export type KeyNeed = 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
 type At = 'today' | 'recovery';
 
 /** What about the key or the records needs the person, or a word: the most pressing one. Today shows only what they can do something about. */
 export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.standing !== 'open') return null;
   // Settings has a page of its own for it (RecoveryScreen)
-  if (state.apart) return at === 'today' ? 'apart' : null;
+  if (state.apart && !state.apart.own) return null;
   if (state.leaving) return state.behind ? 'theirs' : 'leaving';
   if (state.wantsPassword) return 'password';
   if (state.behind === 'elsewhere') return 'elsewhere';
@@ -46,8 +46,10 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.restored) return 'restored';
   return state.damaged ? 'damaged' : state.missing ? 'missing' : null;
 }
-function aboutCode({ codeKept, codeShown, codeMark, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
+function aboutCode({ codeKept, codeShown, codeMark, code, hasKey, toLose, apart }: KeepState, now: number): 'save' | 'check' | null {
   if (codeMark === 'unseen') {
+    // They lost one before, and were promised another
+    if (apart) return 'save';
     const { day } = hasKey ? ASK.phone : ASK.browser;
     // Nothing made, nothing to lose yet
     return toLose && codeShown !== null && daysBetween(codeShown, now) >= day - 1 ? 'save' : null;
@@ -104,12 +106,47 @@ export function SaveCodeEarly() {
   );
 }
 
+/**
+ * They started again on this device, and have no new code yet: why, and what
+ * that means for what they log. With `own` there is one, or the page offers it.
+ */
+export function NoCodeYet() {
+  const { apart, failed } = keep.state();
+  const [busy, setBusy] = useState(false);
+  const makeOne = async () => {
+    setBusy(true);
+    await keep.beginHere();
+    setBusy(false);
+  };
+  if (!apart || apart.own) return null;
+  const by = apart.due ? ` That is on ${dayOf(apart.due)} at the latest.` : '';
+  if (apart.why === 'other') {
+    return (
+      <Notice icon="lock" title="Another device has your new code" actionLabel="Type that code" onAction={getBack} secondaryLabel={busy ? 'One moment' : 'Make one here instead'} onSecondary={() => void (busy ? undefined : makeOne())}>
+        You started again on two devices, and that one was first. Type its code here, and both save to the same place. If you don’t have it any more, make one here.
+      </Notice>
+    );
+  }
+  if (apart.why === 'full') {
+    return (
+      <Notice icon="lock" title="No new code for now">
+        {`You’ve started again several times in the last days, and each new start waits for the one before.${apart.due ? ` You get a new code here on ${dayOf(apart.due)}.` : ' Please write to us, so that we can make room.'}`}
+      </Notice>
+    );
+  }
+  return (
+    <Notice icon="lock" title={failed ? 'You get your new code once you’re online' : 'Your new code is on its way'}>
+      {apart.why === 'server' && !failed ? `Our server can’t make it yet. It’s here as soon as it can.${by}` : 'We make it as soon as this device reaches our server, and then it’s here.'}
+    </Notice>
+  );
+}
+
 /** They started again on this device: until when that can be undone, and how. Settings, Recovery code, has it in full until it is settled. */
 export function ApartNotice({ due }: { due: string | null | undefined }) {
   return (
     <Notice icon="clock" title={earlier(due)} actionLabel="Get them back" onAction={getBack}>
       {due === null
-        ? 'Another device of yours kept them. Open them here, and they join what you’ve logged since.'
+        ? 'Open them here with your earlier code, and they join what you’ve logged since.'
         : due
           ? 'Until then you can stop it on a phone or browser that has them, or open them here.'
           : 'Your earlier entries are erased 14 days after that. Until then you can stop it on a phone or browser that has them, or open them here.'}
@@ -119,20 +156,25 @@ export function ApartNotice({ due }: { due: string | null | undefined }) {
 const getBack = () => router.push(UNLOCK_HREF);
 /**
  * On Today it is one line before all others. Closing it answers nothing: it is
- * back the next day, and at once when something about it changed.
+ * back the next day, and at once when something about it changed. Only a new
+ * code that they haven't kept yet comes before it.
  */
-const apartNote = (due: string | null | undefined, today: string): TodayNote => ({
-  id: `apart:${due}:${today}`, now: true, icon: 'clock', title: earlier(due), words: '', action: 'Get them back', onAction: getBack, after: 'Get your earlier entries back',
+const apartNote = (due: string | null | undefined, today: string, now: boolean): TodayNote => ({
+  id: `apart:${due}:${today}`, now, icon: 'clock', title: earlier(due), words: '', action: 'Get them back', onAction: getBack, after: 'Get your earlier entries back',
 });
 
 /** What a note on Today says about it, and what its press does. The page it leads to has the whole of it. */
-export function useKeyNote(): { note: TodayNote | null; sheet: ReactNode } {
+export function useKeyNote(): { note: TodayNote | null; apart: TodayNote | null; sheet: ReactNode } {
+  const { apart } = keep.state();
+  const first = useKeyNeed('today') === 'save';
+  return { ...useNeedNote(), apart: apart ? apartNote(apart.due, localDay(new Date()), !first) : null };
+}
+function useNeedNote(): { note: TodayNote | null; sheet: ReactNode } {
   const need = useKeyNeed('today');
-  const { leaving, hasKey, joined, apart } = keep.state();
+  const { leaving, hasKey, joined } = keep.state();
   const { save, confirmed } = useSaveCode();
   useAskUnseen(need === 'save');
   if (!need) return { note: null, sheet: confirmed.sheet };
-  if (need === 'apart') return { note: apartNote(apart?.due, localDay(new Date())), sheet: null };
   const open = () => router.push(RECOVERY_HREF);
   const saves = need === 'save' && (hasKey || !joined);
   const note: TodayNote = { id: `key:${need}`, icon: 'lock', again: need === 'save' && !hasKey ? ASK.browser.again : ASK.phone.again, onAction: open, ...about(need, { hasKey, joined, records: records(leaving).toLowerCase() }) };

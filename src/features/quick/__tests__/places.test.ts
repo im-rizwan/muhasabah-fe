@@ -28,7 +28,6 @@ const LEFT_OUT: Record<string, string> = {
   './(app)/settings/lists/[list].tsx': 'one list, from Your lists',
   './(app)/settings/pause-apps.tsx': 'all apps, from Screen time',
   './(app)/settings/pause-question.tsx': 'what the question page shows, from Screen time',
-  './(app)/settings/pause-steps.tsx': 'setting up an app on an iPhone, from Screen time',
   './(app)/account/email.tsx': 'from Account',
   './(app)/account/email-code.tsx': 'a step of changing the email',
   './(app)/account/delete/confirm.tsx': 'a step of deleting the account',

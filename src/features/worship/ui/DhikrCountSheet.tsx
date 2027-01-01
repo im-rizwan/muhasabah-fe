@@ -1,9 +1,9 @@
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { TextField } from '@/components/ui/TextField';
-import { View } from 'react-native';
 import { makeStyles } from '@/theme';
 import { shortDayValue, type Day } from '@/features/shared/dates';
 import { countError, countText, parseCount, PRESETS } from '../dhikr';
@@ -86,13 +86,13 @@ export function DhikrCountSheet({ visible, draft, onDraft, onChooseDay, onSave, 
         returnKeyType="done"
         onSubmitEditing={save}
       />
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common counts">
+      <GlideRow label="Common counts" style={styles.chips}>
         {PRESETS.map((p) => (
           <Chip key={p} selected={n === p} onChange={() => onDraft({ ...draft, text: String(p) })}>
             {String(p)}
           </Chip>
         ))}
-      </View>
+      </GlideRow>
       <SelectField label="Day" icon="today" value={shortDayValue(draft.date)} onPress={onChooseDay} />
     </Sheet>
   );

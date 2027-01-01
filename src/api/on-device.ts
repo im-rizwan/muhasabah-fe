@@ -72,7 +72,7 @@ export interface OnDevice {
   'PUT /quran/notes/{verse}': { text: string; date: string };
 
   'GET /routine/items': undefined;
-  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string; spot?: RoutineSpot; ibadah?: boolean };
+  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string; ibadah?: boolean; spot?: RoutineSpot };
   /** `spots`: where they stand in the day, by their id. With them it is the whole order, and of two devices the later one's holds. */
   'PUT /routine/order': { ids: string[]; spots?: Record<string, RoutineSpot> };
   /** `ibadah`: whether it stands with their ibadah on Today; null leaves that to the app again. */
@@ -124,6 +124,18 @@ export interface OnDevice {
   'POST /own/entries': { itemId: string; date: string } & OwnValue;
   'PUT /own/entries/{id}': { date?: string } & { [K in keyof OwnValue]: OwnValue[K] | null };
   'DELETE /own/entries/{id}': undefined;
+
+  /** How the person wants to be reminded, and which of their phones do it. */
+  'GET /reminders': undefined;
+  /** Only what is named changes. `whole`: a habit that isn't named has no reminder of its own any more. `alone`: the other phones stop. */
+  'PUT /reminders': {
+    how?: Record<string, unknown>;
+    habits?: { id: string; reminder: Record<string, unknown> | null }[];
+    own?: { id: string; reminder: Record<string, unknown> | null }[];
+    whole?: boolean;
+    phone?: { id: string; name: string; on: boolean; seen: string };
+    alone?: boolean;
+  };
 }
 
 type OwnWhen = { days: number[]; every?: PlanBody['every']; month?: PlanBody['month'] };

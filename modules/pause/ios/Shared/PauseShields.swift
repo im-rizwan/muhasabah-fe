@@ -18,6 +18,8 @@ enum PauseShields {
   private static let shortest: TimeInterval = 15 * 60
   /** Said before a limit. */
   static let warnMinutes = 5
+  /** Apple takes no more in one shield. */
+  static let most = 50
 
   static func key<T: Encodable>(_ token: T) -> String { (try? JSONEncoder().encode(token))?.base64EncodedString() ?? "" }
   private static func app(_ key: String) -> ApplicationToken? { Data(base64Encoded: key).flatMap { try? JSONDecoder().decode(ApplicationToken.self, from: $0) } }
@@ -25,7 +27,27 @@ enum PauseShields {
   static var chosen: FamilyActivitySelection { PauseShelf.read(FamilyActivitySelection.self, .chosen) ?? FamilyActivitySelection() }
 
   static func rules(now: Date = Date()) -> PauseRules? {
-    PauseShelf.read(PausePlan.self, .plan).map { PauseRules(plan: $0, state: PauseShelf.read(PauseState.self, .state) ?? PauseState(), now: now) }
+    var can = PausePageCan()
+    if #available(iOS 26.4, *) { can.menu = true }
+    if #available(iOS 26.5, *) { can.openUs = true }
+    return PauseShelf.read(PausePlan.self, .plan).map { PauseRules(plan: $0, state: PauseShelf.read(PauseState.self, .state) ?? PauseState(), now: now, can: can) }
+  }
+
+  /** What they chose in Apple's list, in an order that stays: the sealed name of each, and what kind of thing it is. */
+  static func items() -> [[String: String]] {
+    let chosen = chosen
+    let all = chosen.applicationTokens.map { ("app", key($0)) } + chosen.categoryTokens.map { ("group", key($0)) } + chosen.webDomainTokens.map { ("site", key($0)) }
+    return all.sorted { $0 < $1 }.map { ["kind": $0.0, "id": $0.1] }
+  }
+
+  /** The new plan, kept and carried out. */
+  static func adopt(_ plan: PausePlan) {
+    let old = PauseShelf.alone { () -> PausePlan? in
+      let old = PauseShelf.read(PausePlan.self, .plan)
+      PauseShelf.write(plan, .plan)
+      return old
+    }
+    settle { if let old { $0.changed(from: old) } }
   }
 
   /** Reads the rules, lets `change` alter what happened, keeps it, and makes the phone match. */
@@ -60,42 +82,49 @@ enum PauseShields {
   }
 
   private static func watch(_ rules: PauseRules) {
-    let chosen = chosen
-    let anything = !chosen.applicationTokens.isEmpty || !chosen.categoryTokens.isEmpty || !chosen.webDomainTokens.isEmpty
-    guard rules.plan.on, anything else {
+    guard rules.plan.on, !rules.plan.apps.isEmpty else {
       center.stopMonitoring([.pauseDay, .pauseNext])
-      PauseShelf.write([String](), .watched)
+      PauseShelf.write([Watched](), .watched)
       return
     }
-    watchDay(rules, chosen)
+    watchDay(rules)
     watchNext(rules)
   }
 
-  /** Begun anew only when a limit or the choice changed: Apple starts counting again with it (before iOS 17.4 from nothing). */
-  private static func watchDay(_ rules: PauseRules, _ chosen: FamilyActivitySelection) {
-    let apps = rules.plan.limit > 0 ? chosen.applicationTokens.map { (key($0), Set([$0]), Set<ActivityCategoryToken>()) } : []
-    let groups = rules.plan.limit > 0 ? chosen.categoryTokens.map { (key($0), Set<ApplicationToken>(), Set([$0])) } : []
-    let each = (apps + groups).sorted { $0.0 < $1.0 }
-    let signature = ["\(rules.plan.limit)"] + each.map(\.0)
-    if PauseShelf.read([String].self, .watched) == signature, center.activities.contains(.pauseDay) { return }
-    var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
-    let threshold = DateComponents(minute: rules.plan.limit)
-    for (n, one) in each.enumerated() {
-      let name = DeviceActivityEvent.Name("limit.\(n)")
-      if #available(iOS 17.4, *) {
-        events[name] = DeviceActivityEvent(applications: one.1, categories: one.2, threshold: threshold, includesPastActivity: true)
-      } else {
-        events[name] = DeviceActivityEvent(applications: one.1, categories: one.2, threshold: threshold)
-      }
-    }
-    let day = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true, warningTime: DateComponents(minute: warnMinutes))
-    if (try? center.startMonitoring(.pauseDay, during: day, events: events)) != nil { PauseShelf.write(signature, .watched) }
+  /** One limit that Apple counts for us. */
+  private struct Watched: Codable, Equatable {
+    var app: String
+    var minutes: Int
   }
 
-  /** The key of the app that an event ("limit.3") was about. */
+  /** Begun anew only when a limit changed: Apple starts counting again with it (before iOS 17.4 from nothing). */
+  private static func watchDay(_ rules: PauseRules) {
+    let chosen = chosen
+    var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+    var watched: [Watched] = []
+    func add(_ key: String, apps: Set<ApplicationToken> = [], groups: Set<ActivityCategoryToken> = [], sites: Set<WebDomainToken> = []) {
+      guard let limit = rules.plan.limits[key], rules.plan.apps.contains(key) else { return }
+      let name = DeviceActivityEvent.Name("limit.\(watched.count)")
+      let threshold = DateComponents(minute: limit.minutes)
+      if #available(iOS 17.4, *) {
+        events[name] = DeviceActivityEvent(applications: apps, categories: groups, webDomains: sites, threshold: threshold, includesPastActivity: true)
+      } else {
+        events[name] = DeviceActivityEvent(applications: apps, categories: groups, webDomains: sites, threshold: threshold)
+      }
+      watched.append(Watched(app: key, minutes: limit.minutes))
+    }
+    for (key, token) in chosen.applicationTokens.map({ (key($0), $0) }).sorted(by: { $0.0 < $1.0 }) { add(key, apps: [token]) }
+    for (key, token) in chosen.categoryTokens.map({ (key($0), $0) }).sorted(by: { $0.0 < $1.0 }) { add(key, groups: [token]) }
+    for (key, token) in chosen.webDomainTokens.map({ (key($0), $0) }).sorted(by: { $0.0 < $1.0 }) { add(key, sites: [token]) }
+    if PauseShelf.read([Watched].self, .watched) == watched, center.activities.contains(.pauseDay) { return }
+    let day = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true, warningTime: DateComponents(minute: warnMinutes))
+    if (try? center.startMonitoring(.pauseDay, during: day, events: events)) != nil { PauseShelf.write(watched, .watched) }
+  }
+
+  /** The app that an event ("limit.3") was about. */
   static func watched(_ event: DeviceActivityEvent.Name) -> String? {
-    guard let n = Int(event.rawValue.replacingOccurrences(of: "limit.", with: "")), let all = PauseShelf.read([String].self, .watched), all.indices.contains(n + 1) else { return nil }
-    return all[n + 1]
+    guard let n = Int(event.rawValue.replacingOccurrences(of: "limit.", with: "")), let all = PauseShelf.read([Watched].self, .watched), all.indices.contains(n) else { return nil }
+    return all[n].app
   }
 
   private static func watchNext(_ rules: PauseRules) {

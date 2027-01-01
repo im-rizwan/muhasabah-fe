@@ -11,7 +11,8 @@ import { localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, SLOTS, type Slot } from '@/features/today/prayers';
 import { askedOf, weekOf } from '@/ledger/calendar';
 import { leftOut } from '@/ledger/falls';
-import { dayItems, eveningItems, greetingItem, lateItem, nightItems, openStep, ownItem, upNext } from './day-items';
+import { dayItems, eveningItems, greetingItem, lateItem, nightItems, openStep, upNext } from './day-items';
+import { coveredBy, eveItems, habitItems } from './habit-items';
 import { clearAt, COMPANY_DAYS, DAY, habitKey, PLAN_DAYS, prayerKey, wallClock, type DayPlan, type DayTimes, type NativePlan, type PlanInput, type PlanItem } from './item';
 import { rankOf } from './levels';
 import { ownItemsOn } from './own';
@@ -144,6 +145,9 @@ export function makePlan(input: PlanInput): NativePlan {
   };
 }
 
+/** Of a day's nudges, those that what is logged by now has settled. */
+export const coveredOn = (day: Day, input: PlanInput): string[] => (input.today?.date === day ? coveredBy(day, routineOn(input.routine, day, input.today), input) : []);
+
 /** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
 function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
   const week = weekOf(item, day, () => false);
@@ -173,9 +177,19 @@ function itemsOn(plan: DayPlan, isToday: boolean, near: boolean): { items: PlanI
   });
   const isDone = (r: DayItem) => r.credit.kept || input.done.includes(habitKey(day, r.item.id));
   const isOpen = (r: DayItem) => !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id));
-  items.push(...wanted.filter((r) => settings.habits[r.item.id] && isOpen(r)).map((r) => ownItem(toMinutes(settings.habits[r.item.id]), r, plan)));
+  // Those at a time of their own first: the ones through the day find room around them
+  const inWays = wanted.filter((r) => settings.habits[r.item.id] && isOpen(r)).sort((a, b) => Number(settings.habits[a.item.id]!.way === 'SPREAD') - Number(settings.habits[b.item.id]!.way === 'SPREAD'));
+  const byThemselves = new Set<string>();
+  for (const row of inWays) {
+    const own = habitItems(row, settings.habits[row.item.id]!, wanted, plan);
+    if (!own) continue;
+    byThemselves.add(row.item.id);
+    items.push(...own);
+  }
 
-  const open = planned.filter((r) => isOpen(r) && !settings.habits[r.item.id]);
+  const open = planned.filter((r) => isOpen(r) && !byThemselves.has(r.item.id));
+  const tomorrow = shiftDay(day, 1);
+  items.push(...eveItems(routineOn(input.routine.filter((i) => settings.habits[i.id]?.way === 'EVE'), tomorrow, undefined), plan));
   if (settings.evening.on) {
     const at = clearAt(toMinutes(settings.evening.at), taken, settings.quiet, APART);
     if (at !== null) {

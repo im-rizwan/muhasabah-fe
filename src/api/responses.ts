@@ -159,6 +159,10 @@ export const responses = {
   'PUT /own/entries/{id}': data(s.ownEntry),
   'DELETE /own/entries/{id}': empty,
 
+  // Reminders
+  'GET /reminders': data(s.sharedReminders),
+  'PUT /reminders': data(s.sharedReminders),
+
   // Tracking
   ...trackingList('/tracking/prayers/daily', s.dailyPrayerLog),
   ...trackingList('/tracking/prayers/other', s.otherPrayerLog),

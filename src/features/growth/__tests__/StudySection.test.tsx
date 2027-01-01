@@ -1,3 +1,4 @@
+import '@/features/shared/__testutils__/mid-month';
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';

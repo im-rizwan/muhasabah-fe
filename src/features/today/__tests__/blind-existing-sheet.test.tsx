@@ -40,7 +40,7 @@ jest.mock('@/components/ui/Loader', () => {
   const { Text } = jest.requireActual('react-native');
   return { Loader: ({ label }: { label?: string }) => <Text accessibilityRole="progressbar">{label}</Text> };
 });
-jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), mark: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
+jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), land: jest.fn(), pass: jest.fn(), mark: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
 
 /**
  * A blind tap (made while the day's logs weren't known) that turns out to be

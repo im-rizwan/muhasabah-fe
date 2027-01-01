@@ -10,11 +10,12 @@ import { LinkButton } from '@/components/ui/TextLink';
 import { goBackOr, PAUSE_HREF } from '@/features/navigation';
 import { makeStyles } from '@/theme';
 import { native } from '../../../../modules/pause';
-import { shortcut } from '../../../../modules/pause/iphone';
-import { canPause } from '../phone';
+import { apple, shortcut } from '../../../../modules/pause/iphone';
+import { useCanPause } from '../phone';
 import { DHIKRS } from '../plan';
 import { usePauseSettings, type Offer } from '../settings';
 import { FEATURE } from '../words';
+import { ApplePage } from './ApplePage';
 import { NotHere, SwitchRow } from './parts';
 
 const WORDS_MAX = 160;
@@ -26,7 +27,10 @@ const OFFERS: { value: Offer; label: string; description: string }[] = [
   { value: 'words', label: 'Your own words', description: 'A reminder to yourself' },
 ];
 
-/** Shows the page as it will look, before an app they chose or, on an iPhone, before Instagram. */
+/** Apple's page can't move, so there it is only the question. */
+const APPLE_OFFERS = OFFERS.map((o) => (o.value === 'breath' ? { ...o, label: 'Only the question', description: 'Nothing else on the page' } : o));
+
+/** Shows the page as it will look, before an app they chose or, where Shortcuts asks, before Instagram. */
 export function preview(app: string | undefined, atPrayer = false): void {
   void (native ? native.preview(app ?? '', atPrayer) : shortcut?.preview('instagram', atPrayer));
 }
@@ -35,6 +39,7 @@ export function preview(app: string | undefined, atPrayer = false): void {
 export function QuestionScreen() {
   const styles = useStyles();
   const { settings, change } = usePauseSettings();
+  const canPause = useCanPause();
   const example = (atPrayer: boolean) => preview(Object.keys(settings.apps)[0], atPrayer);
   return (
     <SettingsScreen
@@ -48,7 +53,7 @@ export function QuestionScreen() {
       ) : (
         <>
           <View style={styles.section}>
-            <RadioGroup label="What you see" value={settings.offer} onChange={(offer) => change({ offer })} options={OFFERS} />
+            <RadioGroup label="What you see" value={settings.offer} onChange={(offer) => change({ offer })} options={apple ? APPLE_OFFERS : OFFERS} />
             {settings.offer === 'words' ? (
               <TextField
                 label="Your own words"
@@ -57,7 +62,7 @@ export function QuestionScreen() {
                 maxLength={WORDS_MAX}
                 multiline
                 placeholder="I wanted to call my mother this evening"
-                helper={settings.words.trim() ? undefined : 'As long as this is empty, you see the breathing circle.'}
+                helper={settings.words.trim() ? undefined : apple ? 'As long as this is empty, you see only the question.' : 'As long as this is empty, you see the breathing circle.'}
               />
             ) : settings.offer === 'dhikr' ? (
               <>
@@ -67,15 +72,19 @@ export function QuestionScreen() {
                 <SegmentedControl block label="How many times" value={String(settings.dhikr.times)} onChange={(n) => change({ dhikr: { ...settings.dhikr, times: Number(n) } })} options={TIMES} />
               </>
             ) : null}
-            <Button block onPress={() => example(false)}>
-              See an example
-            </Button>
+            {apple ? (
+              <ApplePage settings={settings} />
+            ) : (
+              <Button block onPress={() => example(false)}>
+                See an example
+              </Button>
+            )}
           </View>
           <View>
             <ListGroup title="Prayer times">
               <SwitchRow label="Tell me when it’s time to pray" description="If you haven’t logged that prayer yet, the question page says so." checked={settings.prayers} onChange={(prayers) => change({ prayers })} />
             </ListGroup>
-            {settings.prayers ? (
+            {settings.prayers && !apple ? (
               <View style={styles.link}>
                 <LinkButton onPress={() => example(true)}>See the page at prayer time</LinkButton>
               </View>

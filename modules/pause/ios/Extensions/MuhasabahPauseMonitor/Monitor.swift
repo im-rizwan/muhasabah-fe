@@ -23,7 +23,7 @@ final class Monitor: DeviceActivityMonitor {
   /** Only comes to someone who allowed notifications, and names no app: Apple doesn't tell us which it is. */
   override func eventWillReachThresholdWarning(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
     super.eventWillReachThresholdWarning(event, activity: activity)
-    guard let rules = PauseShields.rules(), rules.plan.limit > PauseShields.warnMinutes * 2 else { return }
+    guard let rules = PauseShields.rules(), let key = PauseShields.watched(event), let limit = rules.plan.limits[key], limit.minutes > PauseShields.warnMinutes, !rules.isOver(key) else { return }
     let said = UNMutableNotificationContent()
     said.title = rules.plan.words.soon
     UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "pause.soon", content: said, trigger: nil))

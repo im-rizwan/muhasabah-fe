@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
@@ -181,13 +182,13 @@ export function GoalSheet({ visible, draft, onDraft, items, choices, nothingToCh
 
       <View style={styles.group}>
         <SectionTitle note={draft.endDate ? `Until ${longDay(draft.endDate)}` : undefined}>{draft.kind === 'KEEP' ? 'For how long' : 'By when, if it matters'}</SectionTitle>
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="For how long">
+        <GlideRow label="For how long" style={styles.chips}>
           {UNTIL[draft.kind].map((u) => (
-            <Chip key={u.value} selected={draft.until === u.value} onChange={() => (u.value === 'date' ? onPickDay() : set({ until: u.value }))}>
+            <Chip key={u.value} opens={u.value === 'date'} selected={draft.until === u.value} onChange={() => (u.value === 'date' ? onPickDay() : set({ until: u.value }))}>
               {u.label}
             </Chip>
           ))}
-        </View>
+        </GlideRow>
       </View>
 
       {draft.kind === 'KEEP' && items.length ? (
@@ -198,13 +199,13 @@ export function GoalSheet({ visible, draft, onDraft, items, choices, nothingToCh
       {draft.kind === 'REACH' && unit ? (
         <View style={styles.group}>
           <SectionTitle>How much in all</SectionTitle>
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common totals">
+          <GlideRow label="Common totals" style={styles.chips}>
             {TOTALS.filter((n) => n !== 604 || unit.unit === 'PAGES').map((n) => (
               <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(unit, n)}>
                 {String(n)}
               </Chip>
             ))}
-          </View>
+          </GlideRow>
           <CountRow label={amountWords(unit, draft.target)} caption="Counted from today">
             <Stepper label="Total" value={draft.target} min={1} max={1_000_000} step={5} typed unit={unitNoun(unit, 1)} unitPlural={unitNoun(unit, 2)} onChange={(target) => set({ target })} />
           </CountRow>

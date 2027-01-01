@@ -20,3 +20,5 @@ Top-level navigation on phones: up to five destinations, always labelled.
 - Web below `bp-medium`: the same capsule, `space-4` from the sides and `space-3` from the bottom, on the four tabs' own pages, with Quick beside it. From `bp-medium`, SideNav instead, which has room for Growth and Find as rows of their own.
 
 Both bars split their width into equal slots, so icons line up on a regular rhythm whatever the label lengths. Three to five items; with three, the slots stay equal rather than spreading to the edges.
+
+**Gliding:** A finger can glide along it: the pill goes with it, and the tab it is let go on opens.

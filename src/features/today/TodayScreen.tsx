@@ -41,7 +41,7 @@ import { SaveCodeEarly, useKeyNote } from '@/features/key/KeyNeed';
 import { useRemovalNote } from '@/features/key/RemovalSheet';
 import { useElsewhereNote } from '@/features/reminders/ui/useElsewhereNote';
 import { useReminderNews } from '@/features/reminders/ui/useReminderNews';
-import { useReminderOffer, useRemindersRead } from '@/features/reminders/ui/useReminderOffer';
+import { OFFER_ID, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/useReminderOffer';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, useTheme } from '@/theme';
@@ -174,6 +174,8 @@ export function TodayScreen() {
 
   const reminderOffer = useReminderOffer();
   const reminderNews = useReminderNews();
+  const theirReminders = reminderOffer?.id === OFFER_ID ? null : reminderOffer;
+  const offered = theirReminders ? null : (reminderOffer ?? reminderNews);
   const remindersRead = useRemindersRead();
   const elsewhere = useElsewhereNote();
   const key = useKeyNote();
@@ -294,7 +296,9 @@ export function TodayScreen() {
   // In the order in which they matter: one stands over the day at most (notes.ts)
   const notes = useNotes(
     [
+      // They lost a code before. So the new one comes first, and then the way back to what they had
       apart ? key.note : null,
+      key.apart,
       dayFailed ? { id: `load:today:${today}`, now: true, ...failed('today', dayError, summary.fetchStatus === 'paused'), onAction: () => void summary.refetch() } : null,
       removal,
       returning
@@ -313,6 +317,8 @@ export function TodayScreen() {
         : timesFailed
           ? { id: `load:times:${today}`, now: !dayFailed, ...failed('prayer times', times.error, timesUnavailable), onAction: () => void times.refetch() }
           : null,
+      // Reminders they have already, on a phone that doesn't bring them yet: they count on those, whatever day it is
+      theirReminders,
       elsewhere,
       mainBack
         ? {
@@ -334,7 +340,7 @@ export function TodayScreen() {
           }
         : null,
       // Nobody is offered anything on their first day, or on the day they come back
-      timesOk && !firstDay && !returning ? (reminderOffer ?? reminderNews) : null,
+      timesOk && !firstDay && !returning ? offered : null,
     ].filter((n): n is TodayNote => n !== null),
     allKnown,
     today
