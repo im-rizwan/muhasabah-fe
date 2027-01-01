@@ -2,10 +2,12 @@ import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PermissionsAndroid } from 'react-native';
+import { __setAdapterForTests, request } from '@/api/client';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { saveSettings, settingsFrom, useReminderSettings } from '@/features/reminders/settings';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
+import { World } from '@/web-demo/world';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { SMOKE_NEW_USER, SMOKE_USER } from '../__testutils__/server';
 
@@ -240,6 +242,18 @@ describe('Settings › Reminders', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Reminders/ }));
     await waitFor(() => expect(pathname()).toBe('/settings/reminders'));
   });
+});
+
+it('on a new phone, says that their reminders came along before anything else, and one press has them here', async () => {
+  // A Friday has a note of its own
+  jest.setSystemTime(new Date(2026, 11, 18, 9, 0));
+  await setUp();
+  __setAdapterForTests(new World('rich', '2026-12-18', SMOKE_USER).direct);
+  await request('PUT /reminders', { body: { how: { discreet: true }, phone: { id: 'phone-one-0001', name: 'Android phone', on: true, seen: '2026-12-18' } } });
+  await openApp('/today');
+  await press(await screen.findByRole('button', { name: /^Your reminders came along\..* Turn them on here$/ }));
+  await waitFor(() => expect(settings()).toMatchObject({ on: true, discreet: true }));
+  await waitFor(() => expect(plans.length).toBeGreaterThan(0));
 });
 
 it('opens the verse behind an encouragement, whole, with one thing to do', async () => {

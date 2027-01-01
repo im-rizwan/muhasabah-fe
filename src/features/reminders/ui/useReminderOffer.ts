@@ -5,6 +5,9 @@ import { hasToChoose, mineEverywhere, namesOf, onlyHere, otherPhones, stayApart,
 import { useAllHere, useShared, useSharedRead } from '../useShared';
 import { useTurnOn } from './useTurnOn';
 
+/** The one note of these that only offers something new. */
+export const OFFER_ID = 'reminders';
+
 /** Whether this phone has never been asked. True only once the settings are read, so nothing flashes by. */
 function useOffered(): boolean {
   return useReminderSettings((s) => canRemind && s.userId !== null && !s.settings.offered && !s.settings.on);
@@ -66,7 +69,7 @@ export function useReminderOffer(): TodayNote | null {
     };
   }
   return {
-    id: 'reminders',
+    id: OFFER_ID,
     icon: 'bell',
     title: 'Log without opening the app',
     words: 'One tap on a reminder logs the prayer.',
