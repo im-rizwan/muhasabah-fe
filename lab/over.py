@@ -215,7 +215,7 @@ def keeps():
     """An ordinary account with a day in 1.4.0, and the new one over it: first without the internet, then with the server as it is live."""
     install(OLD); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); sh(f'appops set {APP} GET_USAGE_STATS allow; appops set {APP} SYSTEM_ALERT_WINDOW allow')
     lab('in', 90); lab('more'); lab('day'); use(); quran(); before = snap('before'); say('server:', server('about'))
-    alarms = lambda: len(re.findall(APP, sh("dumpsys alarm | grep -E 'tag=|type='"))); say('alarms', alarms())
+    alarms = lambda: sh("dumpsys alarm | grep -cE 'RTC.*com.muhasabah.app|ELAPSED.*com.muhasabah.app'").strip(); say('alarms', alarms())
     go('today', 'old-today', 8); go('growth', 'old-growth', 6); go('settings', 'old-settings', 5)
     sh(f'am force-stop {APP}') if False else None
     install(NEW, over=True); time.sleep(5); say('alarms after it, before it was opened', alarms())
@@ -225,6 +225,14 @@ def keeps():
     for page, name in (('growth', 'growth'), ('rhythm', 'rhythm'), ('worship', 'worship'), ('settings', 'settings'), ('settings/reminders', 'reminders'), ('settings/pause', 'pause'), ('settings/recovery', 'recovery'), ('plan', 'plan')): go(page, 'new-' + name, 6)
     sh(f'am force-stop {APP}'); compare('closed and opened', before, snap('again'))
     say('closed by itself:', sh('logcat -d | grep -c "FATAL EXCEPTION"').strip())
+def replaced():
+    """Travel is on in 1.4.0, in the routine's place, when the new one comes: there, nothing takes the main routine's place any more."""
+    install(OLD); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); lab('more'); lab('version'); before = snap('replaced-before')
+    def look(w):
+        go('today', w + '-today', 8); say([t for t, *_ in nodes()][:70]); [swipe() or shot(f'{w}-today-{i + 2}') for i in range(3)]
+        go('plan', w + '-plan', 6); say([t for t, *_ in nodes()][:70]); [swipe() or shot(f'{w}-plan-{i + 2}') for i in range(2)]
+    look('old'); install(NEW, over=True); adb('reverse', '--remove-all'); compare('a routine that replaced the main one, without the internet', before, snap('replaced-offline')); adb('reverse', 'tcp:3611', 'tcp:3611'); compare('and with the server', before, snap('replaced-online')); look('new')
+    go('rhythm', 'new-rhythm', 6); say('closed by itself:', sh('logcat -d | grep -c "FATAL EXCEPTION"').strip())
 def again():
     """Somebody who started again with 1.4.0, waits for the 14 days, and gets the new one while the server is the old one. Then the server comes."""
     install(OLD); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); lab('more'); say('server:', server('about'))
@@ -235,4 +243,4 @@ def again():
     say('== the newer server'); server('newer'); lab('key'); say('server:', server('about'), server('beside')); compare('started again, with the newer server', before, snap('again-newer'))
     go('today', 'beside-today', 8); say([t for t, *_ in nodes()][:60]); go('settings', 'beside-settings', 6); go('settings/recovery', 'beside-recovery', 6); say([t for t, *_ in nodes()][:60]); go('account/add-device', 'beside-add-device', 6); say([t for t, *_ in nodes()][:60])
     say('closed by itself:', sh('logcat -d | grep -c "FATAL EXCEPTION"').strip())
-{**{f'deletes-new{i}': deletes for i in (1, 2, 3)}, **{f'deletes-old{i}': lambda: deletes(OLD) for i in (1, 2)}, 'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'keeps': keeps, 'again': again, 'all': everything, 'full': no_room, 'deletes': deletes, 'pause': pause, 'look': look, 'dark': look}[PART]()
+{**{f'deletes-new{i}': deletes for i in (1, 2, 3)}, **{f'deletes-old{i}': lambda: deletes(OLD) for i in (1, 2)}, 'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'keeps': keeps, 'replaced': replaced, 'again': again, 'all': everything, 'full': no_room, 'deletes': deletes, 'pause': pause, 'look': look, 'dark': look}[PART]()

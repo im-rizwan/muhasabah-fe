@@ -82,6 +82,17 @@ const WHAT: Record<string, () => Promise<void>> = {
     usePauseSettings.getState().change({ on: true, apps: { 'com.android.chrome': 'Chrome' }, limits: { 'com.android.chrome': 45 } } as never);
     await keep.send();
   },
+  /** A version that stands in the routine's place since yesterday, as 1.4.0 has it: one habit left out, one smaller, one only in it. */
+  async version() {
+    await until(() => keep.state.getState().standing === 'open');
+    const items = await ask('GET /routine/items'), habit = items.find((i: any) => i.name === 'qzhabit'), quran = items.find((i: any) => i.kind === 'QURAN');
+    const made = await ask('POST /routine/versions', { body: { kind: 'TRAVEL', name: 'Travel' } }); const version = made.id ?? made.versions[0].id;
+    await ask('POST /routine/switches', { body: { versionId: version, startDate: day(1), endDate: day(-6) } });
+    await ask('PUT /routine/versions/{id}/items/{itemId}', { path: { id: version, itemId: habit.id }, body: { from: day(1), as: 'OUT' } });
+    await ask('PUT /routine/versions/{id}/items/{itemId}', { path: { id: version, itemId: quran.id }, body: { from: day(1), as: 'OWN', unit: 'PAGES', target: 1, days: [0, 1, 2, 3, 4, 5, 6] } });
+    await ask('POST /routine/items', { body: { kind: 'CUSTOM', name: 'qzjourney', startDate: day(0), onlyIn: version, unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6] } });
+    await keep.send();
+  },
   /** Everything they have, as the app gives it to its pages. */
   async snap() {
     await until(() => useAuthStore.getState().status !== 'booting');
