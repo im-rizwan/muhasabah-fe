@@ -43,6 +43,9 @@ describe('through the day', () => {
     expect(nudges[0]!.said).toEqual({ 'add:1': '1 glass logged', 'add:3': '3 glasses logged' });
     for (const n of nudges) for (const other of all) if (other.id !== n.id && !other.id.includes('/habit/')) expect(Math.abs(minutes(n.at) - minutes(other.at))).toBeGreaterThanOrEqual(15);
     for (const n of nudges) expect(minutes(n.at) >= 8 * 60 && minutes(n.at) <= 21 * 60).toBe(true);
+    // However far behind, never a day's worth of water in one press
+    const adds = (level: 'one' | 'steady') => about(input([WATER], { w: { way: 'SPREAD' } }, {}, atLevel(level, DEFAULTS)), 'w').map((n) => n.actions.map((a) => a.id).join());
+    expect(new Set([...adds('steady'), ...adds('one')])).toEqual(new Set(['add:1,add:4,skip']));
     // One line in the phone's list, whichever came last
     expect(new Set(nudges.map((n) => n.tag)).size).toBe(1);
   });
