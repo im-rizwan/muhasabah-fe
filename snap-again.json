@@ -1,0 +1,1408 @@
+{
+ "GET /users/profile": {
+  "id": "3f1c7f6e-1111-4222-8333-444455556666",
+  "email": "lab@example.org",
+  "isEmailVerified": true,
+  "lastLoginAt": null,
+  "isActive": true,
+  "createdAt": "2026-12-01T09:00:00.000Z",
+  "updatedAt": "2027-01-01T10:07:40.310Z",
+  "displayName": "Qzname",
+  "age": 35,
+  "birthDate": null,
+  "sex": null,
+  "timeAhead": false,
+  "city": "Pune",
+  "country": "India",
+  "isOnboarded": true,
+  "latitude": 18.5273,
+  "longitude": 73.8561,
+  "timezone": "Asia/Kolkata"
+ },
+ "GET /prayer-times/config": {
+  "id": "c84a41f31e5104a66bd0bbca4",
+  "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+  "calculationMode": "AUTOMATIC",
+  "apiMethod": "KARACHI",
+  "asrMethod": "HANAFI",
+  "manualFajr": null,
+  "manualZuhr": null,
+  "manualAsr": null,
+  "manualMaghrib": null,
+  "manualIsha": null,
+  "fajrAdjustment": 0,
+  "zuhrAdjustment": 0,
+  "asrAdjustment": 0,
+  "maghribAdjustment": 0,
+  "ishaAdjustment": 0,
+  "lastFetchedAt": null,
+  "createdAt": "2027-01-01T10:07:40.310Z",
+  "updatedAt": "2027-01-01T10:07:40.310Z"
+ },
+ "GET /tracking/prayers/daily": {
+  "items": [
+   {
+    "id": "cf53168d5b50a4d7ebb48251c",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.361Z",
+    "updatedAt": "2027-01-01T10:07:40.361Z",
+    "prayerName": "ASR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c398923a2936340c381a761b4",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.356Z",
+    "updatedAt": "2027-01-01T10:07:40.356Z",
+    "prayerName": "ZUHR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "cc6b718299ce94151b5441436",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.334Z",
+    "updatedAt": "2027-01-01T10:07:40.334Z",
+    "prayerName": "FAJR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "cf4fbba453e4346628a76a38f",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-31T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.371Z",
+    "updatedAt": "2027-01-01T10:07:40.371Z",
+    "prayerName": "ASR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c67de562d81c24905b2549102",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-31T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.368Z",
+    "updatedAt": "2027-01-01T10:07:40.368Z",
+    "prayerName": "ZUHR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c7a709f5724ec446a9ae1bc29",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-31T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.363Z",
+    "updatedAt": "2027-01-01T10:07:40.363Z",
+    "prayerName": "FAJR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c857d9f7798764969b8624892",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-30T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.402Z",
+    "updatedAt": "2027-01-01T10:07:40.402Z",
+    "prayerName": "ASR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c06a1fb811f5142058313e646",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-30T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.384Z",
+    "updatedAt": "2027-01-01T10:07:40.384Z",
+    "prayerName": "ZUHR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "cce8ed363abcb448295a5fdd4",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-30T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.377Z",
+    "updatedAt": "2027-01-01T10:07:40.377Z",
+    "prayerName": "FAJR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   }
+  ],
+  "total": 9,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/dhikr": {
+  "items": [
+   {
+    "id": "cbefb1186875d4fa4b18a9252",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": "qznote",
+    "createdAt": "2027-01-01T10:07:40.466Z",
+    "updatedAt": "2027-01-01T10:07:40.466Z",
+    "dhikrTypeId": "c50d23fd02f8e48c29dc378cf",
+    "dhikrType": {
+     "id": "c50d23fd02f8e48c29dc378cf",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzlist",
+     "isDefault": false,
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:40.441Z",
+     "updatedAt": "2027-01-01T10:07:40.441Z",
+     "arabicText": null
+    },
+    "count": 33
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/quran": {
+  "items": [
+   {
+    "id": "ce9ec1a6dc3c246d2a7cf9315",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-31T00:00:00.000Z",
+    "notes": "qzread",
+    "createdAt": "2027-01-01T10:07:52.240Z",
+    "updatedAt": "2027-01-01T10:07:52.240Z",
+    "surahName": "Al-Kahf",
+    "surahNumber": 18,
+    "quranActivityTypeId": "RECITATION",
+    "quranActivityType": {
+     "id": "RECITATION",
+     "name": "RECITATION",
+     "label": "Recitation",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "versesCount": 10,
+    "juzzNumber": null
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/sleep": {
+  "items": [
+   {
+    "id": "c660bced44e0b42ed8a598cab",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:52.369Z",
+    "updatedAt": "2027-01-01T10:07:52.369Z",
+    "bedtime": "2026-12-31T22:00:00.000Z",
+    "wakeupTime": "2027-01-01T05:00:00.000Z",
+    "sleepQuality": 4
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/fasting": {
+  "items": [
+   {
+    "id": "c3839c40e3cce4956bc6ce580",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-30T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:52.614Z",
+    "updatedAt": "2027-01-01T10:07:52.614Z",
+    "fastingTypeId": "fast.arafah",
+    "fastingType": {
+     "id": "fast.arafah",
+     "userId": null,
+     "name": "Arafah",
+     "isDefault": true,
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/charity": {
+  "items": [
+   {
+    "id": "c957c44a7868148f2bcf2b873",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2026-12-31T00:00:00.000Z",
+    "notes": "qzgave",
+    "createdAt": "2027-01-01T10:07:53.678Z",
+    "updatedAt": "2027-01-01T10:07:53.678Z",
+    "charityTypeId": "giving.a-kind-word",
+    "charityType": {
+     "id": "giving.a-kind-word",
+     "userId": null,
+     "name": "A kind word",
+     "isDefault": true,
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/tasks": {
+  "items": [
+   {
+    "id": "c10b642e00c814dc4874bbfe8",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:52.096Z",
+    "updatedAt": "2027-01-01T10:07:52.096Z",
+    "title": "qztask open",
+    "intentionId": "c42f70ebe41e348e68da264e5",
+    "intention": {
+     "id": "c42f70ebe41e348e68da264e5",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzintention",
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:50.861Z",
+     "updatedAt": "2027-01-01T10:07:50.861Z"
+    },
+    "taskPriorityId": "HIGH",
+    "taskPriority": {
+     "id": "HIGH",
+     "name": "HIGH",
+     "label": "High",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "taskStatusId": null,
+    "taskStatus": null
+   },
+   {
+    "id": "cc494450d2ce543c0badf9c98",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:51.965Z",
+    "updatedAt": "2027-01-01T10:07:51.965Z",
+    "title": "qztask done",
+    "intentionId": null,
+    "intention": null,
+    "taskPriorityId": null,
+    "taskPriority": null,
+    "taskStatusId": "COMPLETED",
+    "taskStatus": {
+     "id": "COMPLETED",
+     "name": "COMPLETED",
+     "label": "Completed",
+     "sortOrder": 3,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+   }
+  ],
+  "total": 2,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /tracking/intentions": {
+  "items": [
+   {
+    "id": "c479774e237324ae5a2c5d5d5",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": "qzwhy",
+    "createdAt": "2027-01-01T10:07:51.786Z",
+    "updatedAt": "2027-01-01T10:07:51.786Z",
+    "intentionId": "c42f70ebe41e348e68da264e5",
+    "intention": {
+     "id": "c42f70ebe41e348e68da264e5",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzintention",
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:50.861Z",
+     "updatedAt": "2027-01-01T10:07:50.861Z"
+    },
+    "startDate": "2026-12-29T00:00:00.000Z",
+    "endDate": null
+   }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1,
+  "limit": 100
+ },
+ "GET /customization/dhikr-types": [
+  {
+   "id": "dhikr.alhamdulillah",
+   "userId": null,
+   "name": "Alhamdulillah",
+   "isDefault": true,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2026-01-01T00:00:00.000Z",
+   "updatedAt": "2026-01-01T00:00:00.000Z",
+   "arabicText": "الْحَمْدُ لِلَّهِ",
+   "usageCount": 0
+  },
+  {
+   "id": "dhikr.allahu-akbar",
+   "userId": null,
+   "name": "Allahu akbar",
+   "isDefault": true,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2026-01-01T00:00:00.000Z",
+   "updatedAt": "2026-01-01T00:00:00.000Z",
+   "arabicText": "اللَّهُ أَكْبَرُ",
+   "usageCount": 0
+  },
+  {
+   "id": "dhikr.istighfar",
+   "userId": null,
+   "name": "Istighfar",
+   "isDefault": true,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2026-01-01T00:00:00.000Z",
+   "updatedAt": "2026-01-01T00:00:00.000Z",
+   "arabicText": "أَسْتَغْفِرُ اللَّهَ",
+   "usageCount": 0
+  },
+  {
+   "id": "dhikr.salawat",
+   "userId": null,
+   "name": "Salawat",
+   "isDefault": true,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2026-01-01T00:00:00.000Z",
+   "updatedAt": "2026-01-01T00:00:00.000Z",
+   "arabicText": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+   "usageCount": 0
+  },
+  {
+   "id": "dhikr.subhanallah",
+   "userId": null,
+   "name": "Subhanallah",
+   "isDefault": true,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2026-01-01T00:00:00.000Z",
+   "updatedAt": "2026-01-01T00:00:00.000Z",
+   "arabicText": "سُبْحَانَ اللَّهِ",
+   "usageCount": 0
+  },
+  {
+   "id": "c50d23fd02f8e48c29dc378cf",
+   "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+   "name": "qzlist",
+   "isDefault": false,
+   "isActive": true,
+   "archivedAt": null,
+   "createdAt": "2027-01-01T10:07:40.441Z",
+   "updatedAt": "2027-01-01T10:07:40.441Z",
+   "arabicText": null,
+   "usageCount": 1
+  }
+ ],
+ "GET /own/lists": [
+  {
+   "id": "c16f544a78261494295c0b092",
+   "name": "qzclinic",
+   "icon": "health",
+   "place": null,
+   "archivedAt": null,
+   "createdAt": "2027-01-01T10:07:43.727Z",
+   "items": [
+    {
+     "id": "cc097e0301aea463a931ef49d",
+     "name": "qztablet",
+     "kind": "DONE",
+     "word": null,
+     "pair": false,
+     "perDay": 2,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:44.242Z",
+     "when": {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "uses": 1,
+     "last": {
+      "id": "cbeab3c7811614694bf53e02d",
+      "listId": "c16f544a78261494295c0b092",
+      "itemId": "cc097e0301aea463a931ef49d",
+      "date": "2027-01-01",
+      "createdAt": "2027-01-01T10:07:44.487Z",
+      "n": null,
+      "m": null,
+      "t": "08:10",
+      "notes": null
+     }
+    },
+    {
+     "id": "c0efc1e279e6c4a2f879d7281",
+     "name": "qzweight",
+     "kind": "AMOUNT",
+     "word": "kg",
+     "pair": false,
+     "perDay": 1,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:44.369Z",
+     "when": {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "uses": 1,
+     "last": {
+      "id": "c8397b4b3de9b48d9b6840e46",
+      "listId": "c16f544a78261494295c0b092",
+      "itemId": "c0efc1e279e6c4a2f879d7281",
+      "date": "2026-12-31",
+      "createdAt": "2027-01-01T10:07:44.589Z",
+      "n": 72.4,
+      "m": null,
+      "t": null,
+      "notes": null
+     }
+    }
+   ]
+  }
+ ],
+ "GET /quran/kept": {
+  "places": [
+   {
+    "id": "c699a1612d2474d1190786ae1",
+    "surah": 18,
+    "verse": 10,
+    "date": "2027-01-01",
+    "changed": 1798798064867
+   }
+  ],
+  "marks": [
+   {
+    "surah": 67,
+    "verse": 13,
+    "date": "2027-01-01",
+    "at": 1798798065031
+   }
+  ],
+  "notes": [
+   {
+    "surah": 67,
+    "verse": 16,
+    "date": "2027-01-01",
+    "at": 1798798065295,
+    "text": "qzverse"
+   }
+  ]
+ },
+ "GET /routine/items": [
+  {
+   "id": "c1495d6285e34456aa5700769",
+   "kind": "QURAN",
+   "name": "Quran",
+   "refId": null,
+   "part": "ANY",
+   "sortOrder": 0,
+   "archivedAt": null,
+   "createdAt": "2027-01-01T10:07:45.397Z",
+   "spans": [
+    {
+     "unit": "PAGES",
+     "target": 5,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "prayers": [],
+     "steps": [],
+     "startDate": "2027-01-01",
+     "endDate": null
+    }
+   ]
+  },
+  {
+   "id": "cd72e16ff555c42e59899cdee",
+   "kind": "CUSTOM",
+   "name": "qzhabit",
+   "refId": null,
+   "part": "ANY",
+   "sortOrder": 1,
+   "archivedAt": null,
+   "createdAt": "2027-01-01T10:07:40.488Z",
+   "spans": [
+    {
+     "unit": "TIMES",
+     "target": 1,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "prayers": [],
+     "steps": [],
+     "startDate": "2027-01-01",
+     "endDate": null
+    }
+   ]
+  },
+  {
+   "id": "c6e9bd9ff759742128724b388",
+   "kind": "MOVEMENT",
+   "name": "Walk",
+   "refId": null,
+   "part": "ANY",
+   "sortOrder": 2,
+   "archivedAt": null,
+   "createdAt": "2027-01-01T10:07:46.108Z",
+   "spans": [
+    {
+     "unit": "TIMES",
+     "target": 1,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "prayers": [],
+     "steps": [],
+     "perWeek": 3,
+     "startDate": "2027-01-01",
+     "endDate": null
+    }
+   ]
+  }
+ ],
+ "GET /routine/goals": [
+  {
+   "id": "c53fb41b504604fddbdccfaf7",
+   "kind": "KEEP",
+   "title": "qzgoal",
+   "itemId": "cd72e16ff555c42e59899cdee",
+   "unit": null,
+   "target": 25,
+   "startDate": "2027-01-01",
+   "endDate": "2027-01-30",
+   "endedOn": null,
+   "steps": [],
+   "createdAt": "2027-01-01T10:07:53.876Z",
+   "value": 1,
+   "reachedOn": null,
+   "milestones": [
+    {
+     "at": 7,
+     "title": null,
+     "reachedOn": null
+    },
+    {
+     "at": 13,
+     "title": null,
+     "reachedOn": null
+    },
+    {
+     "at": 19,
+     "title": null,
+     "reachedOn": null
+    },
+    {
+     "at": 25,
+     "title": null,
+     "reachedOn": null
+    }
+   ]
+  }
+ ],
+ "GET /routine/calendar": {
+  "versions": [
+   {
+    "id": "cf2d36b2d13cd46f984fc84cc",
+    "kind": "TRAVEL",
+    "name": "qzversion",
+    "createdAt": "2027-01-01T10:07:54.312Z",
+    "items": []
+   }
+  ],
+  "switches": [],
+  "beside": null,
+  "excused": []
+ },
+ "GET /tracking/summary": {
+  "date": "2027-01-01",
+  "dailyPrayers": [
+   {
+    "id": "cc6b718299ce94151b5441436",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.334Z",
+    "updatedAt": "2027-01-01T10:07:40.334Z",
+    "prayerName": "FAJR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "c398923a2936340c381a761b4",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.356Z",
+    "updatedAt": "2027-01-01T10:07:40.356Z",
+    "prayerName": "ZUHR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   },
+   {
+    "id": "cf53168d5b50a4d7ebb48251c",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:40.361Z",
+    "updatedAt": "2027-01-01T10:07:40.361Z",
+    "prayerName": "ASR",
+    "prayerStatusId": "PRAYED_ON_TIME",
+    "prayerStatus": {
+     "id": "PRAYED_ON_TIME",
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "prayerLocationId": null,
+    "prayerLocation": null,
+    "khushuRating": null
+   }
+  ],
+  "otherPrayers": [],
+  "quran": [],
+  "dhikr": [
+   {
+    "id": "cbefb1186875d4fa4b18a9252",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": "qznote",
+    "createdAt": "2027-01-01T10:07:40.466Z",
+    "updatedAt": "2027-01-01T10:07:40.466Z",
+    "dhikrTypeId": "c50d23fd02f8e48c29dc378cf",
+    "dhikrType": {
+     "id": "c50d23fd02f8e48c29dc378cf",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzlist",
+     "isDefault": false,
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:40.441Z",
+     "updatedAt": "2027-01-01T10:07:40.441Z",
+     "arabicText": null
+    },
+    "count": 33
+   }
+  ],
+  "fasting": [],
+  "charity": [],
+  "islamicStudy": [],
+  "skills": [],
+  "fitness": [],
+  "nutrition": [],
+  "sleep": [
+   {
+    "id": "c660bced44e0b42ed8a598cab",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:52.369Z",
+    "updatedAt": "2027-01-01T10:07:52.369Z",
+    "bedtime": "2026-12-31T22:00:00.000Z",
+    "wakeupTime": "2027-01-01T05:00:00.000Z",
+    "sleepQuality": 4
+   }
+  ],
+  "fitrahPractices": [],
+  "intentions": [
+   {
+    "id": "c479774e237324ae5a2c5d5d5",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": "qzwhy",
+    "createdAt": "2027-01-01T10:07:51.786Z",
+    "updatedAt": "2027-01-01T10:07:51.786Z",
+    "intentionId": "c42f70ebe41e348e68da264e5",
+    "intention": {
+     "id": "c42f70ebe41e348e68da264e5",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzintention",
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:50.861Z",
+     "updatedAt": "2027-01-01T10:07:50.861Z"
+    },
+    "startDate": "2026-12-29T00:00:00.000Z",
+    "endDate": null
+   }
+  ],
+  "tasks": [
+   {
+    "id": "cc494450d2ce543c0badf9c98",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:51.965Z",
+    "updatedAt": "2027-01-01T10:07:51.965Z",
+    "title": "qztask done",
+    "intentionId": null,
+    "intention": null,
+    "taskPriorityId": null,
+    "taskPriority": null,
+    "taskStatusId": "COMPLETED",
+    "taskStatus": {
+     "id": "COMPLETED",
+     "name": "COMPLETED",
+     "label": "Completed",
+     "sortOrder": 3,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+   },
+   {
+    "id": "c10b642e00c814dc4874bbfe8",
+    "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+    "date": "2027-01-01T00:00:00.000Z",
+    "notes": null,
+    "createdAt": "2027-01-01T10:07:52.096Z",
+    "updatedAt": "2027-01-01T10:07:52.096Z",
+    "title": "qztask open",
+    "intentionId": "c42f70ebe41e348e68da264e5",
+    "intention": {
+     "id": "c42f70ebe41e348e68da264e5",
+     "userId": "3f1c7f6e-1111-4222-8333-444455556666",
+     "name": "qzintention",
+     "isActive": true,
+     "archivedAt": null,
+     "createdAt": "2027-01-01T10:07:50.861Z",
+     "updatedAt": "2027-01-01T10:07:50.861Z"
+    },
+    "taskPriorityId": "HIGH",
+    "taskPriority": {
+     "id": "HIGH",
+     "name": "HIGH",
+     "label": "High",
+     "sortOrder": 1,
+     "isActive": true,
+     "createdAt": "2026-01-01T00:00:00.000Z",
+     "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "taskStatusId": null,
+    "taskStatus": null
+   }
+  ],
+  "routine": [
+   {
+    "itemId": "cd72e16ff555c42e59899cdee",
+    "amount": 1,
+    "unit": "TIMES",
+    "steps": [],
+    "date": "2027-01-01"
+   }
+  ],
+  "own": [
+   {
+    "id": "cbeab3c7811614694bf53e02d",
+    "listId": "c16f544a78261494295c0b092",
+    "itemId": "cc097e0301aea463a931ef49d",
+    "date": "2027-01-01",
+    "createdAt": "2027-01-01T10:07:44.487Z",
+    "n": null,
+    "m": null,
+    "t": "08:10",
+    "notes": null
+   }
+  ],
+  "weeks": [
+   {
+    "itemId": "c6e9bd9ff759742128724b388",
+    "before": 0,
+    "of": 1,
+    "due": 1,
+    "after": 2
+   }
+  ]
+ },
+ "GET /tracking/summary/days": {
+  "startDate": "2026-11-22",
+  "endDate": "2027-01-01",
+  "days": [
+   {
+    "date": "2026-12-30",
+    "total": 4,
+    "counts": {
+     "dailyPrayers": 3,
+     "fasting": 1
+    }
+   },
+   {
+    "date": "2026-12-31",
+    "total": 6,
+    "counts": {
+     "dailyPrayers": 3,
+     "quran": 1,
+     "charity": 1,
+     "own": 1
+    }
+   },
+   {
+    "date": "2027-01-01",
+    "total": 9,
+    "counts": {
+     "dailyPrayers": 3,
+     "dhikr": 1,
+     "sleep": 1,
+     "tasks": 2,
+     "routine": 1,
+     "own": 1
+    }
+   }
+  ]
+ },
+ "GET /tracking/summary/insights": {
+  "startDate": "2026-11-22",
+  "endDate": "2027-01-01",
+  "days": [
+   {
+    "date": "2026-12-30",
+    "areas": [
+     "prayer",
+     "fasting"
+    ],
+    "prayers": 3,
+    "quranVerses": 0,
+    "tasksDone": 0,
+    "routinePlanned": 0,
+    "routineKept": 0
+   },
+   {
+    "date": "2026-12-31",
+    "areas": [
+     "prayer",
+     "quran",
+     "charity"
+    ],
+    "prayers": 3,
+    "quranVerses": 10,
+    "tasksDone": 0,
+    "routinePlanned": 0,
+    "routineKept": 0
+   },
+   {
+    "date": "2027-01-01",
+    "areas": [
+     "prayer",
+     "dhikr",
+     "health",
+     "tasks"
+    ],
+    "prayers": 3,
+    "quranVerses": 0,
+    "tasksDone": 1,
+    "routinePlanned": 2,
+    "routineKept": 1
+   }
+  ],
+  "prayers": {
+   "logged": 9,
+   "days": 3,
+   "byPrayer": [
+    {
+     "name": "FAJR",
+     "days": 3
+    },
+    {
+     "name": "ZUHR",
+     "days": 3
+    },
+    {
+     "name": "ASR",
+     "days": 3
+    },
+    {
+     "name": "MAGHRIB",
+     "days": 0
+    },
+    {
+     "name": "ISHA",
+     "days": 0
+    }
+   ],
+   "byStatus": [
+    {
+     "name": "PRAYED_ON_TIME",
+     "label": "Prayed on Time",
+     "count": 9
+    }
+   ],
+   "byLocation": [],
+   "byRating": [],
+   "other": []
+  },
+  "quran": {
+   "verses": 10,
+   "days": 1,
+   "byActivity": [
+    {
+     "name": "RECITATION",
+     "label": "Recitation",
+     "verses": 10
+    }
+   ],
+   "bySurah": [
+    {
+     "surahNumber": 18,
+     "surahName": "Al-Kahf",
+     "verses": 10
+    }
+   ]
+  },
+  "dhikr": {
+   "count": 33,
+   "days": 1,
+   "byType": [
+    {
+     "id": "c50d23fd02f8e48c29dc378cf",
+     "name": "qzlist",
+     "count": 33
+    }
+   ]
+  },
+  "fasting": {
+   "count": 1,
+   "byType": [
+    {
+     "id": "fast.arafah",
+     "name": "Arafah",
+     "count": 1
+    }
+   ]
+  },
+  "charity": {
+   "count": 1,
+   "byType": [
+    {
+     "id": "giving.a-kind-word",
+     "name": "A kind word",
+     "count": 1
+    }
+   ]
+  },
+  "study": {
+   "minutes": 0,
+   "sessions": 0,
+   "days": 0,
+   "bySubject": []
+  },
+  "skills": [],
+  "health": {
+   "days": 1,
+   "sleep": {
+    "nights": 1,
+    "typicalMinutes": 420,
+    "byQuality": [
+     {
+      "quality": 4,
+      "nights": 1
+     }
+    ]
+   },
+   "movement": {
+    "minutes": 0,
+    "days": 0,
+    "byActivity": []
+   },
+   "foods": [],
+   "fitrah": []
+  },
+  "tasks": {
+   "done": 1
+  },
+  "own": [
+   {
+    "id": "c16f544a78261494295c0b092",
+    "name": "qzclinic",
+    "icon": "health",
+    "place": null,
+    "archived": false,
+    "items": [
+     {
+      "id": "cc097e0301aea463a931ef49d",
+      "name": "qztablet",
+      "kind": "DONE",
+      "word": null,
+      "pair": false,
+      "days": [
+       "2027-01-01"
+      ],
+      "times": 1,
+      "total": null,
+      "values": [],
+      "words": []
+     },
+     {
+      "id": "c0efc1e279e6c4a2f879d7281",
+      "name": "qzweight",
+      "kind": "AMOUNT",
+      "word": "kg",
+      "pair": false,
+      "days": [
+       "2026-12-31"
+      ],
+      "times": 1,
+      "total": null,
+      "values": [
+       {
+        "date": "2026-12-31",
+        "n": 72.4
+       }
+      ],
+      "words": []
+     }
+    ]
+   }
+  ],
+  "routine": {
+   "planned": 2,
+   "kept": 1,
+   "items": [
+    {
+     "id": "c1495d6285e34456aa5700769",
+     "name": "Quran",
+     "kind": "QURAN",
+     "unit": "PAGES",
+     "planned": 1,
+     "kept": 0,
+     "amount": 0,
+     "keptDays": [],
+     "partDays": []
+    },
+    {
+     "id": "cd72e16ff555c42e59899cdee",
+     "name": "qzhabit",
+     "kind": "CUSTOM",
+     "unit": "TIMES",
+     "planned": 1,
+     "kept": 1,
+     "amount": 1,
+     "keptDays": [
+      "2027-01-01"
+     ],
+     "partDays": []
+    }
+   ]
+  },
+  "intentions": [
+   {
+    "id": "c479774e237324ae5a2c5d5d5",
+    "intentionId": "c42f70ebe41e348e68da264e5",
+    "name": "qzintention",
+    "startDate": "2026-12-29",
+    "endDate": null,
+    "date": "2027-01-01",
+    "tasksDone": 0
+   }
+  ]
+ },
+ "entries qztablet": [
+  {
+   "id": "cbeab3c7811614694bf53e02d",
+   "listId": "c16f544a78261494295c0b092",
+   "itemId": "cc097e0301aea463a931ef49d",
+   "date": "2027-01-01",
+   "createdAt": "2027-01-01T10:07:44.487Z",
+   "n": null,
+   "m": null,
+   "t": "08:10",
+   "notes": null
+  }
+ ],
+ "entries qzweight": [
+  {
+   "id": "c8397b4b3de9b48d9b6840e46",
+   "listId": "c16f544a78261494295c0b092",
+   "itemId": "c0efc1e279e6c4a2f879d7281",
+   "date": "2026-12-31",
+   "createdAt": "2027-01-01T10:07:44.589Z",
+   "n": 72.4,
+   "m": null,
+   "t": null,
+   "notes": null
+  }
+ ],
+ "reminders": {
+  "on": true,
+  "offered": true,
+  "told": true,
+  "calls": {
+   "FAJR": false,
+   "ZUHR": true,
+   "ASR": true,
+   "MAGHRIB": true,
+   "ISHA": true
+  },
+  "prayers": {
+   "FAJR": true,
+   "ZUHR": true,
+   "ASR": true,
+   "MAGHRIB": true,
+   "ISHA": true
+  },
+  "whole": false,
+  "details": "where",
+  "again": "hour",
+  "before": false,
+  "ending": false,
+  "greeting": false,
+  "inDay": "off",
+  "night": false,
+  "talks": false,
+  "evening": {
+   "on": true,
+   "at": "20:15"
+  },
+  "habits": {
+   "cd72e16ff555c42e59899cdee": {
+    "way": "TIMES",
+    "at": [
+     "07:45"
+    ]
+   }
+  },
+  "own": {
+   "cc097e0301aea463a931ef49d": {
+    "at": [
+     "08:00",
+     "20:00"
+    ],
+    "named": true
+   }
+  },
+  "quiet": {
+   "from": "23:00",
+   "to": "06:30"
+  },
+  "discreet": false,
+  "pausedUntil": null,
+  "since": "2027-01-01T10:07",
+  "joined": true
+ },
+ "pause": {
+  "on": true,
+  "apps": {
+   "com.android.chrome": "Chrome"
+  },
+  "limits": {
+   "com.android.chrome": 45
+  },
+  "offer": "breath",
+  "dhikr": {
+   "name": "Subhanallah",
+   "times": 3
+  },
+  "words": "",
+  "prayers": true,
+  "line": true
+ },
+ "key": {
+  "standing": "open",
+  "hasKey": true,
+  "codeKept": false,
+  "codeMark": "unseen",
+  "mine": "{\"closed\":{\"qznote\":\"2027-01-01\"}}",
+  "apart": null
+ },
+ "status": "signedIn"
+}
