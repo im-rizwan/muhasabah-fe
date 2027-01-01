@@ -1,0 +1,41 @@
+touch /dev/input/event2
+the day: Fajr, Prayed. 14 left  | Morning adhkar, Done. 14 left  | No phone before Fajr, When you’re ready. 14 left  | Quran, 1 of 2 pages. 14 left  | Istighfar, 100 of 300 times. 14 left  | Dhuhr, Not logged yet. 14 left  | Learn, 15 minutes. 14 left  | Fast, When you’re ready. 14 left  | Drink water, 8 glasses. 14 left  | Asr, Now · Not logged yet. 14 left  | Vitamin D, Done. 14 left  | The white tablet, 1 of 2. 14 left  | Water the plants, Done. 14 left  | Maghrib, Begins at 6:04 PM. 14 left  | Before I sleep, 4 adhkar. 14 left  | Read with the children, When you’re ready. 14 left  | Call my mother, When you’re ready. 14 left  | Isha, Begins at 7:32 PM. 14 left 
+THUMBS Android new: tap 26 of 30, up 24 of 24, down 24 of 24 tap 0 on Fajr: nothing; tap 1 on Fast: another; tap 14 on Fast: nothing; tap 24 on Water the plants: nothing
+== FAIL a thumb’s touches do what they mean ({'tap': 26, 'up': 24, 'down': 24} of {'tap': 30, 'up': 24, 'down': 24})
+shot filling
+film fill
+shot filled
+== PASS water is filled by hand ( 4 of 8 glasses ;  Your day, Drink water, 4 of 8 glasses. 14 left )
+== PASS held and taken along, nothing is done and nothing is asked (ming | Isha, 7:32 PM, Upcoming | Isha | العشاء | 7:32 PM | Beyond the five | 1 of 4 done | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Fast: Not yet | Fast | Fast | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick)
+shot along
+shot carrying
+film carry
+== PASS a thing is carried to after Maghrib (done | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Fast: Not yet | Fast | Fast | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | No phone before Fajr is after Maghrib today | Every day | Every day | Undo | Undo)
+shot carried
+shot gesture-nav
+== PASS let go up to 22 from the glass is yesterday, 45 is today, after 0s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+== PASS let go up to 22 from the glass is yesterday, 45 is today, after 0.15s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+== PASS begun at the left edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+== PASS begun at the right edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+== PASS a tap on the arrow, or beside it, is yesterday ({10: 'yesterday', 16: 'yesterday', 23: 'yesterday', 28: 'yesterday'})
+== PASS the name opens the same choices as the piece
+== PASS and there it is one press (Asr | Asr | Close | Today at 3:42 PM · everything here is optional | How it went | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when yo)
+shot from-the-name
+shot coming
+film yesterday
+== PASS slid to the arrow, yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Options for Fajr | Fajr | Prayed | More ways to use the bar | Your day, Fajr,)
+shot yesterday
+film back
+== PASS and back
+== PASS turned back, today stays
+film week
+== PASS a pinch is the week (week)
+shot week
+film weeks
+== PASS another is the weeks (weeks)
+shot weeks
+film into
+== PASS a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Friday 27 November | Back to today | Today | Options for Istighfar | Istighfar | 220 of 300 times | More ways to )
+shot into
+shot ways
+shot how
