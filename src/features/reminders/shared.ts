@@ -59,15 +59,19 @@ function readGeneral(how: Said, here: ReminderSettings): General {
 const ownFrom = (kept: unknown): OwnReminder | null =>
   isObject(kept) && Array.isArray(kept.at) && kept.at.some(isTime) ? { at: kept.at.filter(isTime) as string[], named: kept.named === true } : null;
 
-/** All of what the others have, for this phone. */
+/**
+ * All of what the others have, for this phone. By the ids things have now:
+ * just after a new habit was saved, what is read here may still have the one
+ * it was made with, and the two would take turns for ever.
+ */
 export function settingsOf(shared: SharedReminders, here: ReminderSettings): SharedSettings {
   return {
     ...readGeneral(shared.how ?? {}, here),
-    habits: habitsFrom(Object.fromEntries(shared.habits.map((r) => [r.id, r.reminder]))),
-    own: Object.fromEntries(shared.own.flatMap(({ id, reminder }) => {
+    habits: habitReminders(habitsFrom(Object.fromEntries(shared.habits.map((r) => [r.id, r.reminder])))),
+    own: ownTimes(Object.fromEntries(shared.own.flatMap(({ id, reminder }) => {
       const one = ownFrom(reminder);
       return one ? [[id, one] as const] : [];
-    })),
+    }))),
   };
 }
 
@@ -152,7 +156,7 @@ export function meet(userId: string, shared: SharedReminders, ready: boolean): v
   if (differs(settings, shared)) takeSettings(userId, settingsOf(shared, settings));
 }
 /** Of the reminders here, those that the others have too: what isn't among them is new to them. */
-const others = <T>(mine: Record<string, T>, theirs: SharedReminders['habits']): Record<string, T> => Object.fromEntries(Object.entries(mine).filter(([id]) => theirs.some((r) => r.id === id)));
+const others = <T>(mine: Record<string, T>, theirs: SharedReminders['habits']): Record<string, T> => Object.fromEntries(Object.entries(mine).filter(([id]) => theirs.some((r) => outbox.serverIdOf(r.id) === id)));
 /** They have reminders here, or chose how they want them. A website, and a phone that was never asked, has said nothing. */
 const hasSetUp = (settings: ReminderSettings): boolean => canRemind && (settings.on || plain(generalOf(settings)) !== plain(generalOf(DEFAULTS)));
 

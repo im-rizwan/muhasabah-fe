@@ -4,14 +4,14 @@ import { merged } from '@/ledger/merge';
 import { localServer } from '@/ledger/server';
 import { settle } from '@/ledger/settle';
 import { WORLD } from '@/ledger/world';
-import { hasToChoose, meet, meetPhones, mineEverywhere, namesOf, onlyHere, otherPhones, setHabitReminder, stayApart, theirsHere } from '../shared';
+import { differs, hasToChoose, meet, meetPhones, mineEverywhere, namesOf, onlyHere, otherPhones, setHabitReminder, stayApart, theirsHere } from '../shared';
 import { atLevel, levelOf } from '../levels';
 import { readSettings, saveSettings, takeSettings } from '../settings';
 
 /** One person's phones, each with its own files and its own copy of their records, which meet as the lockbox lets them. */
 jest.useFakeTimers({ now: new Date(2026, 11, 31, 9, 0), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 
-const mockHere: { phone: Phone | null } = { phone: null };
+const mockHere: { phone: Phone | null; ids: Record<string, string> } = { phone: null, ids: {} };
 jest.mock('@/services/kv-storage', () => ({
   createKeyValueStorage: () => {
     const map = () => mockHere.phone!.files;
@@ -23,7 +23,7 @@ jest.mock('../../../../modules/reminders', () => ({ native: {} }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('@/sync', () => ({
   defineOfflineMutation: (d: unknown) => d,
-  outbox: { serverIdOf: (id: string) => id, enqueue: (of: { request: (v: unknown) => { method: string; path: string; body: unknown } }, vars: unknown) => void mockHere.phone!.queue.push(of.request(vars)) },
+  outbox: { serverIdOf: (id: string) => mockHere.ids[id] ?? id, enqueue: (of: { request: (v: unknown) => { method: string; path: string; body: unknown } }, vars: unknown) => void mockHere.phone!.queue.push(of.request(vars)) },
 }));
 
 const ME = 'me';
@@ -216,6 +216,18 @@ describe('two phones that were set up differently before', () => {
     expect(a.settings()).toMatchObject({ discreet: false, night: true });
     expect(hasToChoose(b.settings(), await b.shared())).toBe(false);
   });
+});
+
+it('a habit that was just made has two ids for a moment, and the reminders don’t go back and forth between them', async () => {
+  const phone = await setUp();
+  await phone.ask('PUT', '/reminders', { habits: [{ id: 'clocal00001', reminder: { way: 'SPREAD' } }] });
+  await phone.open();
+  // The habit is saved and has its own id; what was read before still names the other one
+  mockHere.ids = { clocal00001: 'creal000001' };
+  await phone.open();
+  // Else it would be taken again at every look, and the app draws itself to a halt
+  expect(differs(phone.settings(), await phone.shared())).toBe(false);
+  mockHere.ids = {};
 });
 
 describe('between versions', () => {
