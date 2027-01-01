@@ -1,0 +1,16 @@
+PASS quick drag (quick: Quran let go at 1426, stands at 1394)
+PASS ordinary drag (ordinary: Istighfar let go at 1394, stands at 1426)
+PASS slow drag (slow: Learn let go at 1426, stands at 1426)
+PASS slanted drag (slanted: Fast let go at 1426, stands at 1426)
+PASS straight sideways first drag (straight sideways first: Quran let go at 1426, stands at 1394)
+PASS after a rest drag (after a rest: Istighfar let go at 1394, stands at 1426)
+PASS from the edge of the grip drag (from the edge of the grip: Learn let go at 1426, stands at 1426)
+PASS creeping drag (creeping: Fast let go at 1133, stands at 1076)
+PASS 24 random drags, 0 wrong
+PASS 12 scrolls that begin on a row move no row and open nothing (Drink water Call one relative Two pages)
+PASS a tap on the grip does nothing
+PASS a tap on the row opens it
+PASS held on the row itself, it lifts too (held on its words: No phone before Fajr let go at 1037, stands at 1037)
+PASS near the foot the page goes on, with the row (['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water', 'Call one relative', 'Two pages'] then ['Tidy', 'Isha', 'Morning adhkar'])
+PASS and near the top it goes back (['Morning adhkar', 'Fajr', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water'])
+FAIL Today has the same order, in each of its two places ({False: ['Fast', 'Istighfar'], True: []} / ['Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Asr', 'Fast', 'Gym', 'Istighfar', 'Maghrib', 'Drink water', 'Isha'])
