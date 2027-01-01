@@ -96,4 +96,16 @@ final class UITests: XCTestCase {
     if start("?data=rich&at=20:50&go=%2Ftoday") { pages("dark", 5) }; go(PLAN); pages("dark-plan", 3)
     XCUIDevice.shared.appearance = .light
   }
+  /// Does a field keep every letter when they come as fast as a machine sends them? The same is asked of a field the app had before.
+  func test8Typing() {
+    func typed(_ name: String, _ f: XCUIElement, _ text: String) { Thread.sleep(forTimeInterval: 1.2); f.typeText(text); Thread.sleep(forTimeInterval: 1); let v = (f.value as? String) ?? ""; say("TYPED \(name): \(v == text ? "whole" : "LOST") \(v)") }
+    let f = app.textFields.firstMatch
+    for i in 0..<5 {
+      go(PLAN); to("Make another routine", 2); if i % 2 == 0 { press("Make it") }; guard f.waitForExistence(timeout: 5) else { say("TYPED no field"); continue }; f.tap(); typed("routine name, \(i % 2 == 0 ? "after the error" : "fresh")", f, "Evening walk")
+    }
+    for _ in 0..<5 {
+      guard start() else { continue }
+      press("Task, add one", 2); let t = app.textFields.firstMatch.exists ? app.textFields.firstMatch : app.textViews.firstMatch; guard t.waitForExistence(timeout: 5) else { say("TYPED no task field"); continue }; t.tap(); typed("task, as before", t, "Evening walk")
+    }
+  }
 }

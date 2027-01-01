@@ -105,7 +105,8 @@ jobs:
           sudo sysctl debug.lowpri_throttle_enabled=0 || true # a Mac makes a closed app wait for its disk
           for i in $(seq 30); do l=$(sysctl -n vm.loadavg | cut -d' ' -f2 | cut -d. -f1); echo "load $l"; [ "$l" -lt 12 ] && break; sleep 10; done
           xcrun simctl location "$id" set 13.0827,80.2707; xcrun simctl status_bar booted override --time 9:41 || true
-          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet 2>&1 | tail -60 || true
+          only=$(git log -1 --format=%s | sed -n 's/.*{\(.*\)}.*/-only-testing:Presses\/UITests\/\1/p')
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses $only -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet 2>&1 | tail -60 || true
           cp ~/Library/Logs/DiagnosticReports/Muhasabah* /tmp/lab/shots/ 2>/dev/null || true; for f in /tmp/lab/shots/Muhasabah*; do [ -f "$f" ] && mv "$f" "$f.txt"; done
           cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .
       - name: Sheets
