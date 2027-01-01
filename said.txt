@@ -1,0 +1,9 @@
+touch /dev/input/event2
+film drag
+shot dragged
+routine ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Asr', 'Fast', 'Istighfar', 'Gym', 'Maghrib', 'Drink water', 'Isha']
+shot today
+shot today-routine
+shot today-below
+today {False: ['Fast', 'Istighfar'], True: ['No phone before Fajr', 'Learn', 'Gym', 'Drink water']}
+== PASS Today has the same order, in each of its two places ({False: ['Fast', 'Istighfar'], True: ['No phone before Fajr', 'Learn', 'Gym', 'Drink water']} / ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Asr', 'Fast', 'Istighfar', 'Gym', 'Maghrib', 'Drink water', 'Isha'])

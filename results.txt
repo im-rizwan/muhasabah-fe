@@ -1,0 +1,1 @@
+PASS Today has the same order, in each of its two places ({False: ['Fast', 'Istighfar'], True: ['No phone before Fajr', 'Learn', 'Gym', 'Drink water']} / ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Asr', 'Fast', 'Istighfar', 'Gym', 'Maghrib', 'Drink water', 'Isha'])
