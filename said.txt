@@ -1,0 +1,39 @@
+touch /dev/input/event2
+== PASS slides that begin at the bar’s left end: 16 times, 0 wrong
+shot bar-under-a-finger
+film bar
+== PASS let go on Plan, Plan opens (Plan)
+shot bar-let-go
+film sections
+== PASS Plan goes to Goals
+film period
+== PASS Rhythm goes to Year (Year)
+shot period
+film days
+== PASS Salah goes to the day it is let go on (Tue 8 December for Tue 8 December)
+shot days
+== PASS the bar: 60 random touches, 0 wrong
+== PASS let go on Quick: 20 times, 0 wrong
+== PASS a tap on Quick still opens it
+== PASS taps on the bar: 12 times, 0 wrong
+== PASS swipes from the very edge, over the bar: 12 times, 0 opened another page
+== PASS Plan’s sections: 24 random touches, 0 wrong
+== PASS Rhythm’s period: 24 random touches, 0 wrong
+== PASS the days in Salah: 24 random touches, 0 wrong
+gliding Total frames rendered: 92 Janky frames: 90 (97.83%) 50th percentile: 97ms 90th percentile: 117ms 95th percentile: 125ms 99th percentile: 150ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+tapping Total frames rendered: 31 Janky frames: 31 (100.00%) 50th percentile: 125ms 90th percentile: 250ms 95th percentile: 350ms 99th percentile: 400ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+shot prayer-sheet
+shot prayer-sheet-low
+shot rating
+shot rating-under-a-finger
+== PASS and on 2 (2)
+== PASS a rating in a sheet is let go on 4 (4)
+shot worship
+sections in large text {'Salah': ([53, 307, 218, 433], True), 'Quran': ([271, 307, 457, 433], False)}
+== PASS held by the chosen one, a wide row glides (Quran)
+shot scrolled
+after a scroll Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | Where you stopped | Al-Kahf, verse 10 | الكهف | Page 294 · Juz 15 | Carry on reading | Carry on reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 
+== PASS the bar glides in large text (Plan)
+shot bar
+== PASS nothing crashed
+== PASS no errors from the app’s code
