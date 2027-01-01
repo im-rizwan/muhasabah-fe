@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { PhoneOnly } from '@/components/ui/PhoneOnly';
@@ -57,13 +58,13 @@ export function HabitReminderPicker({ habit, value, onChange }: HabitReminderPic
   return (
     <View style={styles.group}>
       <SectionTitle>Reminder</SectionTitle>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Reminder">
+      <GlideRow label="Reminder" style={styles.chips}>
         {waysFor(habit, quiet).map((w) => (
           <Chip key={w ?? 'together'} selected={way === w} onChange={() => w !== way && onChange(startOf(w, habit, quiet))}>
             {w ? LABEL[w] : together(habit, settings)}
           </Chip>
         ))}
-      </View>
+      </GlideRow>
 
       {value?.way === 'SPREAD' ? <Spread habit={habit} value={value} onChange={onChange} settings={settings} /> : null}
 
