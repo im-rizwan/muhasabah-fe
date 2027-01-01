@@ -298,18 +298,22 @@ export interface GoalRecord extends Dated {
 /** What is asked, without when. */
 export type PlanSize = Omit<RoutineSpan, 'startDate' | 'endDate' | 'excused' | 'versionId' | 'ramadan'>;
 
-/** What a version says of one habit, by the habit's id. One that is as usual has none (or one that was dropped). */
+/** What another routine says of one habit, by the habit's id. One it says nothing of has none (or one that was dropped). */
 export interface VersionItem extends Dated {
-  /** null: left out. */
+  /** null: left out. Only on the days before they were on side by side (calendar.ts): now nothing takes from the main routine. */
   plan: PlanSize | null;
-  /** It was added for this version: outside it, there is no such habit. */
+  /** It isn't in the main routine: asked only while this one is on, or another it is in too. */
   only?: true;
   /** The first day it said anything. */
   from?: Day;
   /** What it said on the days before it was changed, earliest first: up to and with `until`. No plan: as usual. */
   before?: { until: Day; plan?: PlanSize | null }[];
 }
-/** Another way the routine can be for a while: Ramadan, travel, a hard week, or the person's own. */
+/**
+ * A routine beside the main one: skin care, Tahajjud, Ramadan. It was a version
+ * that took the main one's place for a while, and keeps that name here and in
+ * what is saved, so that older apps go on reading it. They show one at a time.
+ */
 export interface VersionRecord extends Archivable {
   kind: VersionKind;
   name: string;
@@ -319,11 +323,17 @@ export interface VersionRecord extends Archivable {
   /** With `dropped`: it was made on two devices, and is the other one now. */
   became?: string;
 }
-/** The days a version is on, both included. Of two on the same day, the one turned on later (`at`) is. */
+/** The days a routine is on, both included. Any number can be on the same day. */
 export interface SwitchRow extends Dated {
   version: string;
   start: Day;
   end: Day;
+  /** It goes on until it's turned off, for as long as this is the same day as `end` (calendar.ts, `isOpen`). */
+  open?: Day;
+}
+/** From this day on the routines are on side by side, as far as one device knew. By that day, so none takes another's place. */
+export interface BesideRow extends Dated {
+  from: Day;
 }
 /** Days nothing is asked on. It never says why. */
 export interface ExcusedRow extends Dated {
@@ -348,6 +358,7 @@ export interface CalendarRecord {
   switches: SwitchRow[];
   excused: ExcusedRow[];
   moved?: MovedRow[];
+  beside?: BesideRow[];
 }
 
 /** About the person. The email and the account itself stay with the server. */

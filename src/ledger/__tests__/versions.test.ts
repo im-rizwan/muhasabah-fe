@@ -11,6 +11,7 @@ import { merged } from '../merge';
 import { localServer, type Asked } from '../server';
 import { settle } from '../settle';
 import { WORLD } from '../world';
+import { BEFORE } from '../__testutils__/person';
 
 /** Versions of the routine, excused days, so many times a week, and goals over several habits: through the app's own server, as the screens ask. */
 
@@ -24,7 +25,10 @@ class Person {
   private asked = 0;
   private constructor(readonly ledger: Ledger, readonly name: string) {}
   static async make(name = 'a') {
-    return new Person(await Ledger.open(new MemoryShelf()), name);
+    const ledger = await Ledger.open(new MemoryShelf());
+    // The days from before they were on side by side: kept, and counted as they were (beside.test.ts has the new ones)
+    ledger.calendar.set('me', BEFORE);
+    return new Person(ledger, name);
   }
   private readonly ask = (asked: Asked) => {
     const now = Date.parse(`${this.today}T00:00:00Z`) + this.hour * 3_600_000 + (this.asked += 1);
@@ -106,7 +110,7 @@ describe('a version of the routine', () => {
     const p = await Person.make();
     const five = await p.habit({ kind: 'PRAYERS', unit: 'PRAYERS', prayers: ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'] });
     const v = await p.version();
-    await expect(p.say(v, five, { as: 'OUT' })).rejects.toThrow('every version');
+    await expect(p.say(v, five, { as: 'OUT' })).rejects.toThrow('main routine');
     await p.turnOn(v, START, '2027-02-08');
     expect(sizes(await p.item(five), START, '2027-02-09')).toBe('5 5 5 5 5 5 5');
   });
@@ -273,7 +277,7 @@ it('gives the screen and the reports the same answer for every day, in any order
           break;
         }
         case 3: {
-          const on = (await p.calendar()).switches.find((s) => s.startDate <= day && s.endDate >= day);
+          const on = (await p.calendar()).switches.find((s) => s.startDate <= day && s.endDate! >= day);
           if (on) await p.send('PUT', `/routine/switches/${on.id}`, { endDate: addDays(day, -1) });
           break;
         }

@@ -7,7 +7,7 @@ import { spanOn } from '@/features/routine/credit';
 import { openApp, press, settle, tearDown, useSmokeClock } from '../__testutils__/app';
 import { phone } from '../__testutils__/phone';
 
-/** Versions and excused days on the real screens, with the counting that is on the phone behind them, as people use them. */
+/** Routines beside the main one and excused days on the real screens, with the counting that is on the phone behind them, as people use them. */
 jest.setTimeout(60_000);
 beforeEach(useSmokeClock);
 afterEach(async () => {
@@ -27,81 +27,145 @@ async function prayed(p: Phone, days: string[], names = FIVE) {
   const prayerStatusId = (await p.send<{ id: string; name: string }[]>('GET', '/reference/prayer-statuses')).find((s) => s.name === 'PRAYED_ON_TIME')!.id;
   for (const date of days) for (const prayerName of names) await p.send('POST', '/tracking/prayers/daily', { date, prayerName, prayerStatusId });
 }
-async function inRamadan(p: Phone, read: string, startDate = '2027-02-08', endDate = '2027-02-15') {
-  const { versions } = await p.send<RoutineCalendar>('POST', '/routine/versions', { kind: 'RAMADAN', name: 'Ramadan' });
-  const id = versions[0]!.id;
-  await p.send('PUT', `/routine/versions/${id}/items/${read}`, { as: 'OWN', unit: 'PAGES', target: 20, from: '2027-02-08' });
+const on = async (p: Phone, name: string, endDate: string | null = null, startDate = '2027-02-08') => {
+  const { versions } = await p.send<RoutineCalendar>('POST', '/routine/versions', { kind: 'OWN', name });
+  const id = versions.find((v) => v.name === name)!.id;
   await p.send('POST', '/routine/switches', { versionId: id, startDate, endDate });
   return id;
-}
+};
+const ONCE = { unit: 'TIMES', target: 1 };
 
-it('a while is made once with its days, however often it is pressed', async () => {
+it('another routine is made once, however often it is pressed, and the next one is on with it', async () => {
   const p = await phone(new Date(2026, 11, 14, 14, 0));
   await p.habit({}, '2026-12-08');
+  for (const name of ['Skin care', 'Tahajjud']) {
+    await openApp('/plan?section=routine');
+    await press(await button(/^Make another routine/));
+    await press(await screen.findByLabelText(name));
+    const make = await button('Make it');
+    await act(async () => {
+      fireEvent.press(make);
+      fireEvent.press(make);
+    });
+    await settle(200);
+    expect(screen.queryByText(/It isn’t here|isn’t in your plan/)).toBeNull();
+    expect(said()).toBe(`${name} is on, beside your main routine`);
+  }
+  expect((await calendar(p)).versions.map((v) => v.name)).toEqual(['Skin care', 'Tahajjud']);
+  expect((await calendar(p)).switches).toEqual([1, 2].map(() => expect.objectContaining({ startDate: '2026-12-14', endDate: null })));
   await openApp('/plan?section=routine');
-  await press(await button(/^Plan something for a while/));
-  await press(await button(/^Travel/));
-  const start = await button('Start it today');
-  await act(async () => {
-    fireEvent.press(start);
-    fireEvent.press(start);
-  });
+  expect(await button('Skin care, On · nothing in it yet')).toBeTruthy();
+  expect(await button('Tahajjud, On · nothing in it yet')).toBeTruthy();
+});
+
+it('Today has the main routine first, and each of the others under its own name', async () => {
+  const p = await phone(new Date(2027, 1, 10, 14, 0));
+  await p.habit({ name: 'Walk' }, '2027-02-08');
+  const [skin, night] = [await on(p, 'Skin care'), await on(p, 'Tahajjud', '2027-02-20')];
+  await p.habit({ name: 'Cream', ...ONCE, onlyIn: skin }, '2027-02-08');
+  await p.habit({ name: 'Two rakahs', ...ONCE, onlyIn: night, ibadah: true }, '2027-02-08');
+  await openApp('/today');
+  await settle(300);
+  const tabs = within(await screen.findByTestId('day-tabs'));
+  const rows = within(tabs.getByLabelText('Skin care'));
+  expect(rows.getByText('Cream')).toBeTruthy();
+  expect(within(tabs.getByLabelText('Your routine')).queryByText('Cream')).toBeNull();
+  // Worship stands with the prayers, under the name of its routine too
+  const ibadah = within(screen.getByTestId('other-ibadah'));
+  expect(within(ibadah.getByLabelText('Tahajjud')).getByText('Two rakahs')).toBeTruthy();
+  expect(ibadah.queryByText('Beyond the five')).toBeNull();
+  await press(await screen.findByRole('checkbox', { name: 'Cream: Not yet' }));
   await settle(200);
-  expect(screen.queryByText(/It isn’t here|isn’t in your routine/)).toBeNull();
-  expect(said()).toBe('Travel is on until 20 December');
-  expect((await calendar(p)).versions).toHaveLength(1);
-  expect((await calendar(p)).switches).toEqual([expect.objectContaining({ startDate: '2026-12-14', endDate: '2026-12-20' })]);
+  expect(tabs.getByRole('button', { name: 'Skin care, All done' })).toBeTruthy();
+  await press(tabs.getByRole('button', { name: 'Skin care, All done' }));
+  expect(tabs.queryByText('Cream')).toBeNull();
 });
 
-it('a size changed inside a version is there from tomorrow, and going back to the usual ends all of it', async () => {
+it('a habit that is in two of them shows once, and is changed in which it is from its sheet', async () => {
   const p = await phone(new Date(2027, 1, 10, 14, 0));
-  const read = await p.habit({}, '2027-02-08');
-  const id = await inRamadan(p, read);
-  await p.tick(read, '2027-02-10', 20);
-  await openApp(`/plan/version/${id}`);
-  await press(await button(/^Read, 20 pages/));
-  await press(await screen.findByLabelText('10 pages'));
+  await p.habit({ name: 'Walk' }, '2027-02-08');
+  const [skin, night] = [await on(p, 'Skin care'), await on(p, 'Exams')];
+  const water = await p.habit({ name: 'Water', ...ONCE, onlyIn: skin }, '2027-02-08');
+  await openApp(`/plan/version/${skin}`);
+  await press(await button(/^Water,/));
+  await press(await screen.findByLabelText('Exams'));
+  expect(screen.getByText('It’s asked while any of them is on, and shows once.')).toBeTruthy();
   await press(await button('Save changes'));
-  await settle(150);
-  expect(screen.getByText('On until 15 February')).toBeTruthy();
-  expect(await sizes(p, read, '2027-02-08', '2027-02-16')).toBe('20 20 20 10 10 10 10 10 5');
-  await press(await button(/^Go back to my everyday routine now/));
-  await settle(150);
-  expect(said()).toBe('Your everyday routine is back');
-  expect(await sizes(p, read, '2027-02-08', '2027-02-16')).toBe('20 20 5 5 5 5 5 5 5');
+  await settle(200);
+  expect(said()).toBe('“Water” is in Skin care and Exams');
+  expect((await calendar(p)).versions.map((v) => v.items.map((i) => i.itemId))).toEqual([[water], [water]]);
+  expect(await button(/^Water, .*Also in Exams/)).toBeTruthy();
+  await openApp('/today');
+  await settle(300);
+  expect(screen.getAllByRole('checkbox', { name: 'Water: Not yet' })).toHaveLength(1);
+  // Out of one of them, it stays in the other
+  await openApp(`/plan/version/${skin}`);
+  await press(await button(/^Water,/));
+  await press(await button('Take it out of Skin care'));
+  await settle(200);
+  expect((await calendar(p)).versions.map((v) => v.items.length)).toEqual([0, 1]);
+  await act(async () => (useToastStore.getState() as unknown as { current: { onAction: () => void } }).current.onAction());
+  await settle(200);
+  expect((await calendar(p)).versions.map((v) => v.items.length)).toEqual([1, 1]);
+  // And to the main one
+  await openApp(`/plan/version/${night}`);
+  await press(await button(/^Water,/));
+  await press(await screen.findByLabelText('Main routine'));
+  await press(await button('Save changes'));
+  await settle(200);
+  expect(said()).toBe('“Water” is in your main routine');
+  await p.send('PUT', `/routine/switches/${(await calendar(p)).switches[0]!.id}`, { endDate: '2027-02-09' });
+  await p.send('PUT', `/routine/switches/${(await calendar(p)).switches.find((s) => s.endDate === null)!.id}`, { endDate: '2027-02-09' });
+  expect(await sizes(p, water, '2027-02-08', '2027-02-12')).toBe('1 1 1 1 1');
 });
 
-it('Travel inside Ramadan says what comes back, and leaves Ramadan whole when it’s taken off', async () => {
+it('something the main routine has already is added to another one as the same thing', async () => {
   const p = await phone(new Date(2027, 1, 10, 14, 0));
-  const read = await p.habit({}, '2027-02-08');
-  await inRamadan(p, read, '2027-02-08', '2027-03-09');
-  const travel = (await p.send<RoutineCalendar>('POST', '/routine/versions', { kind: 'TRAVEL', name: 'Travel' })).versions.find((v) => v.name === 'Travel')!.id;
-  await openApp(`/plan/version/${travel}`);
-  await press(await button('Choose its days'));
-  expect(screen.getByText('The day after, Ramadan is back. You can end it sooner.')).toBeTruthy();
-  await press(await button('Start it today'));
-  await settle(100);
-  expect(said()).toBe('Travel is on. Ramadan is back after 16 February');
-  expect(await sizes(p, read, '2027-02-08', '2027-02-18')).toBe('20 20 5 5 5 5 5 5 5 20 20');
-  await press(await button(/^Go back to Ramadan now/));
-  await settle(100);
-  expect(said()).toBe('Ramadan is back');
-  expect(await sizes(p, read, '2027-02-08', '2027-02-18')).toBe(Array(11).fill(20).join(' '));
+  const quran = await p.habit({ name: 'Quran', kind: 'QURAN', target: 2 }, '2027-02-08');
+  const ramadan = await on(p, 'Ramadan', '2027-02-20');
+  await openApp(`/plan/version/${ramadan}`);
+  await press(await button(/^Add something/));
+  await press(await button(/^Quran/));
+  await press(await screen.findByLabelText('20 pages'));
+  await press(await button('Add it'));
+  await settle(200);
+  expect(said()).toBe('“Quran” is in Ramadan too. It shows once');
+  expect((await p.send<RoutineItem[]>('GET', '/routine/items')).filter((i) => i.kind === 'QURAN')).toHaveLength(1);
+  expect(await sizes(p, quran, '2027-02-09', '2027-02-21')).toBe('2 20 20 20 20 20 20 20 20 20 20 20 2');
+  await openApp('/today');
+  await settle(300);
+  expect(within(screen.getByTestId('quran-today')).getByText('20 pages · Ramadan')).toBeTruthy();
 });
 
-it('a version removed takes what was only in it along, and leaves nothing behind as paused', async () => {
+it('after an update the main routine is there again, and Today says so once', async () => {
+  const p = await phone(new Date(2027, 1, 10, 14, 0));
+  const walk = await p.habit({ name: 'Walk' }, '2027-02-01');
+  const { versions } = await p.send<RoutineCalendar>('POST', '/routine/versions', { kind: 'TRAVEL', name: 'Travel' });
+  await p.send('PUT', `/routine/versions/${versions[0]!.id}/items/${walk}`, { as: 'OUT', from: '2027-02-08' });
+  // Someone who was here yesterday isn't welcomed back
+  await prayed(p, ['2027-02-08', '2027-02-09']);
+  // As an app before this one kept it
+  p.ledger.calendar.set('me', { switches: [{ id: 'csw-older-app', at: 1, changed: 1, version: versions[0]!.id, start: '2027-02-08', end: '2027-02-15' }], excused: [] });
+  expect(await sizes(p, walk, '2027-02-07', '2027-02-12')).toBe('5 out out 5 5 5');
+  await openApp('/today');
+  await settle(300);
+  expect(await screen.findByText('Your main routine is back')).toBeTruthy();
+  expect(screen.getByText('Walk')).toBeTruthy();
+});
+
+it('one removed takes what was only in it along, and leaves nothing behind as paused', async () => {
   const p = await phone(new Date(2027, 1, 10, 14, 0));
   const read = await p.habit({}, '2027-02-08');
-  const id = await inRamadan(p, read);
-  await p.habit({ name: 'Tarawih', unit: 'TIMES', target: 1, onlyIn: id }, '2027-02-08');
+  const id = await on(p, 'Ramadan', '2027-02-15');
+  const tarawih = await p.habit({ name: 'Tarawih', ...ONCE, onlyIn: id }, '2027-02-08');
   await openApp(`/plan/version/${id}`);
   await press(await button('Remove it from my plan'));
   await press(await button('Remove it'));
   await settle(200);
   expect(await screen.findByText('Read')).toBeTruthy();
   expect(screen.queryByText('Paused')).toBeNull();
-  expect(screen.queryByText('Tarawih')).toBeNull();
-  expect(await sizes(p, read, '2027-02-08', '2027-02-11')).toBe('20 20 5 5');
+  expect(await sizes(p, read, '2027-02-08', '2027-02-11')).toBe('5 5 5 5');
+  expect(await sizes(p, tarawih, '2027-02-08', '2027-02-11')).toBe('1 1 out out');
 });
 
 it('on excused days Rhythm and Today hold nothing against anyone', async () => {

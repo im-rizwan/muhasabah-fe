@@ -22,6 +22,7 @@ import type { Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { dayOf } from './date';
 import { FoldedRows } from './FoldedRows';
+import { OtherRoutines } from './OtherRoutines';
 import type { PartOfToday } from './parts';
 
 export type DayTab = 'routine' | 'tasks' | 'goals';
@@ -30,6 +31,8 @@ export type DayTab = 'routine' | 'tasks' | 'goals';
 export const opensOn = (tasksLeft: number): DayTab => (tasksLeft > 0 ? 'tasks' : 'routine');
 
 const SHOWN = 5;
+/** Rows of the routine tab, the other routines' too, before those are one line each. */
+const ROOM = 8;
 
 export interface DayTabsProps {
   tab: DayTab;
@@ -44,7 +47,7 @@ export interface DayTabsProps {
     part: PartOfToday;
     /** False before there is a routine at all. */
     begun: boolean;
-    /** What is different about today: a version that is on, or excused days. */
+    /** What is different about today: excused days. */
     about: { icon: IconName; title: string; subtitle: string; onPress: () => void } | null;
     /** Null on a day gone by. */
     onAdd: (() => void) | null;
@@ -77,7 +80,7 @@ export function DayTabs({ tab, onTab, day, now, counts, ready, routine, tasks, g
       />
       {tab === 'routine' ? (
         <>
-          {routine.begun || routine.part.items.length ? (
+          {routine.begun || !routine.part.empty ? (
             <View style={styles.card}>
               {routine.about ? <ListRow icon={routine.about.icon} title={routine.about.title} subtitle={routine.about.subtitle} chevron onPress={routine.about.onPress} /> : null}
               <FoldedRows
@@ -88,9 +91,14 @@ export function DayTabs({ tab, onTab, day, now, counts, ready, routine, tasks, g
                 label="Your routine"
                 under={!!routine.about}
                 doneToo={!goals}
-                after={onAdd ? (divider) => <ListRow icon="plus" title="Add to your routine" tone="action" onPress={onAdd} divider={divider} /> : undefined}
+                after={(divider) => (
+                  <>
+                    <OtherRoutines groups={routine.part.others} room={ROOM - Math.min(SHOWN, routine.part.items.length)} ready={ready} day={day} under={divider} all={!goals} />
+                    {onAdd ? <ListRow icon="plus" title="Add to your routine" tone="action" onPress={onAdd} divider={divider || routine.part.others.length > 0} /> : null}
+                  </>
+                )}
               />
-              {onAdd || routine.part.items.length ? null : <None>Nothing in your routine that day</None>}
+              {onAdd || !routine.part.empty ? null : <None>Nothing in your routine that day</None>}
             </View>
           ) : (
             <StartSmallCard />

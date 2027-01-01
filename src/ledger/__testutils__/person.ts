@@ -6,12 +6,21 @@ import { Ledger, MemoryShelf } from '@/ledger/ledger';
 import { localServer, type Asked } from '@/ledger/server';
 import { WORLD } from '@/ledger/world';
 
+/** Side by side only from a day no test reaches. */
+export const BEFORE = { switches: [], excused: [], beside: [{ id: '2100-01-01', at: 1, changed: 1, from: '2100-01-01' }] };
 /** One person's phone, asked as the screens ask. `at` is the real moment (UTC). */
 export class Person {
   private asked = 0;
+  /**
+   * True: these are days before the routines were on side by side, when the one turned on last took the main one's place
+   * (ledger/calendar.ts). Those days stay as they were counted, so their rules are still tested.
+   */
+  static before = false;
   private constructor(readonly ledger: Ledger, public at: string, readonly name: string) {}
   static async make(at: string, name = 'a') {
-    return new Person(await Ledger.open(new MemoryShelf()), at, name);
+    const ledger = await Ledger.open(new MemoryShelf());
+    if (Person.before) ledger.calendar.set('me', BEFORE);
+    return new Person(ledger, at, name);
   }
   async send<T>(method: Asked['method'], path: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
     const now = Date.parse(this.at) + (this.asked += 1);

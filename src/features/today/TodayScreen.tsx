@@ -23,8 +23,8 @@ import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
 import { useFirstDay } from '@/features/rhythm/queries';
 import { changeExcused } from '@/features/routine/mutations';
-import { EXCUSED_HREF } from '@/features/routine/routes';
-import { aboutToday, askStill, excusedOn } from '@/features/routine/versions';
+import { EXCUSED_HREF, ROUTINE_HREF } from '@/features/routine/routes';
+import { aboutToday, askStill, broughtBack, excusedOn } from '@/features/routine/versions';
 import { shortDay } from '@/features/routine/words';
 import { useOfflineMutation } from '@/sync';
 import { routineOn } from '@/features/routine/logic';
@@ -288,6 +288,7 @@ export function TodayScreen() {
   const allKnown = logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
   const returning = useSteady(back, allKnown, today);
   const offer = returning ? nextOpen(prayers) : null;
+  const mainBack = broughtBack(routine.calendar, routine.items, today);
   const timesNotice = problem ? TIMES_NOTICE[problem] : null;
   const timesFailed = !timesNotice && ((!!problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown'));
   // In the order in which they matter: one stands over the day at most (notes.ts)
@@ -313,6 +314,16 @@ export function TodayScreen() {
           ? { id: `load:times:${today}`, now: !dayFailed, ...failed('prayer times', times.error, timesUnavailable), onAction: () => void times.refetch() }
           : null,
       elsewhere,
+      mainBack
+        ? {
+            id: `beside:${mainBack.from}`,
+            icon: 'tasks',
+            title: 'Your main routine is back',
+            words: `It’s always on now. ${mainBack.name} is on beside it, and no longer makes it smaller.`,
+            action: 'See your routines',
+            onAction: () => router.push(ROUTINE_HREF),
+          }
+        : null,
       friday
         ? {
             id: `friday:${today}`,
@@ -352,7 +363,7 @@ export function TodayScreen() {
     const behind = all.slice(0, all.findIndex((x) => x.id === p.id)).reverse().find((x) => x.prayer);
     const said = behind ? `${p.name} is after ${behind.name} today` : `${p.name} is first today`;
     // A thing of the routine can stay there: a word is enough, and nobody has to do it again tomorrow
-    const daily = !excused && routine.listed.some((x) => resolve(x.id) === p.id);
+    const daily = !excused && routine.inDay.some((x) => resolve(x.id) === p.id);
     const every = () => {
       const kept = routine.keepPlace(p.id, everyday.map((x) => x.id), all.map((x) => x.id));
       if (kept) undo(`${p.name} is ${spotIn(kept.spot)} every day`, kept.undo);
@@ -413,7 +424,7 @@ export function TodayScreen() {
       // Excused, with nothing planned: there is no bar to stand beside
       <View style={styles.alone}>{addButton}</View>
     ) : null;
-  const worship = parts.ibadah.items.length > 0;
+  const worship = !parts.ibadah.empty;
   const dayBlock = () => (
     <Enter index={i++} style={styles.section}>
       <SectionTitle action={<QiblaButton />}>{worship ? 'Ibadah today' : 'Salah today'}</SectionTitle>

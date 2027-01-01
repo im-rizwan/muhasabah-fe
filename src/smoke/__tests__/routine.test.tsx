@@ -203,7 +203,7 @@ describe('a new size', () => {
   it('leaves a paused thing paused', async () => {
     await setUp();
     await openApp('/plan?section=routine');
-    await screen.findByText('What you always do, each on its own days.');
+    await screen.findByText('Always on, each thing on its own days.');
     await hold((i) => ({ ...i, spans: [{ ...i.spans[0]!, endDate: '2026-12-10' }] }));
     await press(await button('Quran, 2 pages · Every day · Morning'));
     await press(await screen.findByLabelText('4 pages'));
@@ -218,7 +218,7 @@ describe('a new size', () => {
   it('undoes taking out a paused thing back to paused', async () => {
     await setUp();
     await openApp('/plan?section=routine');
-    await screen.findByText('What you always do, each on its own days.');
+    await screen.findByText('Always on, each thing on its own days.');
     await hold((i) => ({ ...i, spans: [{ ...i.spans[0]!, endDate: '2026-12-10' }] }));
     await press(await button('Quran, 2 pages · Every day · Morning'));
     await press(await button('Take it out of my routine'));
@@ -268,7 +268,7 @@ describe('offline, closed and opened again', () => {
     await waitFor(() => expect(sent('routine.item.create')).toHaveLength(1));
     setServerMode('offline');
     await tearDownScreenAndOpen('/plan?section=routine');
-    await screen.findByText('What you always do, each on its own days.');
+    await screen.findByText('Always on, each thing on its own days.');
     expect(await button('Move, 15 minutes · Every day')).toBeTruthy();
     expect(await button('Quran, 2 pages · Every day · Morning')).toBeTruthy();
   });

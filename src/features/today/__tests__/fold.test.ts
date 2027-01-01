@@ -1,4 +1,4 @@
-import { arrivalOf, folded, type FoldItem } from '../fold';
+import { arrivalOf, folded, type FoldItem, opened } from '../fold';
 
 const row = (id: string, done = false): FoldItem => ({ id, done, draw: () => null });
 const ids = (rows: FoldItem[]) => rows.map((r) => r.id).join('');
@@ -24,5 +24,15 @@ describe('what of a list stands on Today', () => {
   });
   it('is empty when everything was done, and all of it is one press away', () => {
     expect(look(list('ABC'), list('ABC'))).toEqual(['', '', 'abc']);
+  });
+});
+
+describe('the routines beside the main one', () => {
+  const group = (id: string, n: number, done = 0) => ({ id, name: id, left: n - done, of: n, items: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, done: i < done, draw: () => null })) });
+  it('stand open while there is room, in their order, and closed once done', () => {
+    expect(opened([group('a', 2), group('b', 3), group('c', 1)], 8)).toEqual({ a: true, b: true, c: true });
+    expect(opened([group('a', 2), group('b', 3), group('c', 1)], 3)).toEqual({ a: true, b: false, c: true });
+    expect(opened([group('a', 2, 2), group('b', 3, 1)], 3)).toEqual({ a: false, b: true });
+    expect(opened([group('a', 1)], 0)).toEqual({ a: false });
   });
 });

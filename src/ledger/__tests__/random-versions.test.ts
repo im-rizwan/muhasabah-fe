@@ -13,7 +13,7 @@ const roll = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
 const plans = async (p: Person, id: string, to: string) => { const i = await p.item(id); return eachDay(START, to).map((d) => { const s = spanOn(i, d); if (!s) return `${d} out`; const { startDate: _a, endDate: _b, versionId: _c, excused: _e, ...r } = s; return `${d} ${plainText(r)}`; }); };
 async function step(p: Person, day: string, habits: string[], versions: string[], log: string[]) {
   const c = await p.calendar(); const live = versions.filter((v) => c.versions.some((x) => x.id === v)); const v = live[roll(live.length || 1)]; const h = habits[roll(habits.length)]!;
-  const future = c.switches.filter((s) => s.startDate > day); const cur = c.switches.filter((s) => s.startDate <= day && s.endDate >= day);
+  const future = c.switches.filter((s) => s.startDate > day); const cur = c.switches.filter((s) => s.startDate <= day && s.endDate! >= day);
   const op = roll(12); log.push(`${p.name} ${day} op${op}`);
   if (op === 0 && v) { const s = addDays(day, roll(6)); await p.turnOn(v, s, addDays(s, roll(9))); }
   else if (op === 1 && v) await p.say(v, h, [{ as: 'OUT' }, { as: 'SAME' }, { as: 'OWN', unit: 'TIMES', target: 1 + roll(3), perWeek: 1 + roll(6) }][roll(3)]!, addDays(day, roll(2)));
@@ -26,6 +26,9 @@ async function step(p: Person, day: string, habits: string[], versions: string[]
   else if (op === 8) await p.send('PUT', `/routine/items/${h}/plan`, { from: addDays(day, roll(2)), unit: 'TIMES', target: 1 + roll(3) });
   else if (op === 9) await p.send('POST', `/routine/items/${h}/${roll(2) ? 'pause' : 'resume'}`, { from: day });
 }
+/** As it is, and the days from before they were on side by side: those are kept, and counted as they were. */
+describe.each([['side by side', false], ['before', true]])('%s', (_name, before) => {
+beforeAll(() => { Person.before = before; });
 it('one device: no past day changes its size', async () => {
   for (let r = 0; r < (Number(process.env.ROUNDS) || 12); r++) {
     const p = await Person.make(`${START}T09:00:00Z`, `r${r}`); const habits = [await p.habit({ unit: 'TIMES' }, START), await p.habit({ unit: 'TIMES', target: 1, perWeek: 3 }, START)];
@@ -54,4 +57,5 @@ it('Undo in the app of taking out something only in Ramadan', async () => {
   const f = '2027-02-09', to = '2027-02-10';
   await p.send('POST', `/routine/items/${t}/archive`, { from: f }); await p.send('POST', `/routine/items/${t}/unarchive`, { from: to }); await p.send('POST', `/routine/items/${t}/pause`, { from: to }); await p.say(v, t, { as: 'OWN', unit: 'TIMES', target: 1 }, f);
   const i = await p.item(t); expect(eachDay('2027-02-08', '2027-02-14').map((d) => (spanOn(i, d) ? 1 : 0)).join('')).toBe('1111100'); expect(i.onlyIn).toBe(v);
+});
 });

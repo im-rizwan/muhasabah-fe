@@ -68,7 +68,7 @@ const PREFIX: [string, string][] = [
   ['/onboarding/', 'Getting started'],
   ['/account/delete', 'Delete account'],
   ['/settings/lists/', 'Choices when you log'],
-  ['/plan/version/', 'Your routine, for a while'],
+  ['/plan/version/', 'One of your routines'],
   ['/growth/skill/', 'Skill'],
   ['/rhythm/day/', 'A day'],
   ['/rhythm/', 'Rhythm report'],

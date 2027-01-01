@@ -41,7 +41,7 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine' }: Ro
       <SectionTitle note={of === 0 ? undefined : allDone ? 'All done' : `${done} of ${of} done`}>{title}</SectionTitle>
       <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
         {rows.map((row, i) => (
-          <RoutineRow key={row.item.id} row={row} thisWeek={thisWeek} divider={i > 0} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
+          <RoutineRow key={row.item.id} row={row} from={sheets.calendar?.versions.find((v) => v.id === row.credit.span.versionId)?.name} thisWeek={thisWeek} divider={i > 0} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
         ))}
       </View>
       {allDone && wasOpen.current ? (
@@ -57,7 +57,7 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine' }: Ro
 const BESIDE_UP_TO = 1.4;
 
 /** One thing of the routine for a day. */
-export function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress }: { row: DayItem; thisWeek: boolean; divider: boolean; onMark: () => void; onPress: () => void }) {
+export function RoutineRow({ row: { item, credit }, from, thisWeek, divider, onMark, onPress }: { row: DayItem; /** The routine beside the main one that asks it at this size. */ from?: string; thisWeek: boolean; divider: boolean; onMark: () => void; onPress: () => void }) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const { span, amount, target, kept } = credit;
@@ -67,7 +67,7 @@ export function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, o
   const under = fontScale > BESIDE_UP_TO;
   const pieces = week && credit.week ? <WeekPieces {...credit.week} label={thisWeek ? 'this week' : 'that week'} under={under} /> : null;
   const part = item.part === 'ANY' ? null : PART_WORDS[item.part];
-  const about = [progress, part].filter(Boolean).join(' · ');
+  const about = [progress, part, from].filter(Boolean).join(' · ');
   const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;
   return (
     <CheckRow
@@ -77,7 +77,7 @@ export function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, o
       markHint={kept ? 'Takes it back' : 'Marks it done'}
       onMark={onMark}
       onPress={onPress}
-      pressLabel={[item.name, [progress, week, part].filter(Boolean).join(' · ') || null].filter(Boolean).join(', ')}
+      pressLabel={[item.name, [progress, week, part, from].filter(Boolean).join(' · ') || null].filter(Boolean).join(', ')}
       divider={divider}
     >
       <View style={styles.rowWords}>

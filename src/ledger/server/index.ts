@@ -12,7 +12,7 @@ import { ownRoutes } from './own';
 import { profileRoutes, type World } from './profile';
 import { PLACE, quranRoutes } from './quran';
 import { routineRoutes } from './routine';
-import { versionRoutes } from './versions';
+import { bringSideBySide, versionRoutes } from './versions';
 
 export type { Answered, Asked, World };
 
@@ -36,6 +36,7 @@ export function localServer({ ledger, userId, account, world, now = Date.now }: 
     ledger.turn(async () => {
       // A record that has nothing else to send has nothing to send after this either
       const waits = asked.method === 'PUT' && asked.path === PLACE ? new Set(waiting(ledger)) : null;
+      bringSideBySide(desk);
       const answered = await answer(asked);
       await ledger.save([], (name) => !!waits && !waits.has(name));
       return answered;
