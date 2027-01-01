@@ -9,7 +9,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import type { RoutineCalendar, RoutineItem, RoutineVersion } from '@/api/routine';
+import type { RoutineCalendar, RoutineItem, RoutineSwitch, RoutineVersion } from '@/api/routine';
 import { ChipGroup, SheetCaption, SheetLead } from '@/features/shared/FormParts';
 import { today } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
@@ -86,14 +86,17 @@ export function useOthers(calendar: RoutineCalendar | undefined, items: readonly
     />
   ) : null;
 
+  // Those that are on come first, then those with days ahead
+  const rank = (row: RoutineSwitch | null) => (!row ? 2 : row.startDate > day ? 1 : 0);
+  const listed = (calendar?.versions ?? []).map((v) => ({ v, row: nextOf(calendar!, v.id, day) })).sort((a, b) => rank(a.row) - rank(b.row));
+
   const group = calendar ? (
     <>
       <View style={{ gap: space[2] }}>
         <KindTitle title="Other routines" about="They’re on beside your main one, as many as you like." />
         <ListGroup>
           {[
-            ...calendar.versions.map((v) => {
-              const row = nextOf(calendar, v.id, day);
+            ...listed.map(({ v, row }) => {
               const n = thingsIn(v, items).length;
               return (
                 <ListRow

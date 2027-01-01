@@ -152,6 +152,16 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Without dragging:** "Its place in your day" in a habit's sheet, "Move up" and "Move down" among a row's actions in VoiceOver and TalkBack, and the arrow keys on the grip in a browser.
 - **Why:** the owner moved the same pieces on the bar every morning (30 December).
 
+### One main routine, and others beside it (1 January, the owner's rule)
+
+**What it was:** one "for a while" routine at a time. It stood in place of the main one, could make it smaller or leave things out, and turning a second one on put the first away.
+
+- **The main routine is always on.** Nothing makes it smaller, leaves something out or takes its place. Ramadan, Travel and A hard week have no power of their own: where someone has one it is an ordinary other routine.
+- **As many others as they like, each with a last day or none.** A new one is on from today, until it's turned off.
+- **A habit in two of them is there once and counts once,** at the size of whichever asks for everything the other does. Where neither does (other days, another unit), the main routine's holds.
+- **On Today each stands under its own name, below what the main one has:** its worship with the prayers, the rest in the Routine tab. The name folds it. When the day is full the later ones start as one line each.
+- **Coming from the older way:** the day of the update is the first under this rule. Days before it are counted as they were. Someone whose main routine had been replaced is told, once, that it's back.
+
 ### What Today has to say is one low line, and closes
 
 - **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.
