@@ -127,7 +127,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       // A list can show dhikr: sacred words never sit on glass
       solid
       size="large"
-      title={editing ? savedName : draft.name.trim() || 'Add to your routine'}
+      title={editing ? savedName : draft.name.trim() || `Add to ${routines?.options.find((o) => o.id === routines.chosen[0])?.name ?? 'your routine'}`}
       onClose={onClose}
       onClosed={onClosed}
       actions={
