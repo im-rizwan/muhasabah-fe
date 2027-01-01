@@ -41,7 +41,8 @@ final class UITests: XCTestCase {
   var close: XCUIElement { app.buttons["Close"].firstMatch }
   func shut() { if close.exists { close.tap(); Thread.sleep(forTimeInterval: 0.8) } }
   var any_: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Your day", "Seven days", "The last five weeks"])).allElementsBoundByIndex.max { $0.frame.height < $1.frame.height } ?? bar }
-  let day = "?data=rich&at=15:50&go=%2Ftoday"
+  var hand = ""
+  var day: String { "?data=rich&at=15:50&hand=\(hand)&go=%2Ftoday" }
   func start() -> Bool { open(day, 14); if bar.waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
   /// Where each thing stands, by sliding to it.
   func place(_ name: String) -> CGFloat? {
@@ -85,12 +86,27 @@ final class UITests: XCTestCase {
       Thread.sleep(forTimeInterval: pts.last![2] / 1000 - 0.05); shot(look); wait(for: [end], timeout: 20); return e
     }
     func reset() { if app.buttons["Undo"].exists { app.buttons["Undo"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.9) }; if left() != was || app.buttons["Back to today"].exists || abs(Double(bar.frame.minY) - y0) > 2 { _ = start() } }
-    if ProcessInfo.processInfo.environment["WHY"] != nil || FileManager.default.fileExists(atPath: "/tmp/lab/why") {
-      func up(_ roll: Double, _ steps: Int, _ way: Double = -1) -> [[Double]] { var p: [[Double]] = [[0, 0, 0]]; for i in 1...steps { let q = Double(i) / Double(steps); p.append([0, roll * (1 - (1 - q) * (1 - q)), 700 * q]) }; for i in 1...24 { let q = Double(i) / 24; p.append([0, roll + way * 100 * q, 700 + 400 * q]) }; p.append([0, roll + way * 100, 1240]); return p }
-      for (name, k, pts) in [("still", 15, up(0, 1)), ("still told often", 15, up(0, 40)), ("roll 4", 15, up(4, 40)), ("roll 8", 15, up(8, 40)), ("roll -8", 15, up(-8, 40)), ("thumb 30", 15, all[30].pts), ("thumb 31", 16, all[31].pts), ("water", 8, up(0, 1)), ("water roll 6", 8, up(6, 40)), ("down still", 10, up(0, 1, 1)), ("down 55", done[1], all[55].pts)] {
-        let e = play(k, pts, look: "why-" + name.replacingOccurrences(of: " ", with: "-")); Thread.sleep(forTimeInterval: 0.8)
-        say("WHY \(name) on \(names[k]): \(said()) | sheet \(close.exists), undo \(app.buttons["Undo"].exists), bar moved \(Int(Double(bar.frame.minY) - y0)) \(e)"); shut(); reset()
+    if FileManager.default.fileExists(atPath: "/tmp/lab/why") {
+      /// Held for .7 s and pulled up 100: with the thumb's own trembling up and down or along, told every 16.7 or 17.5 ms, and begun softly or at once
+      func up(_ dx: Double, _ dy: Double, _ step: Double, _ soft: Bool) -> [[Double]] {
+        var p: [[Double]] = [[0, 0, 0]], s: UInt64 = 9; func r() -> Double { s = s &* 6364136223846793005 &+ 1442695040888963407; return Double(s >> 40) / Double(1 << 24) * 2 - 1 }
+        var t = step; while t <= 700 { let q = t / 700; p.append([dx * r(), 4 * (1 - (1 - q) * (1 - q)) + dy * r(), t]); t += step }
+        while t <= 1100 { let q = (t - 700) / 400; p.append([dx * r() * 0.2, 4 - 100 * (soft ? q * q * (3 - 2 * q) : q), t]); t += step }; p.append([0, -96, 1240]); return p
       }
+      for (name, pts) in [("as before", up(0, 0, 17.5, false)), ("each 16.7", up(0, 0, 16.7, false)), ("soft", up(0, 0, 17.5, true)), ("trembling up and down", up(0, 0.6, 17.5, false)), ("trembling along", up(0.6, 0, 17.5, false)), ("trembling both, soft", up(0.6, 0.6, 16.7, true)), ("the same again", up(0.6, 0.6, 16.7, true))] {
+        let e = play(15, pts); Thread.sleep(forTimeInterval: 0.8)
+        say("WHY \(name): \(left()) left, scrolled \(Int(Double(bar.frame.minY) - y0)) \(e)"); shut(); reset()
+      }
+      for way in ["", "again", "lock"] {
+        hand = way; _ = start(); var n = 0, m = 0, no: [String] = []
+        for (i, t) in all.enumerated() where t.kind != "tap" && i % 2 == 0 {
+          let k = t.kind == "up" ? open[i % open.count] : done[i % done.count]; _ = play(k, t.pts); Thread.sleep(forTimeInterval: 0.7); m += 1; shut()
+          let now = left(), moved = Int(Double(bar.frame.minY) - y0); if now == was + (t.kind == "up" ? -1 : 1) { n += 1 } else { no.append("\(t.kind) \(i) on \(names[k]): \(now) left, scrolled \(moved)") }
+          reset()
+        }
+        say("WAY '\(way)': \(n) of \(m). " + no.joined(separator: "; "))
+      }
+      hand = ""; return
     }
     for (i, t) in all.enumerated() {
       let k = t.kind == "tap" ? (i * 7) % 13 : t.kind == "up" ? open[i % open.count] : done[i % done.count], e = play(k, t.pts)
