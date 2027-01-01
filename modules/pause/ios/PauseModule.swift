@@ -60,7 +60,6 @@ public class PauseModule: Module {
     }.runOnQueue(Self.inTurn)
     AsyncFunction("status") { () -> [String: Any] in
       let state = PauseShields.rules()?.state ?? PauseState()
-<<<<<<< HEAD
       if ProcessInfo.processInfo.environment["LAB_PAUSE"] == "page:ready" {
         let wrote = PauseShelf.write(["a": 1], .watched)
         NSLog("%@", "LAB shelf wrote \(wrote) read \(PauseShelf.read([String: Int].self, .watched) ?? [:]) plan \(PauseShelf.read(PausePlan.self, .plan)?.apps.count ?? -1)")
@@ -72,14 +71,10 @@ public class PauseModule: Module {
         let sealed = { (n: UInt8) in Data("{\"data\":\"\(Data(repeating: n, count: 128).base64EncodedString())\"}".utf8).base64EncodedString() }
         return ["allowed": true, "chosen": lab == "page:none" ? [] : [["kind": "app", "id": sealed(1)], ["kind": "app", "id": sealed(2)], ["kind": "group", "id": sealed(3)]], "turnedBack": "{}", "prayed": [String]()]
       }
-      return ["allowed": isAllowed(), "chosen": PauseShields.items(), "turnedBack": json(state.back), "prayed": state.prayed]
-    }
-=======
       let chosen = PauseShields.items()
       // Without an answer: who chose apps before had allowed it
       return ["allowed": Allowance.shared.now() ?? !chosen.isEmpty, "chosen": chosen, "turnedBack": json(state.back), "prayed": state.prayed]
     }.runOnQueue(DispatchQueue(label: "muhasabah.pause.status", qos: .userInitiated))
->>>>>>> feat/screen-time-iphone
     // "Change or turn off this limit", on Apple's page: Muhasabah was opened for it. Said until `wanted` is asked
     AsyncFunction("opened") { () -> Bool in PauseShields.rules()?.wanted != nil }
     AsyncFunction("wanted") { () -> String? in
