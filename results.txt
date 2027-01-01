@@ -1,0 +1,74 @@
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS lab add 
+    DONE, add
+PASS 4 liters can be counted in glasses 
+PASS through the day is suggested 
+PASS the phone asks its own question once 
+PASS lab today 
+    DONE, today
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today'];
+PASS nudges for the rest of today 
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today'];
+PASS and four for tomorrow 
+PASS lab reminders 
+    DONE, reminders
+PASS Settings says how 
+PASS five times now 
+PASS and planned at once 
+PASS lab send 
+    DONE, send
+PASS the app is closed 
+PASS the nudge came by itself 
+    0 s after its time                 android.title=String (Drink water)
+                android.text=String (16 glasses today. A good time for some of it?)
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                    android.title=String (1 glass logged)
+                android.text=null
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                android.text=String (Performan
+PASS no screen of the app opened 
+PASS one glass of sixteen is there 
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+PASS the glass is on the second phone 
+FAIL says they came along Friday 1 January · 23 Rajab | Good morning, Qzname | Your profile and settings | Q | It’s Jumu’ah. Surah Al-Kahf, salawat on the Prophet ﷺ, and going early. | It’s Jumu’ah | Surah Al-Kahf, salawat on the Prophet ﷺ, and going early. | Close “It’s Jumu’ah” | Jumu’ah at 12:39 PM, in 1 h 9 min | 5 left | 5 | left | Drink water | 1 of 16 glasses | Drink water is done | More ways to use the bar | Your d
+FAIL press Everything you set on Salah today | Qibla | Qibla | Fajr: Prayed | Fajr, 5:49 AM, Prayed | Fajr | الفجر | Prayed | 5:49 AM | Jumu’ah: Upcoming | Jumu’ah, 12:39 PM, Upcoming | Jumu’ah | الجمعة | 12:39 PM | Asr: Upcoming | Asr, 4:33 PM, Upcoming | Asr | العصر | 4:33 PM | Maghrib: Upcoming | Maghrib, 6:09 PM, Upcoming | Maghrib | المغرب | 6:09 PM | Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | 7:27 PM | Your 
+FAIL press Allow Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+FAIL the phone asks its own question once Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+FAIL the same nudges as on the first Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+   
+PASS lab reminders 
+    DONE, reminders
+PASS says which other phone reminds 
+FAIL find The same on all my phones Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+FAIL they came along here too Friday 1 January · 23 Rajab | Good morning, Qzname | Your profile and settings | Q | It’s Jumu’ah. Surah Al-Kahf, salawat on the Prophet ﷺ, and going early. | It’s Jumu’ah | Surah Al-Kahf, salawat on the Prophet ﷺ, and going early. | Close “It’s Jumu’ah” | Jumu’ah at 12:39 PM, in 1 h 6 min | 5 left | 5 | left | Drink water | 1 of 16 glasses | Drink water is done | More ways to use the bar | Your d
+FAIL press Only on this phone Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+FAIL press Allow Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+FAIL the phone asks its own question once Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+FAIL planned here Isha: Upcoming | Isha, 7:27 PM, Upcoming | Isha | العشاء | Your routine | 0 of 1 done | Your routine | Drink water: 1 of 16 glasses | Add to your routine | Add to your routine | Drink water, 1 of 16 glasses | Drink water | 1 of 16 glasses | Tasks | Tasks | Add a task | Add a task | Goals | Drink water for a month, 0 of 24 days · 29 days left, 6 more days to a quarter of the way | Drink water for a
+PASS lab reminders 
+    DONE, reminders
+FAIL and the others stopped Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+PASS lab send 
+    DONE, send
+PASS lab reminders 
+    DONE, reminders
+FAIL find Drink water Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+FAIL press Drink water Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+PASS lab reminders 
+    DONE, reminders
+FAIL find Drink water Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+FAIL press Drink water Back to Settings | Settings | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders on this phone | Reminders on this phone | They also come on your other Android phone
+29 passed, 16 failed
