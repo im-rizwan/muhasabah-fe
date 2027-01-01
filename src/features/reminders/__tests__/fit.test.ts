@@ -1,4 +1,4 @@
-import { inGlasses, isToAvoid, reminderFrom, suggest, timesADay, waysFor, windowOf, type Habit } from '../fit';
+import { inGlasses, isFood, isToAvoid, reminderFrom, suggest, timesADay, waysFor, windowOf, type Habit } from '../fit';
 import { atLevel, LEVEL_IDS } from '../levels';
 import { DEFAULTS, settingsFrom } from '../settings';
 
@@ -65,4 +65,10 @@ it('reads what an earlier version kept, and leaves alone what only a newer one k
   expect(reminderFrom({ way: 'MOON', at: ['08:00'] })).toBeNull();
   expect(reminderFrom({ way: 'TIMES', at: ['25:00', 7] })).toBeNull();
   expect(reminderFrom({ way: 'PRAYER', after: ['ISHA', 'FAJR', 'X'] })).toEqual({ way: 'PRAYER', after: ['FAJR', 'ISHA'] });
+});
+
+it('knows food by its words too, because counted food is kept as a habit of their own', () => {
+  const own = (name: string, word?: string) => ({ kind: 'CUSTOM' as const, name, ...(word ? { word } : null) });
+  for (const h of [own('Eat fruit'), own('Greens', 'servings'), own('Drink more'), own('Stay fresh', 'glasses')]) expect(isFood(h)).toBe(true);
+  for (const h of [own('Call Nani'), own('Repeat the lesson'), own('Threat model', 'pages'), own('Teach', 'words')]) expect(isFood(h)).toBe(false);
 });
