@@ -41,11 +41,9 @@ class SystemBarsModule : Module() {
       // There is no back swipe before Android 10
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         appContext.findView<View>(tag)?.let { view ->
-          // The page's margin beside the view too: a thumb that comes in from the glass begins there
-          val beside = (24 * view.resources.displayMetrics.density).toInt()
-          view.systemGestureExclusionRects = listOf(Rect(-beside, 0, view.width + beside, view.height))
+          view.systemGestureExclusionRects = listOf(Rect(0, 0, view.width, view.height))
           view.addOnLayoutChangeListener { v, left, top, right, bottom, _, _, _, _ ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) v.systemGestureExclusionRects = listOf(Rect(-beside, 0, right - left + beside, bottom - top))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) v.systemGestureExclusionRects = listOf(Rect(0, 0, right - left, bottom - top))
           }
         }
       }
