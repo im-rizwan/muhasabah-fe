@@ -17,6 +17,9 @@ public class PauseModule: Module {
   private static let screenTime = false
   #endif
 
+  /// What changes something goes one after the other, and beside the queue that every other part of the app shares: Apple's service can take its time
+  private static let inTurn = DispatchQueue(label: "muhasabah.pause", qos: .userInitiated)
+
   public func definition() -> ModuleDefinition {
     Name("MuhasabahPauseApple")
 
@@ -34,7 +37,7 @@ public class PauseModule: Module {
     AsyncFunction("setShortcut") { (plan: String) in
       guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(ShortcutPlan.self, from: data) else { throw unreadable() }
       ShortcutShelf.shared.setPlan(plan)
-    }
+    }.runOnQueue(Self.inTurn)
     AsyncFunction("shortcutStatus") { () -> [String: Any] in
       let state = ShortcutShelf.shared.state
       return ["ran": state.ran, "turnedBack": json(state.back), "prayed": state.prayed]
@@ -47,16 +50,17 @@ public class PauseModule: Module {
       PauseShelf.alone { PauseShelf.clear() }
       PauseShields.settle()
       #endif
-    }
+    }.runOnQueue(Self.inTurn)
 
     #if PAUSE_SCREEN_TIME
     AsyncFunction("setPlan") { (plan: String) in
       guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(PausePlan.self, from: data) else { throw unreadable() }
-      guard isAllowed() else { return PauseShelf.alone { _ = PauseShelf.write(plan, .plan) } }
+      guard Allowance.shared.now() != false else { return PauseShelf.alone { _ = PauseShelf.write(plan, .plan) } }
       PauseShields.adopt(plan)
-    }
+    }.runOnQueue(Self.inTurn)
     AsyncFunction("status") { () -> [String: Any] in
       let state = PauseShields.rules()?.state ?? PauseState()
+<<<<<<< HEAD
       if ProcessInfo.processInfo.environment["LAB_PAUSE"] == "page:ready" {
         let wrote = PauseShelf.write(["a": 1], .watched)
         NSLog("%@", "LAB shelf wrote \(wrote) read \(PauseShelf.read([String: Int].self, .watched) ?? [:]) plan \(PauseShelf.read(PausePlan.self, .plan)?.apps.count ?? -1)")
@@ -70,6 +74,12 @@ public class PauseModule: Module {
       }
       return ["allowed": isAllowed(), "chosen": PauseShields.items(), "turnedBack": json(state.back), "prayed": state.prayed]
     }
+=======
+      let chosen = PauseShields.items()
+      // Without an answer: who chose apps before had allowed it
+      return ["allowed": Allowance.shared.now() ?? !chosen.isEmpty, "chosen": chosen, "turnedBack": json(state.back), "prayed": state.prayed]
+    }.runOnQueue(DispatchQueue(label: "muhasabah.pause.status", qos: .userInitiated))
+>>>>>>> feat/screen-time-iphone
     // "Change or turn off this limit", on Apple's page: Muhasabah was opened for it. Said until `wanted` is asked
     AsyncFunction("opened") { () -> Bool in PauseShields.rules()?.wanted != nil }
     AsyncFunction("wanted") { () -> String? in
@@ -77,11 +87,12 @@ public class PauseModule: Module {
         defer { rules.state.wanted = nil }
         return rules.wanted
       } ?? nil
-    }
+    }.runOnQueue(Self.inTurn)
     // Apple's own question. What came of it, in a word of ours (Asked in modules/pause/iphone.ts)
     AsyncFunction("ask") { () async -> String in
       do {
         try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+        Allowance.shared.said(true)
         return "yes"
       } catch let error as FamilyControlsError {
         switch error {
@@ -123,11 +134,56 @@ public class PauseModule: Module {
 }
 
 #if PAUSE_SCREEN_TIME
-private func isAllowed() -> Bool {
-  let status = AuthorizationCenter.shared.authorizationStatus
-  // Only given in the EU, to apps that ask to read what someone uses. Ours doesn't, but it is a yes all the same
-  if #available(iOS 26.4, *), status == .approvedWithDataAccess { return true }
-  return status == .approved
+/**
+ Whether they allowed us Screen Time. Apple's service answers that, and now and then it doesn't: then
+ the question never comes back. So it is asked on a thread of its own, one at a time, and waited for
+ only a moment. Without an answer, what it last said counts; null when it never said anything.
+ */
+private final class Allowance: @unchecked Sendable {
+  static let shared = Allowance()
+  private static let patience: TimeInterval = 2
+  private let condition = NSCondition()
+  private var asking = false
+  private var last: Bool?
+  private var newer = 0
+
+  func now() -> Bool? {
+    condition.lock()
+    defer { condition.unlock() }
+    if !asking {
+      asking = true
+      let before = newer
+      DispatchQueue.global(qos: .userInitiated).async { self.came(Self.ask(), before) }
+    }
+    let end = Date().addingTimeInterval(Self.patience)
+    while asking, condition.wait(until: end) {}
+    return last
+  }
+
+  /** From Apple's own question: newer than anything we are still waiting for. */
+  func said(_ answer: Bool) {
+    condition.lock()
+    last = answer
+    newer += 1
+    condition.unlock()
+  }
+
+  private func came(_ answer: Bool, _ before: Int) {
+    condition.lock()
+    if before == newer { last = answer }
+    asking = false
+    condition.broadcast()
+    condition.unlock()
+  }
+
+  private static func ask() -> Bool {
+    let began = Date(); NSLog("%@", "LAB apple asked")
+    let status = AuthorizationCenter.shared.authorizationStatus
+    NSLog("%@", "LAB apple said \(status) after \(Date().timeIntervalSince(began))")
+    // Only given in the EU, to apps that ask to read what someone uses. Ours doesn't, but it is a yes all the same
+    if #available(iOS 26.4, *), status == .approvedWithDataAccess { return true }
+    return status == .approved
+  }
 }
 #endif
 

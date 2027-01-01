@@ -26,10 +26,23 @@ const LABEL_HEIGHT = 32;
 /** The most that Apple takes at once (PauseShields.most). */
 const MOST = 50;
 
+/** Until the iPhone answers: nothing is allowed or chosen that we know of. Asking Apple again then shows no second question. */
+const UNKNOWN: AppleStatus = { allowed: false, chosen: [], turnedBack: '{}', prayed: [] };
+const orUnknown = (status: AppleStatus | null) => status ?? UNKNOWN;
+/** A little more than the phone's own part waits for Apple (Allowance in PauseModule.swift). */
+const STATUS_PATIENCE_MS = 4000;
+/** Apple's question takes the app to the background, so only an app that is still active has waited in vain. */
+const ASK_PATIENCE_MS = 20000;
+
 function useApple(): { status: AppleStatus | null; refresh: () => void } {
   const [status, setStatus] = useState<AppleStatus | null>(null);
-  const refresh = useCallback(() => void apple?.status().then(setStatus, () => undefined), []);
+  const refresh = useCallback(() => void apple?.status().then(setStatus, () => setStatus(orUnknown)), []);
   useFocusEffect(refresh);
+  // The page never stays empty, whatever the iPhone does
+  useEffect(() => {
+    const late = setTimeout(() => setStatus(orUnknown), STATUS_PATIENCE_MS);
+    return () => clearTimeout(late);
+  }, []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
     return () => sub.remove();
@@ -55,6 +68,26 @@ const REFUSED: Record<Exclude<Asked, 'yes'>, { title: string; words: string }> =
 /** What it is for and what Apple will say, before Apple asks. */
 function AskApple({ refresh }: { refresh: () => void }) {
   const [came, setCame] = useState<Asked>('yes');
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    // While Apple asks, the app isn't active. Still active after this long: no question came
+    const late = setInterval(() => {
+      if (AppState.currentState !== 'active') return;
+      setAsking(false);
+      setCame('failed');
+    }, ASK_PATIENCE_MS);
+    return () => clearInterval(late);
+  }, [asking]);
+
+  async function ask() {
+    setAsking(true);
+    const answer = (await apple?.ask().catch(() => null)) ?? 'failed';
+    setAsking(false);
+    setCame(answer);
+    refresh();
+  }
+
   const older = usePauseSettings((s) => goesOn(s.settings));
   return (
     <>
@@ -63,17 +96,7 @@ function AskApple({ refresh }: { refresh: () => void }) {
         <Text>Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.</Text>
         <Text>Tap “Continue” there, then use Face ID or your passcode.</Text>
         <Text color="inkMuted">{`Apple’s question says we may see your activity. For ${APP_NAME} that isn’t so: Apple shows it to you here, and doesn’t tell us how long you use an app, or which ones you choose.`}</Text>
-        <Button
-          block
-          variant="primary"
-          size="lg"
-          onPress={() =>
-            void apple?.ask().then((answer) => {
-              setCame(answer);
-              refresh();
-            }, () => setCame('failed'))
-          }
-        >
+        <Button block variant="primary" size="lg" loading={asking} onPress={() => void ask()}>
           Go on
         </Button>
       </Card>

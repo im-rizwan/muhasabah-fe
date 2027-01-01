@@ -53,14 +53,14 @@ jobs:
           go() { xcrun simctl terminate $D com.muhasabah.app 2>/dev/null; (SIMCTL_CHILD_LAB_PAUSE=$2 xcrun simctl launch --console $D com.muhasabah.app > /tmp/shots/$1.txt 2>&1 &); }
           shot() { xcrun simctl io $D screenshot /tmp/shots/$1.png 2>/dev/null; }
           go warm ""; sleep 25
-          go first page:new; sleep 16; shot 1-first
+          go first page:new; sleep 12; shot 0-first-early; sleep 8; shot 1-first
           go older page:older; sleep 16; shot 2-older
           if [ $S = true ]; then
             go none page:none; sleep 16; shot 4-none-chosen
             go ready page:ready; sleep 16; shot 5-ready
-            go ask page:ask; sleep 35; shot 10-apple-asks
+            go ask page:ask; sleep 14; shot 10-a; sleep 12; shot 10-b; sleep 20; shot 10-c
           fi
-          grep -h LAB /tmp/shots/*.txt; xcrun simctl spawn $D log show --last 6m --predicate 'eventMessage CONTAINS "LAB "' --style compact | tail -20; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+          grep -h LAB /tmp/shots/*.txt; xcrun simctl spawn $D log show --last 6m --predicate 'eventMessage CONTAINS "LAB " AND process == "Muhasabah"' --style compact | tail -50; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
           cp ~/Library/Logs/DiagnosticReports/*uhas* /tmp/shots/ 2>/dev/null
           cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/ios-apple-$S-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Screen time on a simulated iPhone, with Apple's parts: $S"
           ls; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD

@@ -1,5 +1,6 @@
 import '../__testutils__/mocks';
 import { act, screen, waitFor } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 import type { Asked, Chosen } from '../../../modules/pause/iphone';
 import type { ApplePlan } from '@/features/pause/iphone';
 import { usePauseSettings } from '@/features/pause/settings';
@@ -74,6 +75,32 @@ it('says what to do when Apple’s question didn’t end in a yes', async () => 
     await press(await screen.findByRole('button', { name: 'Go on' }));
     await screen.findByText(words);
   }
+});
+
+it('never leaves the page empty, or the button waiting, when the iPhone doesn’t answer', async () => {
+  const never = () => new Promise(() => undefined);
+  const app = AppState as { currentState: string };
+  const was = app.currentState;
+  app.currentState = 'active';
+  // The page's two waits, in a moment
+  const { setTimeout: later, setInterval: every } = globalThis;
+  const soon = jest.spyOn(globalThis, 'setTimeout').mockImplementation(((f: () => void, ms?: number) => later(f, ms === 4000 ? 50 : ms)) as typeof setTimeout);
+  const often = jest.spyOn(globalThis, 'setInterval').mockImplementation(((f: () => void, ms?: number) => every(f, ms === 20000 ? 300 : ms)) as typeof setInterval);
+  apple.status.mockImplementation(never);
+  apple.ask.mockImplementation(never);
+  await page();
+  await press(await screen.findByRole('button', { name: 'Go on' }));
+  expect(screen.queryByText('That didn’t work')).toBeNull();
+  await act(async () => new Promise<void>((done) => void later(done, 400)));
+  screen.getByText('That didn’t work');
+  soon.mockRestore();
+  often.mockRestore();
+  app.currentState = was;
+  // And the next answer counts
+  apple.ask.mockResolvedValueOnce('yes');
+  apple.status.mockImplementation(async () => ({ ...iphone }));
+  await press(screen.getByRole('button', { name: 'Go on' }));
+  await screen.findByRole('button', { name: 'Choose apps' });
 });
 
 it('asks first before what they chose, with the prayers, and gives one of them a limit', async () => {
