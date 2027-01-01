@@ -12,3 +12,5 @@ A small toggle for choosing intentions, tags and filters. Selected chips gain a 
 **Don't**
 - Don't use chips for navigation or single-choice settings (use SegmentedControl).
 - Don't preselect intentions for someone. An intention is theirs to set.
+
+**Gliding:** Where one of a row is chosen, a finger can glide over them (`GlideRow`). A chip that opens something says so (`opens`) and is never let go on.
