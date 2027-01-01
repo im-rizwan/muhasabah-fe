@@ -1,0 +1,15 @@
+the day: Fajr, Prayed. 14 left | Morning adhkar, Done. 14 left | No phone before Fajr, When you’re ready. 14 left | Quran, 1 of 2 pages. 14 left | Istighfar, 100 of 300 times. 14 left | Dhuhr, Not logged yet. 14 left | Learn, 15 minutes. 14 left | Fast, When you’re ready. 14 left | Drink water, 8 glasses. 14 left | Asr, Now · Not logged yet. 14 left | Vitamin D, Done. 14 left | The white tablet, 1 of 2. 14 left | Water the plants, Done. 14 left | Maghrib, Begins at 6:04 PM. 14 left | Before I sleep, 4 adhkar. 14 left | Read with the children, When you’re ready. 14 left | Call my mother, When you’re ready. 14 left | Isha, Begins at 7:32 PM. 14 left
+WAY '' 30 up: 14 left, scrolled -96
+WAY '' 32 up: 14 left, scrolled -81
+WAY '' 36 up: 13 left, scrolled 0
+WAY '' 38 up: 13 left, scrolled 0
+WAY '' 50 up: 14 left, scrolled -81
+WAY '' 76 down: 14 left, scrolled 0
+WAY '' 72 down: 15 left, scrolled 0
+WAY 'lock' 30 up: 14 left, scrolled -96
+WAY 'lock' 32 up: 14 left, scrolled -81
+WAY 'lock' 36 up: 13 left, scrolled 0
+WAY 'lock' 38 up: 13 left, scrolled 0
+WAY 'lock' 50 up: 14 left, scrolled -81
+WAY 'lock' 76 down: 14 left, scrolled 0
+WAY 'lock' 72 down: 15 left, scrolled 0
