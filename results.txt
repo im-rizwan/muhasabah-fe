@@ -1,0 +1,17 @@
+PASS Today
+PASS the word can be changed
+PASS 4 liters can be counted in glasses
+PASS through the day is suggested
+PASS iPhone asks its own question once
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+PASS nudges for the rest of today
+PASS and four for tomorrow
+PASS Settings says how
+    clock: "Fri Jan  1 16:12:30 UTC 2027"
+PASS the app is closed
+PASS the nudge came by itself
+PASS one glass can be added there
+PASS no screen of the app opened
+PASS one glass of sixteen is there
+    new phone: "ok"
