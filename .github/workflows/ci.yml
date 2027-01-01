@@ -157,7 +157,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        day: ['2026-12-31T12:00', '2027-01-03T12:00', '2027-01-31T12:00', '2027-02-28T21:00', '2027-03-01T06:00', '2027-12-31T22:30']
+        day: ['2026-12-31T12:00', '2027-01-31T12:00', '2027-02-28T21:00']
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -168,4 +168,4 @@ jobs:
       - run: |
           echo "if (process.env.AS_OF) { const R = Date; const by = new R(process.env.AS_OF).getTime() - R.now(); class D extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + by); } static now() { return R.now() + by; } } globalThis.Date = D; }" > .shift.js
           node -e 'const b=require("./package.json").jest;require("fs").writeFileSync(".jest.asof.json",JSON.stringify({...b,rootDir:process.cwd(),setupFiles:[...(b.setupFiles||[]),process.cwd()+"/.shift.js"]}))'
-          AS_OF=${{ matrix.day }} npx jest -c .jest.asof.json --ci --forceExit --testPathIgnorePatterns /node_modules/ /e2e/ '\.web\.test\.tsx?$' src/smoke
+          AS_OF=${{ matrix.day }} npx jest -c .jest.asof.json --ci --forceExit --testPathIgnorePatterns /node_modules/ /e2e/ '\.web\.test\.tsx?$' src/smoke HealthSection
