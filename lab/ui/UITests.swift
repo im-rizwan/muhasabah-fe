@@ -37,7 +37,12 @@ final class UITests: XCTestCase {
     _ = server("did-nothing"); app.open(URL(string: "muhasabah:///?lab=\(what)")!)
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"); if board.buttons["Open"].waitForExistence(timeout: 2) { board.buttons["Open"].tap() }
     var did = ""; let end = Date().addingTimeInterval(150)
-    while Date() < end { did = server("did"); if did.contains("done-\(what)") || did.contains("failed-\(what)") { break }; Thread.sleep(forTimeInterval: 1) }
+    var again = Date().addingTimeInterval(40)
+    while Date() < end {
+      did = server("did"); if did.contains("done-\(what)") || did.contains("failed-\(what)") { break }
+      if !did.contains("began-\(what)"), Date() > again { again = Date().addingTimeInterval(40); app.open(URL(string: "muhasabah:///?lab=\(what)")!); if board.buttons["Open"].waitForExistence(timeout: 2) { board.buttons["Open"].tap() } }
+      Thread.sleep(forTimeInterval: 1)
+    }
     if !did.contains("done-\(what)") { check("lab \(what):\(did)", false) }; Thread.sleep(forTimeInterval: 3)
   }
   func restart() { app.terminate(); app.launch(); _ = app.staticTexts.firstMatch.waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 5) }
@@ -80,7 +85,7 @@ final class UITests: XCTestCase {
     let one = phone.buttons["+1 glass"].firstMatch; check("one glass can be added there", one.waitForExistence(timeout: 6)); if one.exists { one.tap() }; Thread.sleep(forTimeInterval: 10); check("no screen of the app opened", app.state != .runningForeground)
     app.launch(); Thread.sleep(forTimeInterval: 8); check("one glass of sixteen is there", has("1 of 16")); shot("today-one"); lab("send", 3); let left = nudges(next)
     app.terminate(); say("    new phone: " + server("new-phone")); app.launch(); Thread.sleep(forTimeInterval: 8); lab("join", 10)
-    check("the glass is on the second phone", has("1 of 16")); shot("second"); check("says they came along", has("Your reminders came along")); press("Turn them on here"); allow(); shot("second-on")
+    check("the glass is on the second phone", has("1 of 16")); shot("second"); check("says they came along", has("Your reminders came along")); start("Everything you set on"); allow(); shot("second-on")
     let again = nudges(next); tell(again); check("the same nudges as on the first", again.map { $0.at + $0.title } == left.map { $0.at + $0.title }, "")
     lab("reminders", 4); shot("second-settings"); down("The same on all my phones"); shot("second-phones"); check("says which other phone reminds", has("They also come on", 3))
   }

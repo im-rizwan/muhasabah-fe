@@ -62,7 +62,7 @@ def nudges(day=None):
         time.sleep(1)
     return []
 def new_phone(): sh(f'pm clear {APP}; pm revoke {APP} android.permission.POST_NOTIFICATIONS; pm clear-permission-flags {APP} android.permission.POST_NOTIFICATIONS user-set user-fixed'); time.sleep(1)
-def allow(): time.sleep(1.5); shot('asks'); check('the phone asks its own question once', tap('Allow')); time.sleep(3)
+def allow(): time.sleep(1.5); shot('asks'); check('the phone asks its own question once', tap('Allow', kind='Button')); time.sleep(3)
 def swipe(): sh('input swipe 540 1700 540 900 400'); time.sleep(1)
 def down_to(words):
     for _ in range(9):
@@ -90,7 +90,7 @@ tap('Drink water'); time.sleep(1); shot('habit-sheet'); tap('Through the day', w
 lab('send')
 
 # The next one, with the app closed
-first = nudges(D); it = first[0]; at = dt.datetime.strptime(it['at'], '%Y-%m-%dT%H:%M'); sh('input keyevent HOME'); time.sleep(2)
+now = sh('date +%Y-%m-%dT%H:%M').strip(); it = next(i for i in nudges(D) if i['at'] > now); at = dt.datetime.strptime(it['at'], '%Y-%m-%dT%H:%M'); sh('input keyevent HOME'); time.sleep(2)
 for _ in range(5):
     sh(f'am kill {APP}'); time.sleep(1.5)
     if not sh(f'pidof {APP}').strip(): break
@@ -103,7 +103,7 @@ check('no screen of the app opened', APP not in sh('dumpsys activity activities 
 restart(); check('one glass of sixteen is there', has('1 of 16')); shot('today-one'); lab('send')
 
 # A second phone
-new_phone(); lab('join', 120); check('the glass is on the second phone', has('1 of 16')); shot('second'); check('says they came along', has('Your reminders came along')); tap('Turn them on here'); allow(); shot('second-on')
+new_phone(); lab('join', 120); check('the glass is on the second phone', has('1 of 16')); shot('second'); check('says they came along', has('Your reminders came along')); tap('Everything you set on'); allow(); shot('second-on')
 again = nudges(T); same = [(i['at'], i['title']) for i in again] == [(i['at'], i['title']) for i in full]; check('the same nudges as on the first', same); say('   ', *[words(i) + ';' for i in again])
 lab('reminders'); shot('second-settings'); check('says which other phone reminds', has('They also come on')); down_to('The same on all my phones'); shot('second-phones'); lab('send')
 

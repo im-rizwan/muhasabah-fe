@@ -22,3 +22,6 @@ sub('modules/reminders/ios/ReminderStore.swift', '  private static func write(_ 
     try? FileManager.default.createDirectory(at: copies, withIntermediateDirectories: true)
     try? JSONSerialization.data(withJSONObject: value).write(to: copies.appendingPathComponent("\\(name).json"), options: .atomic)
 """)
+sub('src/features/shared/ScreenError.tsx', 'export function SignedInErrorBoundary({ retry }: ErrorBoundaryProps) {', """export function SignedInErrorBoundary({ retry, error }: ErrorBoundaryProps) {
+  console.log('[lab]', 'SCREEN', String(error), error?.stack?.slice(0, 900) ?? '');
+  void fetch(`http://localhost:3611/broke?${encodeURIComponent(String(error) + (error?.stack?.slice(0, 900) ?? ''))}`).catch(() => undefined);""")
