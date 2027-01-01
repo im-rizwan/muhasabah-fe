@@ -1,0 +1,15 @@
+PASS Tahajjud stands by its name
+PASS Skin care stands by its name in the routine
+PASS ticked in place
+PASS its name folds it
+PASS and opens it
+PASS Main routine is named
+PASS Other routines too
+PASS it asks for a name
+FAIL made, and on with no last day (Evening wa is on, beside your main routine | Evening wa is on, beside your main routine | Evening wa | It’s on beside your main routine, which stays as it is. | When it’s on | In Evening wa | Evening wa | It’s on beside your main routine, which stays as it is. | When it’s on | In Evening wa)
+PASS a last day given (Skin care is on until 16 January 2027 | Skin care is on until 16 January 2027 | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | In Skin care | On Today these stand under its name. | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | In Skin care | On Today these stand under its name.)
+PASS off, and what is in it kept (Skin care is off. What’s in it is kept | Skin care is off. What’s in it is kept | Skin care | It’s on beside your main routine, which stays as it is. | In Skin care | Skin care | It’s on beside your main routine, which stays as it is. | In Skin care)
+PASS on again
+PASS which routine it is in can be changed there
+PASS and says what else it is in (“Sunscreen” is in Skin care and Tahajjud | “Sunscreen” is in Skin care and Tahajjud | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | In Skin care | On Today these stand under its name. | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | In Skin care | On Today these stand under its name.)
+PASS someone whose Travel took its place hears that the main one is back (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Maghrib at 6:04 PM | Ibadah today | Quran | Maghrib at 6:04 PM | Ibadah today | Beyond the five | 1 of 4 done | Quran)
