@@ -1,0 +1,14 @@
+2027-01-01 08:54:34.795 Muhasabah[56198:152254] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+2027-01-01 08:54:34.796 Muhasabah[56198:152254] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2027-01-01 08:54:34.820 Muhasabah[56198:152254] _setUpFeatureFlags called with release level 2
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W0101 08:54:38.570894 1878863872 ReactInstance.cpp:267] ReactInstance: evaluateJavaScript() with JS bundle
+I0101 08:54:41.108807 1878863872 UIManagerBinding.cpp:143] instanceHandle is null, event of type topHeaderHeightChange will be dropped
+I0101 08:54:41.109512 1878863872 UIManagerBinding.cpp:143] instanceHandle is null, event of type topSvgLayout will be dropped
+I0101 08:54:41.109823 1878863872 UIManagerBinding.cpp:143] instanceHandle is null, event of type topSvgLayout will be dropped
+I0101 08:54:41.110296 1878863872 UIManagerBinding.cpp:143] instanceHandle is null, event of type topHeaderHeightChange will be dropped
+2027-01-01 08:54:42.510 Muhasabah[56198:152288] LAB apple asked
+2027-01-01 08:54:42.542 Muhasabah[56198:152288] LAB apple said Not Determined after 0.03212594985961914
+2027-01-01 08:54:42.544 Muhasabah[56198:152286] LAB apple asked
+2027-01-01 08:54:42.544 Muhasabah[56198:152286] LAB apple said Not Determined after 0.0003910064697265625
+com.muhasabah.app: 56198
