@@ -42,7 +42,7 @@ final class UITests: XCTestCase {
   func shut() { if close.exists { close.tap(); Thread.sleep(forTimeInterval: 0.8) } }
   var any_: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Your day", "Seven days", "The last five weeks"])).allElementsBoundByIndex.max { $0.frame.height < $1.frame.height } ?? bar }
   var hand = ""
-  var day: String { "?data=rich&at=15:50&hand=\(hand)&go=%2Ftoday" }
+  var day: String { "?data=rich&at=15:50&go=%2Ftoday" }
   func start() -> Bool { open(day, 14); if bar.waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
   /// Where each thing stands, by sliding to it.
   func place(_ name: String) -> CGFloat? {
@@ -79,24 +79,20 @@ final class UITests: XCTestCase {
     guard !open.isEmpty, !done.isEmpty else { return check("things to do and to undo are there", false) }
     func left() -> Int { Int((said().components(separatedBy: ". ").last ?? "").components(separatedBy: " ").first ?? "") ?? -1 }
     let was = left(), y0 = Double(f.minY); var ok = ["tap": 0, "up": 0, "down": 0], of = ok, how: [String] = []
-    func play(_ k: Int, _ pts: [[Double]], look: String = "") -> String {
+    func even(_ p: [[Double]]) -> [[Double]] { // the tool loses the beginning of a path whose points are less than a 60th of a second apart
+      var out = [p[0]], t = 20.0, i = 1; let end = p.last![2]
+      while t < end { while p[i][2] < t { i += 1 }; let a = p[i - 1], b = p[i], q = (t - a[2]) / (b[2] - a[2]); out.append([a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, t]); t += 20 }
+      out.append([p.last![0], p.last![1], max(end, t)]); return out
+    }
+    func play(_ k: Int, _ raw: [[Double]], look: String = "") -> String {
+      let pts = even(raw); mark(k)
       let now = bar.frame, o = CGPoint(x: Double(now.minX) + mids[k], y: Double(now.minY) + 54), path = pts.map { [NSNumber(value: Double(o.x) + $0[0]), NSNumber(value: Double(o.y) + $0[1]), NSNumber(value: $0[2])] }
       if look.isEmpty { return playThumb(path) ?? "" }
       var e = ""; let end = expectation(description: "played"); DispatchQueue.global().async { e = playThumb(path) ?? ""; end.fulfill() }
       Thread.sleep(forTimeInterval: pts.last![2] / 1000 - 0.05); shot(look); wait(for: [end], timeout: 20); return e
     }
+    func mark(_ k: Int) { if let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/native.txt") { h.seekToEndOfFile(); h.write("=== on \(names[k])\n".data(using: .utf8)!); h.closeFile() } }
     func reset() { if app.buttons["Undo"].exists { app.buttons["Undo"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.9) }; if left() != was || app.buttons["Back to today"].exists || abs(Double(bar.frame.minY) - y0) > 2 { _ = start() } }
-    if FileManager.default.fileExists(atPath: "/tmp/lab/why") {
-      let log = { (t: String) in if !FileManager.default.fileExists(atPath: "/tmp/lab/shots/native.txt") { FileManager.default.createFile(atPath: "/tmp/lab/shots/native.txt", contents: nil) }; if let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/native.txt") { h.seekToEndOfFile(); h.write((t + "\n").data(using: .utf8)!); h.closeFile() } }
-      for way in ["", "lock"] {
-        hand = way; _ = start()
-        for i in [30, 32, 36, 38, 50, 76, 72] {
-          let t = all[i], k = t.kind == "up" ? open[i % open.count] : done[i % done.count]; log("=== \(way) \(i) \(t.kind)"); _ = play(k, t.pts); Thread.sleep(forTimeInterval: 0.7); shut()
-          let now = left(), moved = Int(Double(bar.frame.minY) - y0); say("WAY '\(way)' \(i) \(t.kind): \(now) left, scrolled \(moved)"); log("--- over: \(now) left, scrolled \(moved)"); reset()
-        }
-      }
-      hand = ""; return
-    }
     for (i, t) in all.enumerated() {
       let k = t.kind == "tap" ? (i * 7) % 13 : t.kind == "up" ? open[i % open.count] : done[i % done.count], e = play(k, t.pts)
       if !e.isEmpty { check("a touch can be played", false, e); return }
