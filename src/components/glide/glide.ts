@@ -10,10 +10,16 @@
  *   and the one it is on as it lifts is chosen. Off the row nothing is, and
  *   lifting there leaves everything as it was
  *
- * The same distances as the day's bar on Today (components/ui/day-hand.ts).
  * Plain numbers and no React, run on the UI thread.
  */
-import { SCROLL_FROM, SLIDE_FROM } from '@/components/ui/day-hand';
+
+/**
+ * So far before it is more than a tap. The day's bar (components/ui/day-hand.ts) waits for ten points sideways,
+ * because a thumb that holds a piece there drifts. Nothing is held here, and Apple's own bar takes the same seven
+ * (modules/tab-feel, `glidesFrom`).
+ */
+const SLIDE_FROM = 7;
+const SCROLL_FROM = 10;
 
 /** Where a choice is, in the row's own view. Without a width it can't be chosen by gliding. */
 export interface GlidePlace {
