@@ -71,6 +71,8 @@ export interface DayPrayersProps {
   words?: RowWords[];
   /** Drawn over the rows in the same card (Today: the day's arc). */
   header?: ReactNode;
+  /** Drawn under the rows in the same card, once they are there. */
+  footer?: ReactNode;
   /** A row above the five: last night's Isha, until Fajr. */
   before?: { prayer: DayPrayer; words: RowWords; onMark: () => void; onRowPress: () => void } | null;
   /** PrayerLog's accessible name. Default "Salah today". */
@@ -78,7 +80,7 @@ export interface DayPrayersProps {
 }
 
 /** The day's PrayerLog, or Skeletons for a moment while the day's logs load. */
-export function DayPrayers({ state, prayers, logging, words, header, before, label }: DayPrayersProps) {
+export function DayPrayers({ state, prayers, logging, words, header, footer, before, label }: DayPrayersProps) {
   const styles = useStyles();
   const showSkeleton = useDelayed(state === 'loading');
 
@@ -91,6 +93,7 @@ export function DayPrayers({ state, prayers, logging, words, header, before, lab
         label={label}
         prayers={rows.map((p, i) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status, ...said[i] }))}
         header={header}
+        footer={footer}
         onMark={(i) => (before && i === 0 ? before.onMark() : logging.onMark(at(i)))}
         onRowPress={(i) => (before && i === 0 ? before.onRowPress() : logging.onRowPress(at(i)))}
       />

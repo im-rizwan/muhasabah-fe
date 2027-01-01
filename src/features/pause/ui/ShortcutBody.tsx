@@ -11,6 +11,7 @@ import { makeStyles } from '@/theme';
 import { shortcut, type ShortcutStatus } from '../../../../modules/pause/iphone';
 import { usePauseSettings } from '../settings';
 import { APP_NAME } from '../words';
+import { SwitchRow } from './parts';
 import { preview } from './QuestionScreen';
 
 const SHORTCUTS = 'shortcuts://';
@@ -83,6 +84,7 @@ export function ShortcutBody() {
 
       <ListGroup>
         <ListRow title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />
+        <SwitchRow label="Show it on Today" checked={settings.line} onChange={(line) => change({ line })} />
       </ListGroup>
 
       {settings.on ? (

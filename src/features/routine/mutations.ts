@@ -50,6 +50,8 @@ export interface CreateItemVars extends Plan {
   part: RoutinePart;
   startDate: Day;
   sortOrder: number;
+  /** Where it stands on Today, when the person said so. */
+  ibadah?: boolean;
   /** Asked only while this version is on. */
   onlyIn?: string;
   /** For the row shown before the server answers. */
@@ -60,7 +62,7 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
   key: 'routine.item.create',
   request: (v, ctx) => ({
     ...write('POST /routine/items', {
-      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...(v.onlyIn ? { onlyIn: v.onlyIn } : {}), ...planBody(v) },
+      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...(v.onlyIn ? { onlyIn: v.onlyIn } : {}), ...(v.ibadah === undefined ? {} : { ibadah: v.ibadah }), ...planBody(v) },
     }),
     clientId: ctx.clientId,
   }),
@@ -82,6 +84,7 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
             createdAt: v.createdAt,
             spans: [{ startDate: v.startDate, endDate: v.onlyIn ? shiftDay(v.startDate, -1) : null, ...sizeOf(v) }],
             ...(v.onlyIn ? { onlyIn: v.onlyIn } : null),
+            ...(v.ibadah === undefined ? null : { ibadah: v.ibadah }),
           },
         ]),
     },
@@ -94,12 +97,14 @@ export interface UpdateItemVars {
   name: string;
   refId: string | null;
   part: RoutinePart;
+  /** Null: as the app takes it by itself. Not said: as it was. */
+  ibadah?: boolean | null;
 }
 
 export const updateItem = defineOfflineMutation<UpdateItemVars, RoutineItem>({
   key: 'routine.item.update',
   request: ({ id, ...body }) => write('PUT /routine/items/{id}', { path: { id }, body }),
-  optimistic: [{ queryKey: () => routineKeys.items, update: (old, v) => onItem(v.id, (i) => ({ ...i, name: v.name, refId: v.refId, part: v.part }))(old) }],
+  optimistic: [{ queryKey: () => routineKeys.items, update: (old, v) => onItem(v.id, (i) => ({ ...i, name: v.name, refId: v.refId, part: v.part, ...(v.ibadah === undefined ? null : { ibadah: v.ibadah ?? undefined }) }))(old) }],
   invalidate: refresh,
 });
 

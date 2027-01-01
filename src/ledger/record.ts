@@ -269,6 +269,8 @@ export interface HoldRecord extends Dated {
 export interface HabitRecord extends HabitPlan, Archivable {
   spansAt: number;
   part: RoutinePart;
+  /** Whether it stands with their ibadah on Today, once the person said so. */
+  ibadah?: boolean;
   order: number;
   orderAt: number;
 }

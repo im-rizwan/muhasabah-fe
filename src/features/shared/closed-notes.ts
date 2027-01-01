@@ -27,6 +27,12 @@ export function closeNote(id: string, day: Day | null): void {
   keep.remember('closed', Object.fromEntries([...Object.entries(others), [id, day] as const].slice(-KEEP)));
 }
 
+/** Takes a closing back (Undo). */
+export function openNote(id: string): void {
+  const { [id]: _, ...others } = read(keep.state.getState().mine);
+  keep.remember('closed', others);
+}
+
 export const useClosedNotes = (): Closed => keep.state((s) => read(s.mine));
 
 export const __resetClosedNotesForTests = (): void => void keep.state.setState({ mine: null });

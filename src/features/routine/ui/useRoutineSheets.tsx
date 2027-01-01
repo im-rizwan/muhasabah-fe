@@ -244,8 +244,9 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     if (version) return saveIn(editing, version);
     const id = resolve(editing.id);
     const before = draftOfItem(editing);
-    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
-    const wordsChanged = countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
+    const moved = draft.ibadah !== before.ibadah;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part, ...(moved ? { ibadah: draft.ibadah ?? null } : null) };
+    const wordsChanged = moved || countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
     if (!wordsChanged && !planChanged) return;
@@ -260,7 +261,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     words.refId = ref.refId;
     if (wordsChanged) updateItemM.mutate(words, { toast: null });
     const undo = () => {
-      if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
+      if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part, ...(moved ? { ibadah: before.ibadah ?? null } : null) }, { toast: null });
       if (planChanged) setPlan(planOf(before), { toast: null });
       ref.undo?.();
     };
@@ -278,8 +279,9 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const plan = only || within!.as === 'OWN' ? planOf(draft) : within!.as === 'OUT' ? null : ('SAME' as const);
     // Only what is on today can change today
     const from = inNow ? changeFrom : now;
-    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
-    const before = { id, name: item.name, refId: item.refId, part: item.part };
+    const moved = draft.ibadah !== item.ibadah;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part, ...(moved ? { ibadah: draft.ibadah ?? null } : null) };
+    const before = { id, name: item.name, refId: item.refId, part: item.part, ...(moved ? { ibadah: item.ibadah ?? null } : null) };
     const wordsChanged = only && (countsByName(draft) || JSON.stringify(words) !== JSON.stringify(before));
     const planChanged = typeof plan === 'object' && plan && was?.plan ? !samePlan(plan, planOf(draftOfItem(item, was.plan))) : plan !== wasPlan;
     if (!wordsChanged && !planChanged) return;

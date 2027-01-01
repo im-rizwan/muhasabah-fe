@@ -552,6 +552,8 @@ export const routineItem = z.object({
   usual: routineSpan.optional(),
   /** It is only in this version. */
   onlyIn: id.optional(),
+  /** The person said whether it stands with their ibadah on Today; without it, the app goes by what it is (features/routine/ibadah.ts). */
+  ibadah: z.boolean().optional(),
 });
 export type RoutineItem = z.infer<typeof routineItem>;
 

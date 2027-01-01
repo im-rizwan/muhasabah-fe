@@ -2,6 +2,7 @@ import type { FivePrayer, RoutineItem, RoutineKind, RoutinePart, RoutineSpan, Ro
 import type { CustomItem } from '@/api/lists';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
+import { isIbadahByItself } from './ibadah';
 import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
 import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
@@ -32,6 +33,8 @@ export interface ItemDraft {
   month?: When['month'];
   prayers: FivePrayer[];
   steps: RoutineStep[];
+  /** Whether it stands with their ibadah on Today, once they said so. */
+  ibadah?: boolean;
   /** Adding only: how long to try it for. */
   period: Period;
   /** What it counts was chosen by hand, "any" included: it isn't looked up again. */
@@ -77,7 +80,8 @@ export function settleFirst(draft: ItemDraft, starter: Starter, lists: readonly 
   if (!starter.refName || draft.refId || draft.refChosen || draft.unit === 'STEPS') return draft;
   const ref = refOf(starter, lists);
   if (ref) return { ...draft, refId: ref.id };
-  return { ...draft, kind: 'CUSTOM', unit: draft.unit === 'RAKAHS' ? 'COUNT' : draft.unit };
+  // It is still what it was: a Witr stands with the prayers
+  return { ...draft, kind: 'CUSTOM', ...(draft.ibadah === undefined && isIbadahByItself(draft) ? { ibadah: true } : null), unit: draft.unit === 'RAKAHS' ? 'COUNT' : draft.unit };
 }
 
 /** What a draft asks for, in the words of the routine's own rows: "5 pages · Every day · Morning". */
@@ -97,6 +101,7 @@ export function draftOfItem(item: RoutineItem, span: Omit<RoutineSpan, 'startDat
     ...(span.word ? { word: span.word } : null),
     prayers: [...span.prayers],
     steps: [...span.steps],
+    ...(item.ibadah === undefined ? null : { ibadah: item.ibadah }),
     period: 'none',
   };
 }
@@ -150,6 +155,7 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
     ...planOf(d),
     startDate,
     ...(onlyIn ? { onlyIn } : null),
+    ...(d.ibadah === undefined ? null : { ibadah: d.ibadah }),
     sortOrder: Math.max(-1, ...items.filter((i) => !i.archivedAt).map((i) => i.sortOrder)) + 1,
     createdAt,
   };

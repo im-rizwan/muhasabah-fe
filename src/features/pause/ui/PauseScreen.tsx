@@ -189,7 +189,7 @@ function Ready({ alone, knows: { status, days, apps, settled }, refresh }: { alo
       <ListGroup>
         {[
           <ListRow key="question" title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />,
-          alone ? null : <SwitchRow key="line" label="Show my phone time on Today" description="One line in the evening" checked={settings.line} onChange={(line) => change({ line })} />,
+          alone ? null : <SwitchRow key="line" label="Show it on Today" description="How long so far, and what you chose" checked={settings.line} onChange={(line) => change({ line })} />,
         ]}
       </ListGroup>
 

@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { prayerTimesApi } from '@/api/prayer-times';
@@ -105,6 +105,9 @@ function serve(answer: (method: string, path: string, body: unknown) => unknown)
   return sent;
 }
 
+/** One of the three tabs of what there is to do beside worship. */
+const openTab = async (name: RegExp) => act(async () => fireEvent.press(await screen.findByRole('radio', { name })));
+
 const cleanups: (() => void)[] = [];
 
 const fail500 = () => Promise.reject(new ApiError(500, 'INTERNAL_ERROR', 'x'));
@@ -161,13 +164,18 @@ describe('TD-Today', () => {
     expect(screen.getByText('Salah today')).toBeTruthy();
     // Dhuhr isn't logged, so the day opens on it
     expect(screen.getByText('Now · Not logged yet')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Log Dhuhr as prayed' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Options for Dhuhr' })).toBeTruthy();
     expect(screen.getByLabelText('4 left')).toBeTruthy();
     expect(screen.getByText('Prayed')).toBeTruthy();
     // Dhuhr's time is now, until Asr's
     expect(screen.getByText('Now, until 3:42 PM')).toBeTruthy();
     expect(screen.getAllByRole('checkbox', { name: /: Upcoming$/ })).toHaveLength(3);
+    // The Quran has its own place, and what was logged is at the end of the page, folded
+    expect(screen.getByText('10 verses today')).toBeTruthy();
+    expect(screen.queryByText('Al-Kahf · 10 verses read')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Logged today/ })));
     expect(screen.getByText('Al-Kahf · 10 verses read')).toBeTruthy();
+    await openTab(/^Goals/);
     expect(await screen.findByText('Be gentle at home')).toBeTruthy();
     expect(screen.getByText('This week, 14 to 20 December')).toBeTruthy();
   });
@@ -189,7 +197,7 @@ describe('TD-Today', () => {
     expect((outbox.entries.at(-1)!.vars as { blind?: boolean }).blind).toBeUndefined();
     // In its row, and over the day, which shows it for a moment
     expect(await screen.findAllByText('Prayed')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Take back Dhuhr' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Options for Dhuhr' })).toBeTruthy();
     await act(async () => currentToast()!.onAction!());
     // The create was never sent, so the two cancel out
     expect(outbox.pendingCount).toBe(0);
@@ -202,11 +210,11 @@ describe('TD-Today', () => {
     at(new Date(2026, 11, 14, 23, 22));
     mockApi();
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByRole('button', { name: 'Log Isha as prayed' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Options for Isha' })).toBeTruthy();
     expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     expect(screen.queryByText(/^in \d/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Isha: Now' })));
-    expect(await screen.findByRole('button', { name: 'Take back Isha' })).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: 'Isha: Prayed' })).toBeTruthy();
     expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     // Late, and one of five done: what was done is said, and not what wasn't
     expect(screen.getByLabelText('1 done today')).toBeTruthy();
@@ -264,7 +272,7 @@ describe('TD-Today', () => {
     await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
     await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: 'Fajr: Not prayed, make up when you can' })));
     expect(outbox.entries).toHaveLength(0);
-    expect(screen.getAllByRole('radio').slice(0, 4).map((r) => String(r.props.accessibilityLabel ?? '').split(',')[0])).toEqual(['Prayed', 'Prayed later', 'Not prayed', 'Made up']);
+    expect(screen.getAllByRole('radio').filter((r) => /^(Prayed|Not prayed|Made up)/.test(String(r.props.accessibilityLabel))).slice(0, 4).map((r) => String(r.props.accessibilityLabel ?? '').split(',')[0])).toEqual(['Prayed', 'Prayed later', 'Not prayed', 'Made up']);
     await act(async () => fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${choice}(,|$)`) })));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { prayerStatusId } });
@@ -315,9 +323,21 @@ describe('TD-Today', () => {
   it('adds a task without leaving Today', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
+    // With no task for today, the tabs open on the routine
+    await openTab(/^Tasks/);
     await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Add a task' })));
     expect(await screen.findByLabelText('Task')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('adds a task from the top of the page, and shows where it goes', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 3:42 PM');
+    expect(screen.getByRole('radio', { name: /^Routine/ })).toBeChecked();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Task, add one' })));
+    expect(await screen.findByLabelText('Task')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Tasks/, includeHiddenElements: true })).toBeChecked();
   });
 
   it('TD-Offline: the toast says it is saved on this device', async () => {
@@ -431,11 +451,18 @@ describe('TD-Today', () => {
     await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Fajr: Log when ready' })).toBeTruthy());
   });
 
-  it('TD-First-day: Also today explains itself and intentions offer a way to begin', async () => {
+  it('TD-First-day: somewhere to read, a routine to begin small, something to log, and a way to hold an intention', async () => {
     signIn({ createdAt: '2026-12-14T08:00:00.000Z' });
     mockApi();
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.')).toBeTruthy();
+    expect(await screen.findByText('Read the Quran here')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Routine' })).toBeChecked();
+    expect(screen.getByRole('button', { name: /^Log something/ })).toBeTruthy();
+    expect(screen.queryByText(/^Logged today/)).toBeNull();
+    // Nothing was added to the five prayers, so nothing stands under them
+    expect(screen.getByText('Salah today')).toBeTruthy();
+    expect(screen.queryByTestId('other-ibadah')).toBeNull();
+    await openTab(/^Goals/);
     expect(screen.getByRole('button', { name: 'Hold an intention' })).toBeTruthy();
   });
 
@@ -469,8 +496,8 @@ describe('TD-Today', () => {
     expect(screen.getByLabelText('Welcome back. There is nothing to catch up on. Begin wherever you are. Log Dhuhr')).toBeTruthy();
     expect(screen.getByText('Log Dhuhr')).toBeTruthy();
     // Nothing is taken away: the whole day is there to begin from
-    expect(screen.getByText('Log something')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Quran' })).toBeTruthy();
+    expect(screen.getByText('Log something else')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start reading' })).toBeTruthy();
     // It stays while they log, so the circles don't move under the finger; its button goes on to what is still open
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('ZUHR', 's-on')] }) });
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
@@ -758,32 +785,30 @@ describe('TD-Today', () => {
     expect(screen.getByRole('checkbox', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
   });
 
-  it('TD-More: Log something else, and a row goes to its section', async () => {
+  it('TD-More: Log something, with a tile for the usual kinds and a row for each other', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
     await screen.findByText('Asr at 3:42 PM');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'More' })));
-    expect(await screen.findByText('Log something else')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Log something else/ })));
+    expect(await screen.findByRole('header', { name: 'Log something' })).toBeTruthy();
     expect(screen.getByText('Witr, Duha, Tahajjud and more')).toBeTruthy();
     expect(screen.getByText('How a skill is going')).toBeTruthy();
   });
 
-  it('the tiles open their own section, each with its log sheet', async () => {
+  it.each([
+    ['Fast', '/worship?section=fasting&log=1'],
+    ['Giving', '/worship?section=giving&log=1'],
+    ['Quran', '/worship?section=quran&log=1'],
+    ['Study', '/growth?section=study&log=1'],
+    ['Move', '/growth?section=health&log=move'],
+    ['Sleep', '/growth?section=health&log=sleep'],
+  ])('the tile %s opens its own section, with its log sheet', async (name, href) => {
     mockApi();
     await renderScreen(<TodayScreen />);
     await screen.findByText('Asr at 3:42 PM');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fast' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=fasting&log=1');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Giving' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=giving&log=1');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Quran' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=quran&log=1');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Study' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/growth?section=study&log=1');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Move' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/growth?section=health&log=move');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sleep' })));
-    expect(mockPush).toHaveBeenLastCalledWith('/growth?section=health&log=sleep');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Log something else/ })));
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name })));
+    await waitFor(() => expect(mockPush).toHaveBeenLastCalledWith(href));
   });
 });
 
@@ -843,19 +868,82 @@ describe('a Quran habit', () => {
     await renderScreen(<TodayScreen />);
   };
 
-  it('goes on from where they stopped, with a press on its words (picture 01)', async () => {
+  it('goes on from where they stopped, in the Quran’s own place', async () => {
     await show([PLACE]);
-    await fireEvent.press(await screen.findByText('1 page · Carry on from Al-Mulk 1'));
+    expect(await screen.findByText('You stopped at verse 1')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Read on, Al-Mulk, verse 1' }));
     expect(mockPush).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#67:1\./));
   });
-  it('is as it was for someone who doesn’t read here', async () => {
+  it('stands there with the Quran and nowhere else, also for someone who doesn’t read here', async () => {
     await show([]);
-    expect(await screen.findByText('1 page · Morning')).toBeTruthy();
-    expect(screen.queryByText(/Carry on/)).toBeNull();
+    const place = within(await screen.findByTestId('quran-today'));
+    expect(await place.findByText('1 page · Morning')).toBeTruthy();
+    expect(place.getByText('Read the Quran here')).toBeTruthy();
+    expect(within(screen.getByTestId('day-tabs')).queryByText('1 page · Morning')).toBeNull();
   });
-  it('is done by what was logged from verse to verse, and then opens its day', async () => {
+  it('is folded away once it was done before they came, one press from its row', async () => {
     await show([PLACE], summaryOf('2026-12-14', { quran: [{ id: 'l', surahName: 'Al-Mulk', surahNumber: 67, versesCount: 15, fromVerse: 1, toVerse: 15 }] }));
-    expect(await screen.findByLabelText(/^Quran: Done/)).toBeTruthy();
-    expect(screen.queryByText(/Carry on/)).toBeNull();
+    expect(await screen.findByText('You stopped at verse 1 · 15 verses today')).toBeTruthy();
+    const place = within(screen.getByTestId('quran-today'));
+    await act(async () => fireEvent.press(await place.findByRole('button', { name: /^1 done/ })));
+    expect(place.getByLabelText(/^Quran: Done/)).toBeTruthy();
+  });
+});
+
+describe('the parts of the day', () => {
+  const habit = (id: string, over: object) => ({ id, kind: 'CUSTOM', name: id, refId: null, part: 'ANY', order: 0, archivedAt: null, spans: [{ startDate: '2026-12-01', endDate: null, unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] }], ...over }) as unknown as RoutineItem;
+  const show = async (items: RoutineItem[], tasks: Task[] = []) => {
+    mockApi({ tasks });
+    mockRoutine({ items });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 3:42 PM');
+  };
+
+  it('puts the worship that was added under the five prayers, set apart, and the rest under Routine', async () => {
+    await show([habit('Walk', {}), habit('istighfar', { kind: 'DHIKR', name: 'Istighfar' }), habit('witr', { name: 'Pray Witr' }), habit('book', { name: 'A book', ibadah: true })]);
+    const added = within(await screen.findByTestId('other-ibadah'));
+    expect(screen.getByText('Ibadah today')).toBeTruthy();
+    expect(screen.queryByText('Salah today')).toBeNull();
+    expect(added.getByRole('header', { name: 'Beyond the five' })).toBeTruthy();
+    expect(added.getByText('0 of 3 done')).toBeTruthy();
+    for (const name of ['Istighfar', 'Pray Witr', 'A book']) expect(added.getByText(name)).toBeTruthy();
+    expect(added.queryByText('Walk')).toBeNull();
+    const tabs = within(screen.getByTestId('day-tabs'));
+    expect(tabs.getByText('Walk')).toBeTruthy();
+    expect(tabs.queryByText('Istighfar')).toBeNull();
+  });
+
+  it('shows three of them and the rest a press away; a tick moves nothing', async () => {
+    await show(['Dua', 'Duha', 'Witr', 'Salawat', 'Tasbih'].map((name) => habit(name, {})));
+    const added = within(await screen.findByTestId('other-ibadah'));
+    expect(added.getAllByRole('checkbox')).toHaveLength(3);
+    markUnreachable();
+    await act(async () => fireEvent.press(added.getByRole('checkbox', { name: /^Dua: / })));
+    expect(added.getAllByRole('checkbox').map((c) => String(c.props.accessibilityLabel).split(':')[0])).toEqual(['Dua', 'Duha', 'Witr']);
+    expect(await added.findByText('1 of 5 done')).toBeTruthy();
+    await act(async () => fireEvent.press(added.getByRole('button', { name: /^Show 2 more/ })));
+    expect(added.getAllByRole('checkbox')).toHaveLength(5);
+  });
+
+  it('opens on the tasks while there is one to do, and stays where they put it', async () => {
+    const task = { id: 'a', title: 'Call my mother', date: '2026-12-14T00:00:00.000Z', intentionId: null, taskStatusId: 't-todo', taskPriorityId: null, notes: null } as unknown as Task;
+    await show([habit('Walk', {})], [task]);
+    expect(await screen.findByRole('radio', { name: /^Tasks \d/ })).toBeChecked();
+    await openTab(/^Routine/);
+    expect(within(screen.getByTestId('day-tabs')).getByText('Walk')).toBeTruthy();
+    await act(async () => void queryClient.invalidateQueries({ queryKey: taskKeys.statuses }));
+    expect(screen.getByRole('radio', { name: /^Routine/ })).toBeChecked();
+  });
+
+  it('a log made while the page shows yesterday is for yesterday', async () => {
+    await show([habit('Walk', {})]);
+    await act(async () => void (await new Promise((r) => setTimeout(r, 900))));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'More ways to use the bar' })));
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Yesterday' })));
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: /^Log something for yesterday/ })));
+    expect(await screen.findByRole('header', { name: 'Log for yesterday' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Dhikr' })).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fast' })));
+    await waitFor(() => expect(mockPush).toHaveBeenLastCalledWith('/worship?section=fasting&log=1&day=2026-12-13'));
   });
 });

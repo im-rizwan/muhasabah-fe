@@ -15,10 +15,11 @@ export const FEATURE = 'Screen time';
 export const FEATURE_LINE = 'How long you use your phone';
 export const FEATURE_LINE_IPHONE = 'Asks you before an app opens';
 
-/** On Today, one evening, for someone who hasn't set it up: closed or looked at, it never comes back. */
-export const NOTE = {
-  android: { title: 'How long were you on your phone today?', words: 'See it here, and get help with the apps that take too much.', action: 'Take a look' },
-  iphone: { title: 'Do you open some apps without thinking?', words: 'Muhasabah can ask you first. Then you choose.', action: 'Take a look' },
+/** Its place on Today: before it is set up, on an iPhone, and on the website, where it can't work. */
+export const TODAY = {
+  android: { title: 'How long are you on your phone?', words: 'See it here, and choose which apps ask you before they open. It all stays on this phone.', action: 'Take a look' },
+  iphone: { title: 'Do you open some apps without thinking?', words: `${APP_NAME} can ask you first. Then you choose.`, action: 'Take a look', none: 'An iPhone doesn’t tell apps how long you use it, so there’s no time here.' },
+  web: { title: 'This is in the phone app', words: 'A browser can’t see how long you use your phone. The Android app shows it, and on newer iPhones the app can ask you before others open.' },
 } as const;
 
 /** The page before an app. */

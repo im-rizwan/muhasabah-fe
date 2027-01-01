@@ -163,6 +163,7 @@ describe('the time ahead', () => {
     await setUp();
     await openApp('/today');
     await screen.findByRole('checkbox', { name: /^Quran/ });
+    await press(screen.getByRole('radio', { name: /^Routine/ }));
     expect(screen.queryByText(/If you lived 63 years/)).toBeNull();
     await act(async () => useAuthStore.getState().setUser({ ...useAuthStore.getState().user!, birthDate: '1990-05-02T00:00:00.000Z', timeAhead: true }));
     expect(await screen.findByText(/^If you lived 63 years, today is one of 8,9\d\d days ahead$/)).toBeTruthy();

@@ -47,7 +47,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | A6 | Type a name (e.g. `Aisha`), leave age empty, **Continue** | **Where are you based?** with **Use my current location**, **City**, **Country** |
 | A7 📸 | Tap **Use my current location**; allow location once in the system dialog (choose "Approximate" if offered) | "Location found" with the city and country filled. If refused instead: "Location is off for Muhasabah" and the fields stay usable. |
 | A8 | **Continue** | **How should we set your prayer times?**, segmented **Calculate for me** / **I’ll enter them**, a card "Today in <city>" with Fajr, Dhuhr, Asr, Maghrib, Isha times (content-desc like `Fajr 5:38`), and **Calculation method** choices |
-| A9 📸 | Keep **Calculate for me**, tap **Continue**, then **Skip for now** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Tasks today", "Also today", "Hold an intention". Tab bar at the bottom. |
+| A9 📸 | Keep **Calculate for me**, tap **Continue**, then **Skip for now** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Quran", the tabs **Routine**, **Tasks** and **Goals**, "Screen time" (Android, or an iPhone that can have it) and "Log something". Tab bar at the bottom. |
 
 ## B. Sign out and sign in
 
@@ -72,9 +72,11 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | C6 | Reopen, choose **Not prayed** | Place and presence disappear; a line "Make it up when you can"… **Done** |
 | C7 | Reopen, **Clear this log** | Toast "Fajr cleared" with Undo; circle back to Log when ready |
 | C8 | In the row sheet, **Add a place**, type `Office`, save | "It joins … your list of places to pray"; Office is chosen; **Done** sends it |
-| C9 | Under **Log something**, tap each tile in turn (Back to Today after each): **Quran**, **Dhikr**, **Fast**, **Giving**, **Study**, **Move**, **Sleep** | Each opens its own section (Worship or Growth) with its log sheet already open; Dhikr opens on the counter. Once something is logged, "Also today" lists it (e.g. "Al-Kahf · 10 verses read") and the row opens its section |
-| C9b | **More** | **Log something else** with **Log** (Another prayer, Giving, Food, Fitrah, How a skill is going) and **Plan** (A task, Hold an intention) |
-| C10 | Chip **Set an intention** (under "Your intentions") | Growth › Intentions with the Hold sheet open (section F) |
+| C9 | Tap **Log something**, then a tile; do so for each (Back to Today after each): **Quran**, **Dhikr**, **Fast**, **Giving**, **Study**, **Move**, **Sleep** | Each opens its own section (Worship or Growth) with its log sheet already open; Dhikr opens on the counter. Once something is logged, "Logged today" lists it, one press away (e.g. "Al-Kahf · 10 verses read") and the row opens its section |
+| C9b | **Log something** again | Under the tiles: Another prayer, Food, Fitrah, How a skill is going, Something in my lists; and **Plan** (A task, Hold an intention) |
+| C9c | **Task**, beside the name over the bar | The new task's sheet; once added, it is there under **Tasks** |
+| C9d | "More ways to use the bar" › **Yesterday** | The page says "Yesterday" with its date and "Back to today"; its prayers, routine and tasks are that day's, and a tick goes to it. No Goals, no Screen time, no **Task** |
+| C10 | Tab **Goals** › **Hold an intention** | The Hold sheet opens over Today (section F) |
 
 ## D. Worship (tab **Worship**; section tabs Salah, Quran, Dhikr, Fasts, Giving)
 

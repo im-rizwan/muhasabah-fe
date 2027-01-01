@@ -2,7 +2,7 @@ import { handDown, handLost, handMove, heard } from '../day-hand';
 import { keepSim, kickSim, newSim, pieceAt, planOf, stepSim, tapAt, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
 import { zoomTo } from '../day-zoom';
 
-const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id, stops: state === 'later' ? [] : [{ part: 0, words: '' }, { part: 1, words: '' }], at: state === 'done' ? 1 : 0, paints: !prayer && state === 'open', moves: !prayer });
+const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id, stops: state === 'later' ? [] : [{ part: 0, words: '' }, { part: 1, words: '' }], at: state === 'done' ? 1 : 0, moves: !prayer });
 /** A finger sliding along the bar. */
 const slideTo = (sim: SlideSim, plan: SlidePlan, x: number) => {
   if (sim.hand.mode === 'none') handDown(sim.hand, 1, pieceAt(plan, x), x < 20 ? x + 20 : x - 20, 54, 0);
@@ -74,18 +74,6 @@ describe('what a hand does to it', () => {
     // It was never written: it doesn't go on showing what isn't so
     settle(sim, plan, 3);
     expect(sim.fill[2]).toBeCloseTo(0.25);
-  });
-
-  it('a sweep fills what it has gone over, and lets go of it on the way back', () => {
-    const plan = planOf(day(), 320, false);
-    const sim = newSim(plan, 2);
-    Object.assign(sim.hand, { mode: 'paint', k: 1, n: 6 });
-    settle(sim, plan, 1);
-    // The prayer in between stays as it is
-    expect(sim.fill.map(Math.round)).toEqual([1, 1, 1, 1, 1, 0, 1]);
-    sim.hand.n = 2;
-    settle(sim, plan, 1);
-    expect(sim.fill.map(Math.round)).toEqual([1, 1, 1, 0, 0, 0, 0]);
   });
 
   it('a carried one leaves the row for the thumb, and the others make room where it would stand', () => {

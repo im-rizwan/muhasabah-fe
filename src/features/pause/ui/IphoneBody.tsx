@@ -15,6 +15,7 @@ import { CHOSEN } from '../iphone';
 import { LIMITS, longTime } from '../rules';
 import { usePauseSettings } from '../settings';
 import { APP_NAME } from '../words';
+import { SwitchRow } from './parts';
 
 const OPTIONS = [{ value: '0', label: 'Ask me first', description: 'Without a time limit' }, ...LIMITS.map((n) => ({ value: String(n), label: `Ask me first, and close after ${longTime(n)} a day` }))];
 const REPORT_HEIGHT = 320;
@@ -89,6 +90,7 @@ export function IphoneBody() {
       <ListGroup footer="Apple keeps the list, and shows it only to you. Leave out what you need at once, like Phone and Messages.">
         <ListRow title="Apps that ask you first" value={status.chosen ? things(status.chosen) : undefined} chevron onPress={choose} />
         <ListRow title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />
+        <SwitchRow label="Show it on Today" checked={settings.line} onChange={(line) => change({ line })} />
       </ListGroup>
       {status.chosen ? (
         <>
