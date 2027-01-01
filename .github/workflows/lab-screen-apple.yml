@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   app:
-    strategy: { fail-fast: false, matrix: { screen: ['true', 'false'] } }
+    strategy: { fail-fast: false, matrix: { screen: ['true'] } }
     runs-on: macos-26
     timeout-minutes: 80
     env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
@@ -55,17 +55,12 @@ jobs:
           go warm ""; sleep 25
           go first page:new; sleep 16; shot 1-first
           go older page:older; sleep 16; shot 2-older
-          go question page:question; sleep 16; shot 3-question
           if [ $S = true ]; then
             go none page:none; sleep 16; shot 4-none-chosen
             go ready page:ready; sleep 16; shot 5-ready
-            go sheet page:sheet; sleep 18; shot 6-sheet
-            go list page:list; sleep 18; shot 7-apples-list
-            go verse page:verse; sleep 16; shot 8-verse
-            xcrun simctl ui $D appearance dark; go dark page:ready; sleep 16; shot 9-ready-dark; xcrun simctl ui $D appearance light
-            go ask page:ask; sleep 18; shot 10-apple-asks
+            go ask page:ask; sleep 35; shot 10-apple-asks
           fi
-          grep -h LAB /tmp/shots/*.txt; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+          grep -h LAB /tmp/shots/*.txt; xcrun simctl spawn $D log show --last 6m --predicate 'eventMessage CONTAINS "LAB "' --style compact | tail -20; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
           cp ~/Library/Logs/DiagnosticReports/*uhas* /tmp/shots/ 2>/dev/null
           cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/ios-apple-$S-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Screen time on a simulated iPhone, with Apple's parts: $S"
           ls; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD

@@ -59,9 +59,9 @@ public class PauseModule: Module {
       let state = PauseShields.rules()?.state ?? PauseState()
       if ProcessInfo.processInfo.environment["LAB_PAUSE"] == "page:ready" {
         let wrote = PauseShelf.write(["a": 1], .watched)
-        print("LAB shelf wrote \(wrote) read \(PauseShelf.read([String: Int].self, .watched) ?? [:]) plan \(PauseShelf.read(PausePlan.self, .plan)?.apps.count ?? -1)")
+        NSLog("%@", "LAB shelf wrote \(wrote) read \(PauseShelf.read([String: Int].self, .watched) ?? [:]) plan \(PauseShelf.read(PausePlan.self, .plan)?.apps.count ?? -1)")
         let file = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: PauseShelf.group)?.appendingPathComponent("pause/plan")
-        print("LAB open words in the file: \(file.flatMap { try? Data(contentsOf: $0) }.map { String(decoding: $0, as: UTF8.self).contains("Do you want") } ?? false)")
+        NSLog("%@", "LAB open words in the file: \(file.flatMap { try? Data(contentsOf: $0) }.map { String(decoding: $0, as: UTF8.self).contains("Do you want") } ?? false)")
       }
       let lab = ProcessInfo.processInfo.environment["LAB_PAUSE"] ?? ""
       if ["page:none", "page:ready", "page:sheet", "page:list", "page:verse"].contains(lab) {
