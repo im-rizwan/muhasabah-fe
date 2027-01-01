@@ -22,7 +22,7 @@ With three things in the routine; the lower number is a day when everything is a
 
 | Way | For whom it is suggested | What comes |
 |---|---|---|
-| Through the day | Glasses and other counts of food or drink, and steps walked. Offered for every amount above one | Two to six a day, by the level; each says how far they are and adds some with one press. None while they are ahead |
+| Through the day | Glasses and other counts of food or drink, and steps walked. Offered for every amount above one | Two to six a day, by the level; each says how far they are and adds some with one press. None while they are ahead, and never more than four glasses with one press |
 | At set times | A medicine, going to bed, grooming, Duha | At their minutes, also in quiet hours |
 | After a prayer | Morning and evening adhkar, Witr | Ten minutes after that prayer's own question |
 | The evening before | A fast | In time to plan suhoor |

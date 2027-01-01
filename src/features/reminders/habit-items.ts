@@ -4,7 +4,7 @@ import { islamicDay } from '@/ledger/islamic';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { isFriday } from '@/features/today/date';
 import { habitQuestion, habitTap } from './day-items';
-import { evenly, isFood, shareBy, timesADay, windowOf, type Habit, type HabitReminder } from './fit';
+import { evenly, isDrink, isFood, shareBy, timesADay, windowOf, type Habit, type HabitReminder } from './fit';
 import { clearAt, DAY, habitKey, isQuiet, keptFor, nudgeKey, quietAround, TODAY_URL, wallClock, type DayPlan, type PlanInput, type PlanItem } from './item';
 import { askingsOn, spansOn } from './prayer-items';
 import { askHabit, askShare, askSome, BUTTON, DISCREET, fastTomorrow, someLogged, WIND_DOWN } from './words';
@@ -18,6 +18,8 @@ const AFTER_ASKING = 10;
 /** On a day of fasting, after breaking it. */
 const AFTER_MAGHRIB = 30;
 const MOST_AFTER_FAST = 3;
+/** Glasses or cups that one press can add. */
+const MOST_DRUNK = 4;
 const LASTS = 120;
 /** The evening before a fast, ahead of the evening's own question. */
 const BEFORE_EVENING = 45;
@@ -100,7 +102,8 @@ function partItem(row: DayItem, { nth, at }: { nth: number; at: number }, remind
   const share = shareBy(nth, count, target) - (nth ? shareBy(nth - 1, count, target) : 0);
   const little = Math.min(littleOf(row, count), target - amount);
   // Only through the day does one catch up: of a medicine, never more than what this time is for
-  const more = Math.min(shareBy(nth, count, target), target) - amount;
+  // And never more at once than one of these is for: "+12 glasses" would read as something to drink now
+  const more = Math.min(shareBy(nth, count, target) - amount, Math.ceil(target / count), isDrink(habitOf(row)) ? MOST_DRUNK : Infinity, target - amount);
   const adds = spread ? [...new Set([little, ...(more > little ? [more] : [])])] : [Math.min(share, target - amount)];
   const plain = { id: `add:${adds[0]!}` as const, title: BUTTON.done };
   return {
