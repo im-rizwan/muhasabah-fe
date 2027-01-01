@@ -25,6 +25,7 @@ p.write_text(s)
 # What the phone's own recognizers do meanwhile, line by line, in /tmp/lab/shots/native.txt
 p = Path('node_modules/react-native-gesture-handler/apple/Handlers/RNManualHandler.m'); s = p.read_text()
 put('#import "RNManualHandler.h"\n', '''#import "RNManualHandler.h"
+#import <QuartzCore/QuartzCore.h>
 #import <UIKit/UIGestureRecognizerSubclass.h>
 void labSay(NSString *line) {
   FILE *f = fopen("/tmp/lab/shots/native.txt", "a"); if (f) { fprintf(f, "%.0f %s\\n", fmod(CACurrentMediaTime(), 10000) * 1000, line.UTF8String); fclose(f); }
