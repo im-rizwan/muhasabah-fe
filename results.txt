@@ -1,0 +1,10 @@
+TYPED routine name, after the error: LOST E
+TYPED routine name, fresh: LOST E walk
+TYPED routine name, after the error: whole Evening walk
+TYPED routine name, fresh: whole Evening walk
+TYPED routine name, after the error: LOST ng walkE
+TYPED task, as before: whole Evening walk
+TYPED task, as before: LOST Ewalkvening 
+TYPED task, as before: whole Evening walk
+TYPED task, as before: whole Evening walk
+TYPED task, as before: whole Evening walk
