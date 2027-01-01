@@ -1,5 +1,5 @@
 import type { Goal } from '@/api/routine';
-import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
+import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineSpot, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 import type { Falls } from './falls';
 
@@ -269,8 +269,13 @@ export interface HoldRecord extends Dated {
 export interface HabitRecord extends HabitPlan, Archivable {
   spansAt: number;
   part: RoutinePart;
+  /** Whether it stands with their ibadah on Today, once the person said so. */
+  ibadah?: boolean;
   order: number;
   orderAt: number;
+  /** Where in the day the person put it; without one it goes by its part. Written together with `order`. */
+  spot?: RoutineSpot;
+  spotAt?: number;
 }
 export interface GoalRecord extends Dated {
   kind: Goal['kind'];
@@ -343,6 +348,30 @@ export interface CalendarRecord {
   switches: SwitchRow[];
   excused: ExcusedRow[];
   moved?: MovedRow[];
+}
+
+/**
+ * How the person wants to be reminded, on all of their devices: one record.
+ * What is in a choice is the app's to say (features/reminders), so a way of
+ * reminding that a newer app adds is kept by an older one.
+ */
+export interface RemindersRecord {
+  /** The level, quiet hours, the evening's time and so on: one thing together. */
+  how?: { changed: number } & Record<string, unknown>;
+  /** Those of one habit, or of one thing in a list, by its id. */
+  things?: RemindRow[];
+  phones?: PhoneRow[];
+}
+export interface RemindRow extends Dated {
+  habit?: Record<string, unknown>;
+  own?: Record<string, unknown>;
+}
+/** A phone that reminds them, or did. The id is made up there, and the name is only what kind it is. */
+export interface PhoneRow extends Dated {
+  name: string;
+  on: boolean;
+  /** About when it last made its reminders. */
+  seen: Day;
 }
 
 /** About the person. The email and the account itself stay with the server. */

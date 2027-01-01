@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListRow } from '@/components/ui/ListGroup';
@@ -9,12 +10,16 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
+import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 import type { RoutineKind, RoutineUnit } from '@/api/routine';
+import { inGlasses } from '@/features/reminders/fit';
+import { HabitReminderPicker } from '@/features/reminders/ui/HabitReminderPicker';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
-import { draftProblem, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
+import { draftProblem, habitOfDraft, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
+import { canMove, isIbadahByItself } from '../ibadah';
 import { amountWords, COUNT, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, whenOf, whenWords } from '../logic';
 import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
 import type { ItemAs } from '../versions';
@@ -84,8 +89,8 @@ export interface ItemSheetProps {
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
-  /** Its place among the things of the same part of the day; missing when it is the only one. */
-  place?: { at: number; of: number };
+  /** Its place in the day, for every day: "After Asr". */
+  place?: { words: string; up: boolean; down: boolean };
   onMove?: (way: -1 | 1) => void;
   onClose: () => void;
   onClosed?: () => void;
@@ -105,9 +110,11 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   const sized = !version || version.as === 'OWN';
   const set = (part: Partial<ItemDraft>) => onDraft({ ...draft, ...part });
 
+  const ibadah = draft.ibadah ?? isIbadahByItself(draft);
   const units = UNITS_OF[draft.kind];
   const sizes = sizesOf(draft.kind, draft.unit);
   const night = draft.kind === 'SLEEP' && draft.unit === 'MINUTES';
+  const glasses = inGlasses(draft);
   const step = night ? 15 : stepOf(draft.unit, draft.target);
   const choose = (unit: RoutineUnit) => unit !== draft.unit && set({ unit, target: draft.kind === 'SLEEP' && unit === 'MINUTES' ? 420 : draft.kind === 'FOOD' && unit === 'COUNT' ? 8 : FIRST_SIZE[unit] });
 
@@ -201,13 +208,13 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         <Group title="How much" error={problem?.field === 'steps' ? problem.message : undefined}>
           {units.length > 1 ? (
             units.length > 3 ? (
-              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Counted in">
+              <GlideRow label="Counted in" style={styles.chips}>
                 {units.map((u) => (
                   <Chip key={u} selected={draft.unit === u} onChange={() => choose(u)}>
                     {u === 'COUNT' && WORDED.includes(draft.kind) ? 'My own count' : UNIT_LABEL[u]}
                   </Chip>
                 ))}
-              </View>
+              </GlideRow>
             ) : (
               <SegmentedControl
                 block
@@ -247,13 +254,18 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   error={problem?.field === 'word' ? problem.message : undefined}
                 />
               ) : null}
-              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common sizes">
+              {glasses ? (
+                <Button size="sm" onPress={() => set(glasses)}>
+                  {`Count it as ${amountWords({ unit: 'COUNT', word: glasses.word }, glasses.target)}, easier to log`}
+                </Button>
+              ) : null}
+              <GlideRow label="Common sizes" style={styles.chips}>
                 {sizes.map((n) => (
                   <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft, n)}>
                     {sizeLabel(draft.kind, n)}
                   </Chip>
                 ))}
-              </View>
+              </GlideRow>
               <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : `${draft.perWeek || draft.every || draft.month ? 'Each time' : 'Each day'}. Press the number to type it`}>
                 <Stepper
                   label={night ? 'Sleep' : UNIT_LABEL[draft.unit]}
@@ -290,44 +302,55 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
 
       {!words || draft.kind === 'PRAYERS' ? null : (
         <Group title="When">
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
+          <GlideRow label="When" style={styles.chips}>
             {PARTS.map((p) => (
               <Chip key={p} selected={draft.part === p} onChange={() => set({ part: p })}>
                 {PART_WORDS[p]}
               </Chip>
             ))}
-          </View>
+          </GlideRow>
         </Group>
       )}
 
+      {!words || !canMove(draft.kind) ? null : (
+        <Switch
+          label="Show it with your ibadah"
+          description={`On Today, ${ibadah ? 'it stands under the five prayers' : 'it stands under Routine'}.`}
+          checked={ibadah}
+          onChange={(on) => set({ ibadah: on })}
+        />
+      )}
+
+      {!words || draft.kind === 'PRAYERS' ? null : <HabitReminderPicker habit={habitOfDraft(draft)} value={draft.remind ?? null} onChange={(remind) => set({ remind, remindChosen: true })} />}
+
       {editing && place && onMove ? (
-        <CountRow label="Its place in your day" caption={`${place.at} of ${place.of}`}>
-          <Mover onMove={onMove} up={place.at > 1} down={place.at < place.of} />
+        <CountRow label="Its place in your day" caption={place.words}>
+          <Mover onMove={onMove} up={place.up} down={place.down} />
         </CountRow>
       ) : null}
 
       {onlyIn && !editing && draft.kind !== 'PRAYERS' ? (
         <Group title="Keep it">
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Keep it">
+          <GlideRow label="Keep it" style={styles.chips}>
             <Chip selected={!onlyIn.value} onChange={() => onlyIn.onChange(false)}>
               All the time
             </Chip>
             <Chip selected={onlyIn.value} onChange={() => onlyIn.onChange(true)}>
               {`Only in ${onlyIn.name}`}
             </Chip>
-          </View>
+          </GlideRow>
         </Group>
       ) : null}
 
       {editing || inList || onlyIn?.value ? null : (
         <Group title="Try it for">
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
+          <GlideRow label="Try it for" style={styles.chips}>
             {PERIODS.map((p) => (
               <Chip key={p.value} selected={draft.period === p.value} onChange={() => set({ period: p.value })}>
                 {p.label}
               </Chip>
             ))}
-          </View>
+          </GlideRow>
           <Text variant="caption" color="inkMuted">
             {draft.period === 'none' ? 'It stays until you change it.' : 'You’ll see how it went at the end, and choose what comes next.'}
           </Text>
@@ -425,13 +448,13 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
       }
     >
       <Group title="From your dhikr">
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="From your dhikr">
+        <GlideRow label="From your dhikr" style={styles.chips}>
           {types.map((t) => (
             <Chip key={t.id} selected={draft.refId === t.id} onChange={() => onDraft({ ...draft, refId: t.id, name: t.name })}>
               {t.name}
             </Chip>
           ))}
-        </View>
+        </GlideRow>
       </Group>
       <TextField
         label="Or in your own words"
@@ -442,13 +465,13 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
         error={error && !draft.name.trim() ? 'Choose one, or write it' : undefined}
       />
       <Group title="How many times">
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="How many times">
+        <GlideRow label="How many times" style={styles.chips}>
           {STEP_COUNTS.map((n) => (
             <Chip key={n} selected={draft.count === n} onChange={() => onDraft({ ...draft, count: n })}>
               {String(n)}
             </Chip>
           ))}
-        </View>
+        </GlideRow>
         <CountRow label={amountWords(COUNT, draft.count)}>
           <Stepper label="Times" value={draft.count} min={1} max={MAX_SIZE} typed onChange={(count) => onDraft({ ...draft, count })} />
         </CountRow>

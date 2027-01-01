@@ -221,7 +221,7 @@ export function usePlan() {
   }
 
   /** What a hand on its piece of the day can do: done, or back on the list, as its circle does it. Null until the three statuses are here. */
-  function byHand(t: Task): ByHand | null {
+  function byHand(t: Task, doneOn: Day = today()): ByHand | null {
     if (!statuses.data) return null;
     const before = taskDraftOf(t);
     const id = resolve(t.id);
@@ -230,7 +230,7 @@ export function usePlan() {
       stops: [{ part: 0, words: 'Not done' }, { part: 1, words: 'Done' }],
       at: before.status === 'done' ? 1 : 0,
       to: (stop) => {
-        const after = { ...before, status: stop ? ('done' as const) : ('todo' as const), ...(stop ? { date: today() } : null) };
+        const after = { ...before, status: stop ? ('done' as const) : ('todo' as const), ...(stop ? { date: doneOn } : null) };
         set(before, after);
         return () => set(after, before);
       },

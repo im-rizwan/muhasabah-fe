@@ -7,9 +7,10 @@ import { sameSize, sizeAlone } from '../gifts';
 import { goalView, type GoalPlan } from '../goals';
 import { present, put, without } from '../ledger';
 import { plainText } from '../merge';
-import { routineKind, routinePart } from '@/api/schemas';
+import { routineKind, routinePart, routineSpot } from '@/api/schemas';
 import { spanOn } from '@/features/routine/credit';
 import { UNITS_OF } from '@/features/routine/logic';
+import type { RoutineSpot } from '@/api/schemas';
 import type { GoalRecord, HabitRecord, MovedRow, PlanSize, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
 import { setVersionItem, versionIn } from './versions';
@@ -34,10 +35,10 @@ const LIST_OF: Partial<Record<RoutineKind, ListName>> = { DHIKR: 'dhikr-types', 
 
 // ── Checks ───────────────────────────────────────────────────────────────────
 
-const newHabit = z.object({ kind: routineKind, name: habitName, refId: is.id.nullable().optional(), part: routinePart.optional(), startDate: is.loggedDay, onlyIn: is.id.optional(), ...planFields }).refine((b) => UNITS_OF[b.kind].includes(b.unit), { message: 'That unit does not fit this kind of routine', path: ['unit'] });
-const habitChange = z.object({ name: habitName.optional(), refId: is.id.nullable().optional(), part: routinePart.optional() });
+const newHabit = z.object({ kind: routineKind, name: habitName, refId: is.id.nullable().optional(), part: routinePart.optional(), startDate: is.loggedDay, onlyIn: is.id.optional(), ibadah: z.boolean().optional(), spot: routineSpot.optional(), ...planFields }).refine((b) => UNITS_OF[b.kind].includes(b.unit), { message: 'That unit does not fit this kind of routine', path: ['unit'] });
+const habitChange = z.object({ name: habitName.optional(), refId: is.id.nullable().optional(), part: routinePart.optional(), ibadah: z.boolean().nullable().optional() });
 const fromDay = z.object({ from: is.changeDay });
-const order = z.object({ ids: z.array(is.id).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Each item can appear once') });
+const order = z.object({ ids: z.array(is.id).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Each item can appear once'), spots: z.record(is.id, routineSpot).optional() });
 const dayPath = z.object({ id: is.id, date: is.loggedDay });
 const dayBody = z.object({ amount: z.number().int().min(0).max(MAX_TARGET).default(0), steps: z.array(localId).max(20).default([]), raise: z.boolean().default(false) });
 
@@ -78,7 +79,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 /** `real`: the same habit with the versions and excused days worked into its spans. */
 const viewOf = (h: HabitRecord, real: HabitRecord, onlyIn: string | undefined) => ({
   id: h.id, kind: h.kind, name: h.name, refId: h.refId, part: h.part, sortOrder: h.order, archivedAt: h.archived === undefined ? null : iso(h.archived), createdAt: iso(h.at), spans: real.spans,
-  ...(real.spans === h.spans ? null : { usual: h.spans[h.spans.length - 1]! }), ...(onlyIn ? { onlyIn } : null),
+  ...(real.spans === h.spans ? null : { usual: h.spans[h.spans.length - 1]! }), ...(onlyIn ? { onlyIn } : null), ...(h.ibadah === undefined ? null : { ibadah: h.ibadah }), ...(h.spot ? { spot: h.spot } : null),
 });
 const full = () => wrong(`A routine can hold up to ${MAX_HABITS} things`, 'ROUTINE_FULL');
 const prayersTwice = () => new Refusal(409, 'The five prayers are already in your routine', 'ROUTINE_PRAYERS_EXIST');
@@ -166,7 +167,7 @@ export function routineRoutes(desk: Desk): Route[] {
   return [
     route('GET /routine/items', {}, () => ok(inOrder().map(habitView), 'Routine retrieved successfully')),
     route('POST /routine/items', { body: newHabit }, ({ body, key }) => {
-      const { kind, name, refId = null, part = 'ANY', startDate, onlyIn, ...sent } = body as z.infer<typeof newHabit>;
+      const { kind, name, refId = null, part = 'ANY', startDate, onlyIn, ibadah, spot, ...sent } = body as z.infer<typeof newHabit>;
       const id = desk.newId(key);
       const already = key ? ledger.habits.get(id) : undefined;
       if (already) return made(habitView(already), 'Added to your routine');
@@ -177,7 +178,7 @@ export function routineRoutes(desk: Desk): Route[] {
       if (kind === 'PRAYERS' && others.some((h) => h.kind === 'PRAYERS')) throw prayersTwice();
       const version = onlyIn ? versionIn(desk, onlyIn) : null;
       const now = desk.now();
-      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] || kind === 'SKILL' ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, spans: [{ ...planOf(plan), startDate, endDate: version ? addDays(startDate, -1) : null }] });
+      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] || kind === 'SKILL' ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, ...(ibadah === undefined ? null : { ibadah }), ...(spot ? { spot, spotAt: now } : null), spans: [{ ...planOf(plan), startDate, endDate: version ? addDays(startDate, -1) : null }] });
       // Only in a version: outside it an empty span keeps the size, for when it's wanted every day
       if (version) setVersionItem(desk, version, { id, at: now, changed: now, plan: planOf(plan), only: true }, startDate);
       return made(habitView(habit(id)), 'Added to your routine');
@@ -185,16 +186,20 @@ export function routineRoutes(desk: Desk): Route[] {
     route('PUT /routine/order', { body: order }, ({ body }) => {
       const before = inOrder();
       const named = (body.ids as string[]).filter((id) => ledger.habits.get(id));
+      const spots = body.spots as Record<string, RoutineSpot> | undefined;
+      // The whole order is one thing: every one of them gets the same moment, also where nothing changed, so two devices' orders are never mixed
+      const when = Math.max(desk.now(), ...named.map((id) => Math.max(habit(id).orderAt, habit(id).spotAt ?? 0) + 1));
       [...named, ...before.map((h) => h.id).filter((id) => !named.includes(id))].forEach((id, i) => {
         const h = habit(id);
-        if (h.order !== i) ledger.habits.set(id, { ...h, order: i, orderAt: Math.max(desk.now(), h.orderAt + 1) });
+        if (spots && named.includes(id)) ledger.habits.set(id, { ...h, order: i, orderAt: when, ...(spots[id] ? { spot: spots[id], spotAt: when } : null) });
+        else if (h.order !== i) ledger.habits.set(id, { ...h, order: i, orderAt: Math.max(desk.now(), h.orderAt + 1) });
       });
       return ok(inOrder().map(habitView), 'Routine order saved successfully');
     }),
     route('PUT /routine/items/{id}', { path: is.withId, body: habitChange }, ({ path, body }) => {
       const h = habit(path.id!);
       if (body.refId) refsKnown(h.kind, [body.refId], refsOf(h));
-      return change(h.id, () => ({ ...h, name: body.name ?? h.name, part: body.part ?? h.part, refId: (LIST_OF[h.kind] || h.kind === 'SKILL') && body.refId !== undefined ? body.refId : h.refId }));
+      return change(h.id, () => ({ ...h, name: body.name ?? h.name, part: body.part ?? h.part, refId: (LIST_OF[h.kind] || h.kind === 'SKILL') && body.refId !== undefined ? body.refId : h.refId, ...(body.ibadah === undefined ? null : { ibadah: body.ibadah ?? undefined }) }));
     }),
     route('PUT /routine/items/{id}/plan', { path: is.withId, body: z.object({ from: is.changeDay, ...planFields }) }, ({ path, body: { from, ...sent } }) => {
       const h = habit(path.id!);

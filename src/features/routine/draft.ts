@@ -1,9 +1,13 @@
 import type { FivePrayer, RoutineItem, RoutineKind, RoutinePart, RoutineSpan, RoutineStep, RoutineUnit } from '@/api/routine';
 import type { CustomItem } from '@/api/lists';
+import { suggest, waysFor, type Habit, type HabitReminder } from '@/features/reminders/fit';
+import type { ReminderSettings } from '@/features/reminders/settings';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
+import { isIbadahByItself } from './ibadah';
 import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
+import { spotForNew } from './order';
 import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
 
 /** The API's limits. */
@@ -32,12 +36,27 @@ export interface ItemDraft {
   month?: When['month'];
   prayers: FivePrayer[];
   steps: RoutineStep[];
+  /** Whether it stands with their ibadah on Today, once they said so. */
+  ibadah?: boolean;
   /** Adding only: how long to try it for. */
   period: Period;
   /** What it counts was chosen by hand, "any" included: it isn't looked up again. */
   refChosen?: boolean;
   /** It counts by its own name, which joins the person's list when it's saved (useAddFromDraft.ts). */
   newRef?: boolean;
+  /** How it is reminded of; null: with the others. Kept beside the item, not in it (features/reminders). */
+  remind?: HabitReminder | null;
+  /** That was chosen by hand: until then it is what suits the habit, and changes along with it. */
+  remindChosen?: boolean;
+}
+
+/** The habit as a reminder has to know it. */
+export const habitOfDraft = (d: ItemDraft): Habit => ({ kind: d.kind, unit: d.unit, target: d.unit === 'STEPS' ? 1 : d.target, name: d.name, part: d.part, ...(d.word ? { word: d.word } : null) });
+/** What a draft is reminded with: their own choice for as long as it can still be had, or what suits it. */
+export function remindOf(d: ItemDraft, quiet: ReminderSettings['quiet']): HabitReminder | null {
+  const habit = habitOfDraft(d);
+  if (d.remindChosen && d.remind !== undefined && waysFor(habit, quiet).includes(d.remind?.way ?? null)) return d.remind;
+  return suggest(habit, quiet);
 }
 
 export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = [], period: Period = 'none'): ItemDraft {
@@ -77,7 +96,8 @@ export function settleFirst(draft: ItemDraft, starter: Starter, lists: readonly 
   if (!starter.refName || draft.refId || draft.refChosen || draft.unit === 'STEPS') return draft;
   const ref = refOf(starter, lists);
   if (ref) return { ...draft, refId: ref.id };
-  return { ...draft, kind: 'CUSTOM', unit: draft.unit === 'RAKAHS' ? 'COUNT' : draft.unit };
+  // It is still what it was: a Witr stands with the prayers
+  return { ...draft, kind: 'CUSTOM', ...(draft.ibadah === undefined && isIbadahByItself(draft) ? { ibadah: true } : null), unit: draft.unit === 'RAKAHS' ? 'COUNT' : draft.unit };
 }
 
 /** What a draft asks for, in the words of the routine's own rows: "5 pages · Every day · Morning". */
@@ -97,6 +117,7 @@ export function draftOfItem(item: RoutineItem, span: Omit<RoutineSpan, 'startDat
     ...(span.word ? { word: span.word } : null),
     prayers: [...span.prayers],
     steps: [...span.steps],
+    ...(item.ibadah === undefined ? null : { ibadah: item.ibadah }),
     period: 'none',
   };
 }
@@ -142,6 +163,7 @@ export function planOf(d: ItemDraft): Plan {
 export const samePlan = (a: Plan, b: Plan): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDate: Day, createdAt: string, onlyIn?: string): CreateItemVars {
+  const spot = spotForNew(d.part, items);
   return {
     kind: d.kind,
     name: cleanName(d.name),
@@ -150,6 +172,8 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
     ...planOf(d),
     startDate,
     ...(onlyIn ? { onlyIn } : null),
+    ...(d.ibadah === undefined ? null : { ibadah: d.ibadah }),
+    ...(spot ? { spot } : null),
     sortOrder: Math.max(-1, ...items.filter((i) => !i.archivedAt).map((i) => i.sortOrder)) + 1,
     createdAt,
   };

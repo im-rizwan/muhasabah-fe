@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { Sheet } from '@/components/ui/Sheet';
 import { TextField } from '@/components/ui/TextField';
@@ -20,16 +20,16 @@ export function DhikrGoalChips({ goal, onGoal, onOther }: DhikrGoalChipsProps) {
   const styles = useStyles();
   const own = !(GOALS as readonly number[]).includes(goal);
   return (
-    <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Count to">
+    <GlideRow label="Count to" style={styles.chips}>
       {GOALS.map((n) => (
         <Chip key={n} selected={goal === n} onChange={() => onGoal(n)} accessibilityLabel={`Count to ${countText(n)}`}>
           {countText(n)}
         </Chip>
       ))}
-      <Chip selected={own} onChange={onOther} accessibilityLabel={own ? `Count to ${countText(goal)}. Opens to change it` : 'Count to another number'}>
+      <Chip opens selected={own} onChange={onOther} accessibilityLabel={own ? `Count to ${countText(goal)}. Opens to change it` : 'Count to another number'}>
         {own ? countText(goal) : 'Other'}
       </Chip>
-    </View>
+    </GlideRow>
   );
 }
 

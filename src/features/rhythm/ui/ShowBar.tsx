@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { Goal, RoutineItem } from '@/api/routine';
 import type { InsightArea } from '@/api/rhythm';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
@@ -25,7 +26,7 @@ export function ShowBar({ show, onShow, onChoose, items, goals }: ShowBarProps) 
   const styles = useStyles();
   const own = show.kind === 'mix' || show.kind === 'goal';
   return (
-    <View style={styles.wrap} role="group" accessibilityLabel="What to show">
+    <GlideRow style={styles.wrap} role="group" label="What to show">
       <Chip selected={show.kind === 'all'} onChange={() => onShow(EVERYTHING)} accessibilityLabel="Everything">
         All
       </Chip>
@@ -34,10 +35,10 @@ export function ShowBar({ show, onShow, onChoose, items, goals }: ShowBarProps) 
           Routine
         </Chip>
       ) : null}
-      <Chip selected={own} onChange={onChoose} accessibilityLabel={own ? `${showName(show, { items, goals })}. Change what to show` : 'Choose what to show'}>
+      <Chip opens selected={own} onChange={onChoose} accessibilityLabel={own ? `${showName(show, { items, goals })}. Change what to show` : 'Choose what to show'}>
         {own ? showName(show, { items, goals }) : 'Choose…'}
       </Chip>
-    </View>
+    </GlideRow>
   );
 }
 

@@ -19,6 +19,12 @@ describe('the order of the day', () => {
     expect(names({ things: [thing('m1', 'MORNING'), thing('m2', 'MORNING'), thing('a'), thing('b'), thing('c')] })).toBe('Fajr m1 m2 Dhuhr a Asr b Maghrib c Isha');
   });
 
+  it('follows the order they put their routine in, and shares out only the rest', () => {
+    const things = [{ ...thing('tahajjud'), spot: 'START' as const }, { ...thing('walk', 'DAY'), spot: 'ASR' as const }, { ...thing('read'), spot: 'ASR' as const }, { ...thing('call'), spot: 'ISHA' as const }, thing('task')];
+    expect(names({ things })).toBe('tahajjud Fajr task Dhuhr Asr walk read Maghrib Isha call');
+    expect(names({ prayers: [], things })).toBe('tahajjud walk read task call');
+  });
+
   it('asks no prayer on an excused day, and is empty with nothing else', () => {
     expect(names({ prayers: [], things: [thing('read', 'EVENING'), thing('a'), thing('adhkar', 'MORNING')] })).toBe('adhkar a read');
     expect(day({ prayers: [] })).toEqual([]);

@@ -3,6 +3,8 @@ import { listKeys, type CustomItem } from '@/api/lists';
 import type { RoutineItem } from '@/api/routine';
 import { sameName } from '@/features/lists/logic';
 import { addItem, removeItem } from '@/features/lists/mutations';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { setHabitReminder } from '@/features/reminders/shared';
 import type { Day } from '@/features/shared/dates';
 import { useOfflineMutation, type ConfirmToast } from '@/sync';
 import { cleanName, countsByName, createVars, periodGoal, type ItemDraft } from './draft';
@@ -12,6 +14,7 @@ import { LIST_OF } from './starters';
 /** Saving what a draft asks for: the list item it counts by, the item itself, and the goal that goes with trying it for a while. */
 export function useAddFromDraft() {
   const cache = useQueryClient();
+  const userId = useReminderSettings((s) => s.userId);
   const addItemM = useOfflineMutation(addItem);
   const removeItemM = useOfflineMutation(removeItem);
   const createItemM = useOfflineMutation(createItem);
@@ -37,6 +40,8 @@ export function useAddFromDraft() {
     const { refId, undo: undoRef } = refOf(draft);
     const vars = createVars({ ...draft, refId }, items, day, now, options.onlyIn);
     const { clientId: itemId } = createItemM.mutate({ ...vars, sortOrder: vars.sortOrder + (options.after ?? 0) }, { toast: options.toast });
+    // One that was only ticked, and never opened, is asked about with the others
+    if (draft.remind && userId) setHabitReminder(userId, itemId, draft.remind);
     const goal = periodGoal(draft, itemId, day, now);
     return { itemId, goalId: goal ? createGoalM.mutate(goal, { toast: null }).clientId : null, undoRef };
   }

@@ -1,3 +1,4 @@
+import '@/features/shared/__testutils__/mid-month';
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { intentionKeys, intentionsApi, type Intention, type IntentionHold, type Task, type TaskReference } from '@/api/intentions';

@@ -35,6 +35,8 @@ export interface PrayerLogProps {
   label?: string;
   /** Drawn over the rows, in the same card (Today: the day's arc). */
   header?: ReactNode;
+  /** Drawn under the rows, in the same card (Today: the worship they added). It brings its own line above it. */
+  footer?: ReactNode;
 }
 
 /** Each state has a word as well as a mark, so nothing relies on colour. */
@@ -91,7 +93,7 @@ function markState(p: PrayerLogItem): MarkState {
  * updates its data at once (optimistic) and puts the old status back if saving
  * fails. Without onMark the circles show the status but can't be pressed.
  */
-export function PrayerLog({ prayers, onMark, onRowPress, label, header }: PrayerLogProps) {
+export function PrayerLog({ prayers, onMark, onRowPress, label, header, footer }: PrayerLogProps) {
   const styles = useStyles();
   return (
     <View style={styles.list}>
@@ -107,6 +109,7 @@ export function PrayerLog({ prayers, onMark, onRowPress, label, header }: Prayer
           />
         ))}
       </View>
+      {footer}
     </View>
   );
 }

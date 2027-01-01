@@ -58,7 +58,7 @@ export function RemovalNotice() {
  */
 export function RemovalSheet() {
   const status = useAuthStore((s) => s.status);
-  const open = keep.state((s) => s.standing === 'open' && !s.apart);
+  const open = keep.state((s) => s.standing === 'open' && (!s.apart || !!s.apart.own));
   const { found, up } = useWaits();
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<unknown>(null);

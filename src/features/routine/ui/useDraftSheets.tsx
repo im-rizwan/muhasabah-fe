@@ -5,7 +5,8 @@ import { uuid } from '@/utils/uuid';
 import { ChoiceSheet } from '@/features/growth/shared/ChoiceSheet';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { useList } from '@/features/lists/queries';
-import { cleanName, draftOfStarter, type ItemDraft } from '../draft';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { cleanName, draftOfStarter, remindOf, type ItemDraft } from '../draft';
 import { anyWords, LIST_OF, NEW_REF, STARTERS } from '../starters';
 import { ItemSheet, StepSheet, type ItemSheetProps, type StepDraft } from './ItemSheet';
 
@@ -29,10 +30,11 @@ type Given = Pick<ItemSheetProps, 'savedName' | 'onSave'> & Partial<Omit<ItemShe
  */
 export function useDraftSheets(flow: Flow, readLists: boolean) {
   const resolve = useServerIds();
+  const quiet = useReminderSettings((s) => s.settings.quiet);
   const [draftState, setDraft] = useState<ItemDraft>(() => draftOfStarter(STARTERS[0]!));
   const draft = useMemo(
-    () => ({ ...draftState, id: draftState.id && resolve(draftState.id), refId: draftState.refId && resolve(draftState.refId) }),
-    [draftState, resolve]
+    () => ({ ...draftState, id: draftState.id && resolve(draftState.id), refId: draftState.refId && resolve(draftState.refId), remind: remindOf(draftState, quiet) }),
+    [draftState, resolve, quiet]
   );
   const list = useList(LIST_OF[draft.kind] ?? 'dhikr-types', readLists);
   const dhikrTypes = useList('dhikr-types', readLists);

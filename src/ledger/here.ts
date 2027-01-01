@@ -67,12 +67,14 @@ export function watchKeep(): void {
     if (standing === 'asking' || apart) void keep.come();
     else void keep.send();
   };
+  // How the earlier entries stand is asked when the app comes to the front, and not every minute
+  const goOn = () => (keep.state.getState().apart?.own ? void keep.send() : go());
   onReconnect(go);
   onServerAwake(go);
   let looking: ReturnType<typeof setInterval> | null = null;
   const look = (on: boolean) => {
     if (looking) clearInterval(looking);
-    looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
+    looking = on ? setInterval(() => !stale() && goOn(), LOOK_MS) : null;
   };
   AppState.addEventListener('change', (next) => {
     keep.hideCode();

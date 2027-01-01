@@ -31,21 +31,17 @@ export interface TaskListProps {
 }
 
 /**
- * Tasks you can tick off where you see them: press the circle and it's done,
- * press it again and it's back, press the words for the rest. A task ticked
- * off stays where it is until you come back, so nothing jumps from under your
- * finger; it only grows quieter.
+ * Tasks in the order they stay in: the usual one, and the place each had when
+ * it was first shown here for as long as the page is open. One that arrives
+ * later goes above the ones already done.
  */
-export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, addLabel = 'Add a task', caption, onOpen, countsToday = false, inOrder = false }: TaskListProps) {
-  const styles = useStyles();
-  const intentions = useIntentions();
+export function useTaskOrder(tasks: Task[], inOrder = false): Task[] {
   const statuses = useTaskStatuses();
   const priorities = useTaskPriorities();
   const resolve = useServerIds();
-
   // The place each task had when it was first shown here; tasks that arrive later go by the usual order
   const places = useRef(new Map<string, number>());
-  const ordered = useMemo(() => {
+  return useMemo(() => {
     const sorted = inOrder ? tasks : orderTasks(tasks, statuses.data, priorities.data);
     if (!statuses.data) return sorted;
     const place = (t: Task) => places.current.get(resolve(t.id));
@@ -58,38 +54,62 @@ export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, add
     places.current = new Map(list.map((t, i) => [resolve(t.id), i]));
     return list;
   }, [tasks, statuses.data, priorities.data, resolve, inOrder]);
+}
 
+export interface TaskRowProps extends Pick<TaskListProps, 'plan' | 'hideIntention' | 'caption' | 'onOpen' | 'countsToday'> {
+  task: Task;
+  divider: boolean;
+}
+
+/** One task: the circle ticks it off or puts it back, the words open it. */
+export function TaskRow({ task: t, plan, hideIntention = false, caption, onOpen, countsToday = false, divider }: TaskRowProps) {
+  const styles = useStyles();
+  const intentions = useIntentions();
+  const statuses = useTaskStatuses();
+  const priorities = useTaskPriorities();
+  const status = statusOf(t, statuses.data);
+  const done = status === 'done';
+  const about = hideIntention ? undefined : taskSubtitle(t, intentions.data, priorities.data);
+  const said = [caption?.(t), status === 'doing' ? 'Doing' : null, about].filter(Boolean).join(' · ');
+  return (
+    <CheckRow
+      state={done ? 'done' : 'open'}
+      markLabel={`${t.title}: ${done ? 'Done' : status === 'doing' ? 'Doing' : 'To do'}`}
+      markHint={done ? 'Puts it back on your list' : 'Marks it done'}
+      onMark={() => plan.toggleTask(t, countsToday)}
+      onPress={() => (onOpen && !done ? onOpen(t) : plan.openTask(t))}
+      pressLabel={[t.title, done ? 'Done' : null, said || null].filter(Boolean).join(', ')}
+      divider={divider}
+    >
+      <View style={styles.words}>
+        <Text color={done ? 'inkMuted' : 'ink'}>{t.title}</Text>
+        {said ? (
+          <Text variant="caption" color="inkMuted">
+            {said}
+          </Text>
+        ) : null}
+      </View>
+    </CheckRow>
+  );
+}
+
+/**
+ * Tasks you can tick off where you see them: press the circle and it's done,
+ * press it again and it's back, press the words for the rest. A task ticked
+ * off stays where it is until you come back, so nothing jumps from under your
+ * finger; it only grows quieter.
+ */
+export function TaskList({ title, tasks, onAdd, addLabel = 'Add a task', inOrder = false, ...row }: TaskListProps) {
+  const styles = useStyles();
+  const resolve = useServerIds();
+  const ordered = useTaskOrder(tasks, inOrder);
   return (
     <View style={styles.section}>
       <SectionTitle>{title}</SectionTitle>
       <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
-        {ordered.map((t, i) => {
-          const status = statusOf(t, statuses.data);
-          const done = status === 'done';
-          const about = hideIntention ? undefined : taskSubtitle(t, intentions.data, priorities.data);
-          const said = [caption?.(t), status === 'doing' ? 'Doing' : null, about].filter(Boolean).join(' · ');
-          return (
-            <CheckRow
-              key={resolve(t.id)}
-              state={done ? 'done' : 'open'}
-              markLabel={`${t.title}: ${done ? 'Done' : status === 'doing' ? 'Doing' : 'To do'}`}
-              markHint={done ? 'Puts it back on your list' : 'Marks it done'}
-              onMark={() => plan.toggleTask(t, countsToday)}
-              onPress={() => (onOpen && !done ? onOpen(t) : plan.openTask(t))}
-              pressLabel={[t.title, done ? 'Done' : null, said || null].filter(Boolean).join(', ')}
-              divider={i > 0}
-            >
-              <View style={styles.words}>
-                <Text color={done ? 'inkMuted' : 'ink'}>{t.title}</Text>
-                {said ? (
-                  <Text variant="caption" color="inkMuted">
-                    {said}
-                  </Text>
-                ) : null}
-              </View>
-            </CheckRow>
-          );
-        })}
+        {ordered.map((t, i) => (
+          <TaskRow key={resolve(t.id)} task={t} {...row} divider={i > 0} />
+        ))}
         {onAdd ? <ListRow icon="plus" title={addLabel} tone="action" onPress={onAdd} divider={ordered.length > 0} /> : null}
       </View>
     </View>

@@ -1,6 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
-import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, OwnListRecord, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
+import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, OwnListRecord, PlanSize, ProfileRecord, RemindersRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
 import { asDone } from './gifts';
 
@@ -125,7 +125,8 @@ export class Ledger {
   readonly versions = new Records<VersionRecord>('version', this.note);
   readonly calendar = new Records<CalendarRecord>('calendar', this.note);
   readonly about = new Records<ProfileRecord>('profile', this.note);
-  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, own: this.owns, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
+  readonly reminders = new Records<RemindersRecord>('reminders', this.note);
+  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, own: this.owns, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about, reminders: this.reminders };
 
   /** Which day each entry is on. */
   private readonly whereabouts = new Map<string, Day>();

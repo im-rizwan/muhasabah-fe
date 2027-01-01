@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import type { IconName } from '@/components/ui/Icon';
 
 /**
- * Where Today's tiles, "Also today" rows and the More sheet go: each to its
+ * Where the "Log something" sheet and the "Logged today" rows go: each to its
  * own place in Worship, Growth or Plan. Each is one screen with section tabs
  * (`?section=…`); `&log=…` also opens that section's log sheet. When a module
  * adds or changes a route, change its line here (and only here).
@@ -28,7 +28,7 @@ const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', lo
 const growth = (section: 'study' | 'skills' | 'health' | 'lists', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
 const plan = (section: 'tasks' | 'intentions', log?: string): Href => `/plan?section=${section}${log ? `&log=${log}` : ''}` as Href;
 
-/** A tile or a More row: straight to logging it. */
+/** From the sheet: straight to logging it. */
 export const LOG_ROUTES: Record<LogTarget, Href> = {
   quran: worship('quran', true),
   dhikr: worship('dhikr'),
@@ -46,7 +46,7 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   intention: plan('intentions', 'hold'),
 };
 
-/** An "Also today" row, already logged: to where it can be seen and changed. */
+/** A "Logged today" row, already logged: to where it can be seen and changed. */
 export const SEE_ROUTES: Record<LogTarget, Href> = {
   quran: worship('quran'),
   dhikr: worship('dhikr'),
@@ -64,8 +64,8 @@ export const SEE_ROUTES: Record<LogTarget, Href> = {
   intention: plan('intentions'),
 };
 
-/** TD-Today's tiles, in the design's order. "more" opens the More sheet. */
-export const QUICK_TILES: { id: LogTarget | 'more'; icon: IconName; label: string }[] = [
+/** The usual kinds, in the design's order: tiles in the "Log something" sheet, and on a past day's page. */
+export const QUICK_TILES: { id: LogTarget; icon: IconName; label: string }[] = [
   { id: 'quran', icon: 'quran', label: 'Quran' },
   { id: 'dhikr', icon: 'dhikr', label: 'Dhikr' },
   { id: 'fasting', icon: 'fasting', label: 'Fast' },
@@ -73,10 +73,12 @@ export const QUICK_TILES: { id: LogTarget | 'more'; icon: IconName; label: strin
   { id: 'study', icon: 'learn', label: 'Study' },
   { id: 'fitness', icon: 'fitness', label: 'Move' },
   { id: 'sleep', icon: 'sleep', label: 'Sleep' },
-  { id: 'more', icon: 'more', label: 'More' },
 ];
 
-/** TD-More: everything that isn't a tile. */
+/** What can be added to a day gone by, on Today and on its page in Rhythm. Dhikr is counted live. */
+export const PAST_TILES = QUICK_TILES.filter((t) => t.id !== 'dhikr');
+
+/** Everything that isn't a tile. */
 export const MORE_LOG: { id: LogTarget; icon: IconName; title: string; subtitle?: string }[] = [
   { id: 'otherPrayer', icon: 'salah', title: 'Another prayer', subtitle: 'Witr, Duha, Tahajjud and more' },
   { id: 'food', icon: 'health', title: 'Food' },

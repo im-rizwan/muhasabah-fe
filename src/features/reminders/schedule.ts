@@ -4,10 +4,10 @@ import type { PrayerLocation } from '@/api/tracking-prayers';
 import type { User } from '@/api/types';
 import { outbox } from '@/sync';
 import { native } from '../../../modules/reminders';
-import { habitTimes } from './habits';
+import { habitReminders } from './habits';
 import { ownTimes } from './own';
 import { memory, type Basis } from './memory';
-import { makePlan, type Place, type PlanInput } from './plan';
+import { coveredOn, makePlan, type Place, type PlanInput } from './plan';
 import type { ReminderSettings } from './settings';
 
 /** The last plan given to the phone, so the same one isn't set again and again. */
@@ -20,8 +20,9 @@ export async function schedule(user: User, settings: ReminderSettings, basis: Ba
   const done = basis.done.filter((key) => key.slice(0, 10) >= since);
   const skipped = memory.skipped(user.id, since);
   const today = basis.today?.date === localDay(now) ? basis.today : null;
-  const plan = makePlan({ ...basis, now, owner: user.id, settings: { ...settings, habits: habitTimes(settings.habits), own: ownTimes(settings.own) }, today, done, skipped, excused: (day) => !!basis.excusedDays?.some((e) => e.startDate <= day && (e.endDate === null || e.endDate >= day)) });
-  const settled = [...done, ...skipped];
+  const input: PlanInput = { ...basis, now, owner: user.id, settings: { ...settings, habits: habitReminders(settings.habits), own: ownTimes(settings.own) }, today, done, skipped, excused: (day) => !!basis.excusedDays?.some((e) => e.startDate <= day && (e.endDate === null || e.endDate >= day)) };
+  const plan = makePlan(input);
+  const settled = [...done, ...skipped, ...coveredOn(localDay(now), input)];
   const key = JSON.stringify([plan.owner, plan.since, plan.items, plan.talk, settled]);
   if (key === last) return;
   await native.setPlan(JSON.stringify(plan), settled);

@@ -71,7 +71,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     mockGlass.on = true;
   });
 
-  it('shows the same four tabs and Quick, in order, with the line icons as template images and the accent tint', async () => {
+  it('shows the same four tabs and Quick, in order, with the line icons as template images and the accent tint, and Quick apart in its own circle', async () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
@@ -84,13 +84,16 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Plan', 'Worship', 'Rhythm', 'Quick']);
     // iOS never opens Quick itself, it only says that it was pressed
     expect(tabs.map((t) => !!t.props.preventNativeSelection)).toEqual([false, false, false, false, true]);
-    expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template', 'template']);
+    expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template', 'image']);
+    expect(tabs.map((t) => t.props.systemItem ?? 'none')).toEqual(['none', 'none', 'none', 'none', 'search']);
+    // iOS would call it Search
+    expect(tabs[4]?.props.tabBarItemAccessibilityLabel).toBe('Quick');
     expect(tabs.map((t) => String((t.props.iconImageSource as { testUri?: string })?.testUri))).toEqual([
       expect.stringContaining('tab-icons/today.png'),
       expect.stringContaining('tab-icons/tasks.png'),
       expect.stringContaining('tab-icons/salah.png'),
       expect.stringContaining('tab-icons/rhythm.png'),
-      expect.stringContaining('tab-icons/quick.png'),
+      expect.stringContaining('tab-icons/quick-round-light.png'),
     ]);
     expect(openTab()).toBe(0);
     // The capsule isn't drawn
@@ -152,12 +155,12 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    await press(screen.getByRole('button', { name: 'More' }));
+    await press(screen.getByRole('button', { name: /^Log something/ }));
     const sheet = await screen.findByTestId('system-sheet-screen');
     // The opening animation ends
     await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
     expect(sheet.props).toMatchObject({ stackPresentation: 'formSheet', sheetGrabberVisible: true, gestureEnabled: true });
-    expect(screen.getByRole('header', { name: 'Log something else' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Log something' })).toBeTruthy();
     // Choosing a row closes the sheet; Today opens the form once the sheet has gone (onClosed)
     await press(within(screen.getByTestId('system-sheet')).getByText('Fitrah'));
     expect(screen.queryByTestId('system-sheet-screen')).toBeNull();
@@ -165,7 +168,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await settle();
     expect(pathname()).not.toBe('/today');
     // The sheet Today opened is gone; Growth opens the Fitrah log in one of its own
-    expect(screen.queryByRole('header', { name: 'Log something else' })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Log something' })).toBeNull();
     expect(screen.getByRole('header', { name: 'Fitrah' })).toBeTruthy();
   }, SMOKE_TEST_TIMEOUT_MS);
 
@@ -173,7 +176,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    await press(screen.getByRole('button', { name: 'More' }));
+    await press(screen.getByRole('button', { name: /^Log something/ }));
     await screen.findByTestId('system-sheet-screen');
     await press(within(screen.getByTestId('system-sheet')).getByText('Fitrah'));
     expect(pathname()).toBe('/today');
@@ -207,8 +210,8 @@ describe('Android, iPad and older iPhones: unchanged', () => {
     await setUp();
     await openApp('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    await press(screen.getByRole('button', { name: 'More' }));
-    await waitFor(() => expect(screen.getByRole('header', { name: 'Log something else' })).toBeTruthy());
+    await press(screen.getByRole('button', { name: /^Log something/ }));
+    await waitFor(() => expect(screen.getByRole('header', { name: 'Log something' })).toBeTruthy());
     expect(screen.queryByTestId('system-sheet-screen')).toBeNull();
     expect(hosts((n) => /Modal/.test(n.type)).length).toBeGreaterThan(0);
   }, SMOKE_TEST_TIMEOUT_MS);

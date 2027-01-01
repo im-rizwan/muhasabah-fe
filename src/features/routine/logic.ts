@@ -4,6 +4,7 @@ import type { IconName } from '@/components/ui/Icon';
 import { fromDay, shiftDay, type Day } from '@/features/shared/dates';
 import { fallsOn, leftOut, nextDays } from '@/ledger/falls';
 import { creditDay, latestSpan, type DayCredit } from './credit';
+import { byPlace } from './order';
 import { shortDay } from './words';
 
 // ── Words ─────────────────────────────────────────────────────────────────────
@@ -117,6 +118,8 @@ export function weekWords({ week }: Pick<DayCredit, 'week'>, thisWeek = true): s
 }
 
 export const PART_WORDS: Record<RoutinePart, string> = { MORNING: 'Morning', DAY: 'Daytime', EVENING: 'Evening', ANY: 'Any time' };
+/** "Walk" is … */
+export const PART_THING: Record<Exclude<RoutinePart, 'ANY'>, string> = { MORNING: 'a morning thing', DAY: 'a daytime thing', EVENING: 'an evening thing' };
 export const PARTS: readonly RoutinePart[] = ['MORNING', 'DAY', 'EVENING', 'ANY'];
 
 export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
@@ -184,13 +187,6 @@ export interface DayItem {
   credit: DayCredit;
 }
 
-const PART_ORDER: Record<RoutinePart, number> = { MORNING: 0, DAY: 1, ANY: 2, EVENING: 3 };
-
-/** Morning things first, then the order the person gave them. */
-export function byPart(a: RoutineItem, b: RoutineItem): number {
-  return PART_ORDER[a.part] - PART_ORDER[b.part] || a.sortOrder - b.sortOrder;
-}
-
 /**
  * What the routine holds on a day: everything planned for it, and anything
  * done though it wasn't. What is asked so many times a week is there every
@@ -201,7 +197,7 @@ export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, s
   return (items ?? [])
     .filter((item) => item.kind !== 'PRAYERS')
     .slice()
-    .sort(byPart)
+    .sort(byPlace)
     .flatMap((item) => {
       const credit = creditDay(item, day, summary);
       return credit && (credit.planned || credit.amount > 0 || ((credit.week || (credit.span.excused && fallsOn(credit.span, day))) && !leftOut(item.kind, day, credit.span.ramadan))) ? [{ item, credit }] : [];

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode, type Ref } from 'react';
 import { ScrollView, View, type ScrollViewProps } from 'react-native';
 import { Arrive } from '@/components/motion/Arrive';
 import { Text } from '@/components/ui/Text';
@@ -44,6 +44,8 @@ export interface TabScreenProps {
   /** Sections, `gap` apart. */
   children?: ReactNode;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle' | 'children'>;
+  /** For a page with a list that is dragged (page-scroll.ts). */
+  scrollRef?: Ref<ScrollView>;
   /** How wide the page runs on the web: `content` for the dashboards (Today, Rhythm), `reading` otherwise. */
   webWidth?: WebColumnWidth;
 }
@@ -54,7 +56,7 @@ export interface TabScreenProps {
  * sections `gap` apart, scrolling beneath the floating tab bar with room to
  * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, onBack, part, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, onBack, part, children, scrollProps, scrollRef, webWidth = 'reading' }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
@@ -64,6 +66,7 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
   if (part !== undefined && place.current.part !== part) place.current = { part, from: part > (place.current.part ?? part) ? 1 : -1 };
   return (
     <ScrollView
+      ref={scrollRef}
       style={styles.scroll}
       {...scrollProps}
       contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: column.top ?? insets.top, paddingBottom: onBack ? insets.bottom : tabBar.bottom }, column.container]}

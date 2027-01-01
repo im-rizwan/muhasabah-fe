@@ -9,8 +9,11 @@ import { Loader } from '@/components/ui/Loader';
 import { Notice } from '@/components/ui/Notice';
 import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { useAdding } from '@/features/key/adding';
 import { DeviceCode } from '@/features/key/DeviceCode';
+import { NoCodeYet } from '@/features/key/KeyNeed';
 import { useConfirmed } from '@/features/key/useConfirmed';
+import { dayOf } from '@/features/key/words';
 import { goBackOr } from '@/features/navigation';
 import { keep } from '@/ledger/here';
 import { makeStyles } from '@/theme';
@@ -24,6 +27,8 @@ type At =
   | { at: 'looking' }
   /** Somebody asks to come in. */
   | { at: 'asking'; publicKey: Uint8Array; who: Asking }
+  /** Its app is from before vaults could stand beside another: let in, it would find nothing that this phone's key opens. */
+  | { at: 'older'; device: string }
   | { at: 'in'; device: string }
   | { at: 'code'; code: string; until: number };
 type Hint = 'other' | 'newer' | 'run-out' | 'no-camera' | 'settings' | null;
@@ -44,6 +49,8 @@ export function AddDeviceScreen() {
   const confirmed = useConfirmed();
   /** The camera reads the same code many times a second. */
   const reading = useRef(false);
+  const add = useAdding();
+  const apart = keep.state((s) => s.apart);
 
   const scan = async () => {
     setHint(null);
@@ -66,7 +73,12 @@ export function AddDeviceScreen() {
     }
     setNow({ at: 'looking' });
     try {
-      setNow({ at: 'asking', publicKey: found.publicKey, who: await keep.lookAt(found.publicKey) });
+      const who = await keep.lookAt(found.publicKey);
+      if (apart?.own && !who.beside) {
+        void keep.turnAway(found.publicKey);
+        return setNow({ at: 'older', device: who.device });
+      }
+      setNow({ at: 'asking', publicKey: found.publicKey, who });
     } catch (error) {
       setNow({ at: 'start' });
       if (runOut(error)) setHint('run-out');
@@ -95,6 +107,33 @@ export function AddDeviceScreen() {
     setNow({ at: 'start' });
   };
 
+  if (add === 'later') {
+    return (
+      <SettingsScreen backLabel="Back" onBack={back} title="Add a device" body="You started again on this phone. It can let another device in as soon as it has your new code.">
+        <NoCodeYet />
+      </SettingsScreen>
+    );
+  }
+  if (now.at === 'older') {
+    return (
+      <SettingsScreen
+        backLabel="Back"
+        onBack={restart}
+        title="Update Muhasabah there first"
+        body={`${now.device === 'Unknown device' ? 'That device' : now.device} has an earlier version of Muhasabah. It can’t open what you’ve logged since you started again.`}
+        footer={
+          <Button variant="primary" size="lg" block onPress={() => void scan()}>
+            Scan again
+          </Button>
+        }
+      >
+        <Notice icon="download" title="Nothing was opened">
+          Update the app on that device, or reload the page in its browser. Then scan the new code it shows.
+        </Notice>
+        {apart?.due ? <Text color="inkMuted">The earlier version can open it too once your earlier entries are erased, on {dayOf(apart.due)}.</Text> : null}
+      </SettingsScreen>
+    );
+  }
   if (now.at === 'code') return <DeviceCode code={now.code} until={now.until} onDone={restart} />;
   if (now.at === 'in') {
     return (

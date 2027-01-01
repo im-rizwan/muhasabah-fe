@@ -13,6 +13,10 @@ export function ariaSelected(on: boolean): object {
   return { 'aria-selected': on };
 }
 
+export function ariaExpanded(on: boolean): object {
+  return { 'aria-expanded': on };
+}
+
 export const LIST_ITEM: object = { role: 'listitem' };
 
 // HTML's token for a city; React Native's types only list the phones' names
@@ -83,6 +87,23 @@ export function ariaSlider({ at, of, text, onMove, onPress }: { at: number; of: 
         e.preventDefault();
         if (!e.repeat) onPress();
       }
+    },
+  };
+}
+
+/** The grip of a row: the up and down arrows move the row, one place at a time. */
+export function gripKeys({ label, onMove }: { label: string; onMove: (way: -1 | 1) => void }): object {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': label,
+    'aria-description': 'Use the up and down arrow keys',
+    'aria-keyshortcuts': 'ArrowUp ArrowDown',
+    dataSet: { grip: '' },
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      onMove(e.key === 'ArrowUp' ? -1 : 1);
     },
   };
 }

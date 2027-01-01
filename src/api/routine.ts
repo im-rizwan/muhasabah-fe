@@ -16,6 +16,7 @@ export type {
   RoutineKind,
   RoutinePart,
   RoutineSpan,
+  RoutineSpot,
   RoutineStep,
   RoutineSwitch,
   RoutineUnit,

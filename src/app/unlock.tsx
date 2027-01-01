@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { CodeField } from '@/features/key/CodeField';
-import { homeHref, WITH_PHONE_HREF } from '@/features/key/home';
+import { homeHref, RECOVERY_HREF, WITH_PHONE_HREF } from '@/features/key/home';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { changes, dayOf, ERASED_AFTER_MS, WHERE, WHY } from '@/features/key/words';
 import { takeReturnTo } from '@/features/web/return-to';
@@ -25,11 +25,13 @@ const web = Platform.OS === 'web';
 export default function Unlock() {
   const status = useAuthStore((s) => s.status);
   const { standing, failed, apart } = keep.state();
+  // Someone who started again opens this page to type an earlier code. Whoever comes in with a code only passes through
+  const [passing, setPassing] = useState(() => standing !== 'open');
   if (status === 'booting') return <Redirect href="/" />;
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
   if (standing === 'erased') return <Erased />;
   // Someone who started again may still find their code (Settings)
-  if (standing === 'locked' || apart) return <Locked back={!!apart} />;
+  if (standing === 'locked' || (standing === 'open' && apart && !passing)) return <Locked back={standing === 'open'} onOpened={() => setPassing(true)} />;
   if (standing === 'open' || standing === 'closed') return <Onward />;
   return <Waiting failed={failed} fetching={standing === 'arriving'} />;
 }
@@ -91,7 +93,7 @@ function Waiting({ failed, fetching }: { failed: boolean; fetching: boolean }) {
   );
 }
 
-function Locked({ back }: { back: boolean }) {
+function Locked({ back, onOpened }: { back: boolean; onOpened: () => void }) {
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [trouble, setTrouble] = useState<unknown>(null);
@@ -104,7 +106,8 @@ function Locked({ back }: { back: boolean }) {
     setTrouble(null);
     try {
       const tried = await keep.unlock(typed, { forNow });
-      if (!tried.ok) setError(WHY[tried.why]);
+      if (tried.ok) onOpened();
+      else setError(WHY[tried.why]);
     } catch (e) {
       setTrouble(e);
     } finally {
@@ -115,8 +118,8 @@ function Locked({ back }: { back: boolean }) {
     <>
       <AuthScreen
         onBack={back ? () => router.back() : undefined}
-        title="Open your entries"
-        body="They’re locked, and this device doesn’t have the key yet."
+        title={back ? 'Open your earlier entries' : 'Open your entries'}
+        body={back ? 'What you’ve logged since joins them.' : 'They’re locked, and this device doesn’t have the key yet.'}
         footer={
           <>
             <Button variant="primary" size="lg" block loading={busy} onPress={() => void open()}>
@@ -182,6 +185,8 @@ function WithoutCode({ visible, onClose }: { visible: boolean; onClose: () => vo
       await keep.startAgain();
       onClose();
       router.replace(homeHref());
+      // Their new code is there already, and this is the moment to keep it
+      if (keep.state.getState().code) router.push(RECOVERY_HREF);
     } catch (e) {
       setTrouble(e);
     } finally {
@@ -222,9 +227,10 @@ function WithoutCode({ visible, onClose }: { visible: boolean; onClose: () => vo
       {sure ? (
         <>
           <Text color="inkMuted">
-            They’ll be erased on {dayOf(sure)}, and you begin with nothing logged. Until then you can stop it on a phone or browser that has them.
+            They’ll be erased on {dayOf(sure)}. Until then you can stop it on a phone or browser that has them.
           </Text>
           <Text color="inkMuted">After that day nobody can bring them back, and we can’t either.</Text>
+          <Text color="inkMuted">You begin again right away, with nothing logged and a new recovery code.</Text>
         </>
       ) : (
         <>
@@ -246,7 +252,7 @@ function WithoutCode({ visible, onClose }: { visible: boolean; onClose: () => vo
  * person's own, and may be the last copy: nothing of it goes unless they say so.
  */
 function Erased() {
-  const { waiting } = keep.state();
+  const { waiting, apart } = keep.state();
   const [busy, setBusy] = useState<'keep' | 'clear' | null>(null);
   const [clearing, setClearing] = useState(false);
   const go = (what: 'keep' | 'clear') => async () => {
@@ -257,8 +263,12 @@ function Erased() {
   return (
     <>
       <AuthScreen
-        title="Your account was started again"
-        body="That happened on another device, and the entries we kept for you were erased. This device still has its copy."
+        title={apart ? 'Your entries moved' : 'Your account was started again'}
+        body={
+          apart
+            ? 'Another device of yours opened your earlier entries again, or began once more. This device still has its own copy of what you logged.'
+            : 'That happened on another device, and the entries we kept for you were erased. This device still has its copy.'
+        }
         footer={
           <>
             <Button variant="primary" size="lg" block loading={busy === 'keep'} onPress={() => void go('keep')()}>
@@ -270,7 +280,7 @@ function Erased() {
           </>
         }
       >
-        <Text color="inkMuted">Keep them, and they join what you’ve logged since. If you made a new recovery code, you’ll be asked for it.</Text>
+        <Text color="inkMuted">{apart ? 'Keep them, and what this device hadn’t sent yet joins too. You’ll be asked for the code you have now.' : 'Keep them, and they join what you’ve logged since. If you made a new recovery code, you’ll be asked for it.'}</Text>
         {waiting ? (
           <Notice icon="clock" title={`${changes(waiting)} never left this device`}>
             Clearing it would lose them for good.

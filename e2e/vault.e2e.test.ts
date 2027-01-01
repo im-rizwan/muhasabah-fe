@@ -98,13 +98,15 @@ async function restore(file: string, { lost = false } = {}) {
   await start(next);
 }
 
-type Step = Exclude<keyof VaultApi, 'records'>;
+type Step = Exclude<keyof VaultApi, 'records' | 'at'>;
 let user = '';
 /** The next answer of that request never comes. */
 let lose: Step | null = null;
-const api: VaultApi = new Proxy(vaultApi, {
+const losing = (through: VaultApi): VaultApi => new Proxy(through, {
   get: (target, name: keyof VaultApi) =>
-    name === 'records'
+    name === 'at'
+      ? (id: string) => losing(target.at(id))
+      : name === 'records'
       ? target.records
       : async (...args: unknown[]) => {
           const answer = await (target[name] as (...a: unknown[]) => Promise<unknown>)(...args);
@@ -113,6 +115,9 @@ const api: VaultApi = new Proxy(vaultApi, {
           throw Object.assign(new Error('NETWORK_ERROR'), { code: 'NETWORK_ERROR' });
         },
 });
+const api = losing(vaultApi);
+/** Whether this server can have a vault beside the account's own. One from before that is tried as well. */
+const besides = async () => 'beside' in (await vaultApi.read());
 const device = (browser = false) => new Device({ api } as unknown as FakeAccount, browser).open();
 const signIn = async (email: string) => {
   await tokenStore.set((await authApi.login(email, PASSWORD)).tokens);
@@ -233,6 +238,39 @@ real('the app against the real server', () => {
       await expect(phone.keep.letIn(publicKey)).rejects.toMatchObject({ status: 404 });
       await phone.keep.send();
       expect(await phone.has()).toEqual(['one', 'two']);
+    });
+
+    it('someone who started again adds a device the same day, before they have looked at their new code', async () => {
+      await phoneWith('old');
+      const phone = await device();
+      await phone.keep.startAgain();
+      if (!(await besides())) return;
+      expect(phone.state).toMatchObject({ hasKey: true, apart: { own: true } });
+      await phone.add('my new');
+      await phone.keep.send();
+      const { arrival, publicKey } = await shows();
+      expect(await phone.keep.lookAt(publicKey)).toMatchObject({ beside: true });
+      await phone.keep.letIn(publicKey);
+      const left = await ready(arrival);
+      const phones = tokenStore.get()!;
+      await tokenStore.set((await arrival.enter())!.tokens);
+      const second = await device();
+      expect(await second.keep.unlockScanned(left)).toBe(true);
+      await arrival.end();
+      await second.keep.send();
+      expect(second.state).toMatchObject({ standing: 'open', apart: { own: true, due: expect.any(String) }, failed: false });
+      expect(await second.has()).toEqual(['new']);
+      await second.add('my two');
+      await second.keep.send();
+      await tokenStore.set(phones);
+      await phone.keep.send();
+      expect(await phone.has()).toEqual(['new', 'two']);
+      // And the code that is typed instead of the camera
+      const { code: once } = await phone.keep.leaveKey();
+      const third = await device(true);
+      expect(await third.keep.unlock(once)).toMatchObject({ ok: true });
+      await third.keep.send();
+      expect(await third.has()).toEqual(['new', 'two']);
     });
 
     it('belongs to the first account that scans it, and stays shut after a no', async () => {
@@ -450,7 +488,112 @@ real('the app against the real server', () => {
     expect(await phone.keep.waits()).toMatchObject({ kind: 'vault' });
     await phone.keep.stop();
     expect(await phone.keep.waits()).toBeNull();
-    await expect((await device()).keep.startAgain()).rejects.toMatchObject({ code: 'REMOVAL_HELD' });
+    expect(sql(`SELECT count(*) FROM vault.hold WHERE user_id = '${user}'`)).toBe('1');
+  });
+
+  /** Two weeks go by. The jobs run 20 seconds after a server starts. */
+  const twoWeeks = async () => {
+    for (let n = 0; n < 100 && sql(`SELECT count(*) FROM vault.removal WHERE notified_at IS NULL`) !== '0'; n++) await new Promise((resolve) => setTimeout(resolve, 100));
+    await stop();
+    sql(`UPDATE vault.removal SET due_at = due_at - interval '15 days', requested_at = requested_at - interval '15 days', notified_at = notified_at - interval '15 days'`);
+    sql(`DELETE FROM platform.job_run`);
+    await start(database);
+    for (let n = 0; n < 350 && sql(`SELECT count(*) FROM vault.removal WHERE due_at < now()`) !== '0'; n++) await new Promise((resolve) => setTimeout(resolve, 100));
+  };
+
+  it('starting again without the key: a code and a place to save on the same day, and later it is the account’s own', async () => {
+    const { phone } = await phoneWith('old');
+    const without = await device();
+    inTwoWeeks(await without.keep.startAgain());
+    await without.add('my new');
+    await without.keep.send();
+    if (!(await besides())) {
+      // A server from before: as the app did it until now
+      expect(without.state).toMatchObject({ standing: 'open', code: null, waiting: 1, failed: false, apart: { why: 'server' } });
+      await twoWeeks();
+      await without.keep.come();
+      await without.keep.send();
+      expect(without.state).toMatchObject({ standing: 'open', apart: null, waiting: 0, codeMark: 'unseen' });
+      return;
+    }
+    const code = without.state.code!;
+    expect(without.state).toMatchObject({ standing: 'open', codeMark: 'shown', apart: { own: true }, waiting: 0, failed: false });
+    const browser = await other(code, true);
+    expect(await browser.has()).toEqual(['new']);
+    await browser.add('my next');
+    await browser.keep.send();
+    await phone.keep.send();
+    expect(await phone.has()).toEqual(['old']);
+    // The way for another device, and a new key, as on any other
+    const { code: once } = await without.keep.leaveKey();
+    expect(await (await other(once)).has()).toEqual(['new', 'next']);
+    await without.keep.agree(await without.keep.another('key'));
+    expect(without.state).toMatchObject({ changingKey: false, failed: false });
+    const newest = without.codes.at(-1)!;
+    // A nightly copy with both, and what happened since
+    const file = copy();
+    await without.add('my last');
+    await without.keep.send();
+    await restore(file);
+    await signIn(address());
+    await without.keep.come();
+    await without.keep.send();
+    expect(without.state).toMatchObject({ standing: 'open', failed: false, waiting: 0, apart: { own: true } });
+    await twoWeeks();
+    await without.keep.come();
+    expect(without.state).toMatchObject({ standing: 'open', apart: null, failed: false });
+    expect(await (await other(newest)).has()).toEqual(['last', 'new', 'next']);
+    expect(sql(`SELECT count(*) FROM vault.vault WHERE account = '${user}'`)).toBe('1');
+    await phone.keep.send();
+    expect(phone.standing).toBe('erased');
+    // And now its key is the account's
+    expect(await deletion(without)).toBeNull();
+    expect(address()).toBe('');
+    expect(sql(`SELECT count(*) FROM vault.vault WHERE account = '${user}'`)).toBe('0');
+  }, 120_000);
+
+  it.each([false, true])('the earlier code turns up after all: both are one, and nothing is erased (browser: %s)', async (browser) => {
+    const { phone, code } = await phoneWith('old');
+    if (!(await besides())) return;
+    const without = await device(browser);
+    lose = 'write';
+    await without.keep.startAgain();
+    expect(without.state).toMatchObject({ code: null, apart: { due: expect.any(String) } });
+    await without.keep.come();
+    await without.keep.send();
+    expect(without.state).toMatchObject({ codeMark: 'unseen', apart: { own: true } });
+    expect(sql(`SELECT count(*) FROM vault.vault WHERE account = '${user}'`)).toBe('2');
+    await without.keep.confirm(PASSWORD);
+    expect(await without.keep.firstCode()).toBe(true);
+    await without.add('my new');
+    expect(await without.keep.unlock(without.state.code!)).toEqual({ ok: false, why: 'this' });
+    lose = 'joined';
+    expect(await without.keep.unlock(code)).toMatchObject({ ok: true });
+    await without.keep.send();
+    await without.keep.send();
+    expect(without.state).toMatchObject({ standing: 'open', apart: null, failed: false, waiting: 0 });
+    expect(await without.has()).toEqual(['new', 'old']);
+    expect(await phone.keep.waits()).toBeNull();
+    await phone.keep.send();
+    expect(await phone.has()).toEqual(['new', 'old']);
+    expect(sql(`SELECT count(*) FROM vault.vault WHERE account = '${user}'`)).toBe('1');
+  });
+
+  it('somebody with the password alone: their key stops nothing and hurries nothing', async () => {
+    const { email, phone } = await phoneWith('old');
+    if (!(await besides())) return;
+    const thief = await device();
+    await thief.keep.startAgain();
+    expect(await thief.keep.proof()).toBeUndefined();
+    const token = thief.held!.vaultId && sql(`SELECT count(*) FROM vault.vault WHERE account = '${user}'`);
+    expect(token).toBe('2');
+    inTwoWeeks(await deletion(thief));
+    await thief.keep.stop();
+    expect(await phone.keep.waits()).toMatchObject({ kind: 'account' });
+    await phone.keep.stop();
+    expect(await phone.keep.waits()).toBeNull();
+    expect(address()).toBe(email);
+    expect(await phone.has()).toEqual(['old']);
   });
 
   /** The code in the last email. */

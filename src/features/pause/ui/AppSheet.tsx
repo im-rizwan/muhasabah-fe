@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { Sheet } from '@/components/ui/Sheet';
@@ -67,20 +68,56 @@ export function useAppSheet({ status, refresh, onSaved }: AppSheets) {
   };
 }
 
+function AppSheet({ opened: { app, use }, rule, onSave, onClose }: { opened: Opened; rule: Rule | null; onSave: (rule: Rule | null) => void; onClose: () => void }) {
+  const today = use?.minutes ?? 0;
+  return (
+    <RuleSheet
+      title={`When I open ${app.name}`}
+      rule={rule}
+      onSave={onSave}
+      onClose={onClose}
+      top={use && (use.usual > 0 || today > 0) ? <Text color="inkMuted">{use.usual > 0 ? `On a usual day you use it ${minutesWords(use.usual)}.` : `Today you used it ${minutesWords(today)}.`}</Text> : null}
+      asking={
+        <View>
+          <Text color="inkMuted">{`If you come back within ${AGAIN_MINUTES} minutes, it doesn’t ask again.`}</Text>
+          <LinkButton onPress={() => void native?.preview(app.id, false)}>See an example</LinkButton>
+        </View>
+      }
+      limited={(minutes) =>
+        today >= minutes ? `You’ve already used ${app.name} for ${minutesWords(today)} today, so it closes now and opens again tomorrow.` : `After ${longTime(minutes)}, ${app.name} closes until tomorrow. We tell you 5 minutes before.`
+      }
+    />
+  );
+}
+
 type Choice = 'open' | 'ask' | 'time';
 
-function AppSheet({ opened: { app, use }, rule, onSave, onClose }: { opened: Opened; rule: Rule | null; onSave: (rule: Rule | null) => void; onClose: () => void }) {
+interface RuleSheetProps {
+  title: string;
+  /** What is so now. */
+  rule: Rule | null;
+  onSave: (rule: Rule | null) => void;
+  onClose: () => void;
+  /** Above the three choices: which app it is, or how long it's used. */
+  top?: ReactNode;
+  /** Under "Ask me first", while that is chosen. */
+  asking: ReactNode;
+  /** What a limit of so many minutes does. */
+  limited: (minutes: number) => string;
+}
+
+/** The one question for an app, the same on both phones: open it as usual, ask first, or a limit. */
+export function RuleSheet({ title, rule, onSave, onClose, top, asking, limited }: RuleSheetProps) {
   const styles = useStyles();
   const [choice, setChoice] = useState<Choice>(rule === null ? 'open' : rule === 'ask' ? 'ask' : 'time');
   const [minutes, setMinutes] = useState(typeof rule === 'number' ? rule : USUAL_LIMIT);
   const times = [...new Set([...LIMITS, minutes])].sort((a, b) => a - b);
-  const today = use?.minutes ?? 0;
 
   return (
     <Sheet
       visible
       size="large"
-      title={`When I open ${app.name}`}
+      title={title}
       onClose={onClose}
       actions={
         <Button variant="primary" size="lg" block onPress={() => onSave(choice === 'open' ? null : choice === 'ask' ? 'ask' : minutes)}>
@@ -88,9 +125,9 @@ function AppSheet({ opened: { app, use }, rule, onSave, onClose }: { opened: Ope
         </Button>
       }
     >
-      {use && (use.usual > 0 || today > 0) ? <Text color="inkMuted">{use.usual > 0 ? `On a usual day you use it ${minutesWords(use.usual)}.` : `Today you used it ${minutesWords(today)}.`}</Text> : null}
+      {top}
       <RadioGroup<Choice>
-        label={`When I open ${app.name}`}
+        label={title}
         value={choice}
         onChange={setChoice}
         options={[
@@ -99,27 +136,17 @@ function AppSheet({ opened: { app, use }, rule, onSave, onClose }: { opened: Ope
           { value: 'time', label: 'Limit my time', description: 'For example 30 minutes a day. Then it closes until tomorrow.' },
         ]}
       />
-      {choice === 'ask' ? (
-        <View>
-          <Text color="inkMuted">{`If you come back within ${AGAIN_MINUTES} minutes, it doesn’t ask again.`}</Text>
-          <LinkButton onPress={() => void native?.preview(app.id, false)}>See an example</LinkButton>
-        </View>
-      ) : null}
+      {choice === 'ask' ? asking : null}
       {choice === 'time' ? (
         <>
-          <View style={styles.chips}>
+          <GlideRow style={styles.chips}>
             {times.map((n) => (
               <Chip key={n} selected={n === minutes} onChange={() => setMinutes(n)}>
                 {longTime(n)}
               </Chip>
             ))}
-          </View>
-          <Text color="inkMuted">
-            {today >= minutes
-              ? `You’ve already used ${app.name} for ${minutesWords(today)} today, so it closes now and opens again tomorrow.`
-              : `After ${longTime(minutes)}, ${app.name} closes until tomorrow. We tell you 5 minutes before.`}{' '}
-            You can take 10 more minutes when you need them.
-          </Text>
+          </GlideRow>
+          <Text color="inkMuted">{`${limited(minutes)} You can take 10 more minutes when you need them.`}</Text>
         </>
       ) : null}
     </Sheet>

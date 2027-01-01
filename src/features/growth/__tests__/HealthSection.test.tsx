@@ -1,3 +1,5 @@
+// At noon: in the small hours a new night isn't last night's yet
+import '@/features/shared/__testutils__/mid-month';
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError } from '@/api/errors';
@@ -44,16 +46,6 @@ function serve({ sleep = [], fitness = [] }: { sleep?: SleepLog[]; fitness?: Fit
   jest.spyOn(growthApi, 'nutritionLogs').mockResolvedValue(page([]));
   jest.spyOn(growthApi, 'fitrahLogs').mockResolvedValue(page([]));
 }
-
-/** Always the same day's noon: in the small hours a new night isn't last night's yet. Only Date is faked. */
-beforeAll(() => {
-  jest.useFakeTimers({
-    now: new Date(new Date().setHours(12, 0, 0, 0)),
-    advanceTimers: true,
-    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'hrtime'],
-  });
-});
-afterAll(() => jest.useRealTimers());
 
 beforeEach(() => {
   jest.spyOn(growthApi, 'fitnessActivities').mockResolvedValue(activities);

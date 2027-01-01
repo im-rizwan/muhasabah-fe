@@ -1,16 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { RoutineItem, RoutineVersion } from '@/api/routine';
+import type { RoutineItem, RoutinePart, RoutineSpot, RoutineVersion } from '@/api/routine';
 import { trackingSummaryApi, trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import type { CustomItem } from '@/api/lists';
+import { toast } from '@/components/ui/Toast';
+import { habitReminders } from '@/features/reminders/habits';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { setHabitReminder } from '@/features/reminders/shared';
 import { useOfflineMutation } from '@/sync';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { amountsTo, type ByHand } from '@/features/today/by-hand';
+import { forget } from '@/features/today/moved';
 import { creditDay, entryOf, latestSpan, type DayCredit } from '../credit';
 import { cleanName, countsByName, draftOfItem, draftOfStarter, planOf, samePlan, type ItemDraft } from '../draft';
-import { byPart, isPaused, isSimple, planWords, stopWords, type DayItem } from '../logic';
+import { isPaused, isSimple, PART_THING, planWords, stopWords, type DayItem } from '../logic';
+import { arrangementOf, keptFromBar, PART_AT, sequenceOf, spotsIn, step, type Sequence } from '../order';
+import { placeWords } from '../order-words';
 import {
   archiveItem,
   orderItems,
@@ -217,9 +224,19 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   }
 
   function open(next: ItemDraft) {
-    setDraft(next);
+    setDraft({ ...next, remind: reminderOf(next.id), remindChosen: true });
     if (flow.open) flow.swap('item');
     else flow.show('item');
+  }
+
+  const remindersOf = useReminderSettings((s) => s.userId);
+  const reminderOf = (id: string | null) => (id ? (habitReminders(useReminderSettings.getState().settings.habits)[resolve(id)] ?? null) : null);
+  /** Beside the item, and at once: it doesn't wait for tomorrow as a new size does. Answers with its Undo, or null when it is as it was. */
+  function saveReminder(id: string, reminder: ItemDraft['remind']): (() => void) | null {
+    const was = reminderOf(id);
+    if (!remindersOf || reminder === undefined || JSON.stringify(was) === JSON.stringify(reminder)) return null;
+    setHabitReminder(remindersOf, resolve(id), reminder);
+    return () => setHabitReminder(remindersOf, resolve(id), was);
   }
 
   function saveItem() {
@@ -235,6 +252,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
           onAction: () => {
             if (goalId) removeGoalM.mutate({ id: goalId }, { toast: null });
             removeM.mutate({ id: itemId, from: start }, { toast: null });
+            if (remindersOf) setHabitReminder(remindersOf, resolve(itemId), null);
             undoRef?.();
           },
         },
@@ -244,11 +262,16 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     if (version) return saveIn(editing, version);
     const id = resolve(editing.id);
     const before = draftOfItem(editing);
-    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
-    const wordsChanged = countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
+    const moved = draft.ibadah !== before.ibadah;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part, ...(moved ? { ibadah: draft.ibadah ?? null } : null) };
+    const wordsChanged = moved || countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
-    if (!wordsChanged && !planChanged) return;
+    const undoReminder = saveReminder(editing.id, draft.remind);
+    if (!wordsChanged && !planChanged) {
+      if (undoReminder) toast.show({ message: 'Changes saved', icon: 'check', action: 'Undo', onAction: undoReminder });
+      return;
+    }
     // One that is paused stays paused, at its new size; from tomorrow, so nothing done today is touched
     const paused = latestSpan(editing).endDate !== null;
     const from = paused ? tomorrow : changeFrom;
@@ -260,15 +283,16 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     words.refId = ref.refId;
     if (wordsChanged) updateItemM.mutate(words, { toast: null });
     const undo = () => {
-      if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
+      if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part, ...(moved ? { ibadah: before.ibadah ?? null } : null) }, { toast: null });
       if (planChanged) setPlan(planOf(before), { toast: null });
       ref.undo?.();
+      undoReminder?.();
     };
     const later = planChanged && !paused && from === tomorrow;
-    const toast = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
+    const saved = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
     // One toast for all of the writes, on the last of them
-    if (planChanged) setPlan(plan, { toast });
-    else updateItemM.mutate(words, { toast });
+    if (planChanged) setPlan(plan, { toast: saved });
+    else updateItemM.mutate(words, { toast: saved });
   }
 
   function saveIn(item: RoutineItem, v: RoutineVersion) {
@@ -278,11 +302,16 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const plan = only || within!.as === 'OWN' ? planOf(draft) : within!.as === 'OUT' ? null : ('SAME' as const);
     // Only what is on today can change today
     const from = inNow ? changeFrom : now;
-    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
-    const before = { id, name: item.name, refId: item.refId, part: item.part };
+    const moved = draft.ibadah !== item.ibadah;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part, ...(moved ? { ibadah: draft.ibadah ?? null } : null) };
+    const before = { id, name: item.name, refId: item.refId, part: item.part, ...(moved ? { ibadah: item.ibadah ?? null } : null) };
     const wordsChanged = only && (countsByName(draft) || JSON.stringify(words) !== JSON.stringify(before));
     const planChanged = typeof plan === 'object' && plan && was?.plan ? !samePlan(plan, planOf(draftOfItem(item, was.plan))) : plan !== wasPlan;
-    if (!wordsChanged && !planChanged) return;
+    const undoReminder = only ? saveReminder(item.id, draft.remind) : null;
+    if (!wordsChanged && !planChanged) {
+      if (undoReminder) toast.show({ message: 'Changes saved', icon: 'check', action: 'Undo', onAction: undoReminder });
+      return;
+    }
     const ref = wordsChanged ? fromDraft.refOf(draft) : null;
     if (ref) updateItemM.mutate({ ...words, refId: ref.refId }, { toast: planChanged ? null : { message: 'Changes saved', offline: 'Changes saved' } });
     if (!planChanged) return;
@@ -290,6 +319,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const undo = () => {
       if (wordsChanged) updateItemM.mutate(before, { toast: null });
       ref?.undo?.();
+      undoReminder?.();
       set(was?.plan ? planOf(draftOfItem(item, was.plan)) : wasPlan, { toast: null });
     };
     const message = inNow && from === tomorrow ? 'Saved. It starts tomorrow' : `Saved in ${v.name}`;
@@ -339,18 +369,59 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
 
   // ── Its place ──────────────────────────────────────────────────────────────
 
-  /** The things it stands among: those of the same part of the day, in their order. */
-  const inOrder = useMemo(() => items.filter((i) => !i.archivedAt).sort(byPart), [items]);
-  const among = editing ? inOrder.filter((i) => i.part === editing.part && latestSpan(i).endDate === null) : [];
-  const place = editing ? among.findIndex((i) => i.id === editing.id) : -1;
+  /** The everyday list as the Routine page shows it: what a version that is on leaves out isn't in it. The five prayers are its landmarks, and no row of it. */
+  const listed = useMemo(() => {
+    const on = versionOn(calendar.data, now)?.version;
+    return items.filter((i) => !i.archivedAt && i.kind !== 'PRAYERS' && (i.onlyIn ? i.onlyIn === on?.id : latestSpan(i).endDate === null) && !(on && itemAs(on, i.id) === 'OUT'));
+  }, [items, calendar.data, now]);
+  /** The day from top to bottom, for every day. */
+  const sequence = useMemo(() => sequenceOf(listed), [listed]);
+
+  /** Puts the day in this order from now on. `id` is what was moved: one that belongs to a part of the day goes over to the part it is put in. Gives back what takes it back, to `before`. */
+  function arrange(next: Sequence, id: string, before = sequence as Sequence): { undo: () => void; part: Exclude<RoutinePart, 'ANY'> | null } {
+    const item = listed.find((i) => i.id === id);
+    const spot = spotsIn(next).get(id);
+    if (!item || !spot) return { undo: () => undefined, part: null };
+    const part = item.part !== 'ANY' && PART_AT[spot] !== item.part ? PART_AT[spot] : null;
+    const all = items.filter((i) => !i.archivedAt);
+    const write = (order: Sequence, to: RoutinePart | null) => {
+      const { ids, spots } = arrangementOf(order, all);
+      if (to) updateItemM.mutate({ id: resolve(id), name: item.name, refId: item.refId, part: to }, { toast: null });
+      orderM.mutate({ ids: ids.map(resolve), spots: Object.fromEntries(Object.entries(spots).map(([k, v]) => [resolve(k), v])) }, { toast: null });
+    };
+    write(next, part);
+    // What was put elsewhere for today only gives way to the place it has every day
+    const todays = forget(now, resolve(id));
+    return {
+      part,
+      undo: () => {
+        write(before, part && item.part);
+        todays();
+      },
+    };
+  }
+
+  /** Dragged on the Routine page. Only what else changed with it is worth a word: its place is there to see. */
+  function reorder(next: Sequence, id: string) {
+    const { undo, part } = arrange(next, id);
+    const name = listed.find((i) => i.id === id)?.name;
+    if (part) toast.show({ message: `“${name}” is ${PART_THING[part]} now`, action: 'Undo', onAction: undo });
+  }
+
+  /** Put elsewhere on Today's bar, and wanted there every day. `bar` and `then`: the bar before and after, by the ids it has. */
+  function keepPlace(id: string, bar: Sequence, then: Sequence): { spot: RoutineSpot; undo: () => void } | null {
+    const mine = (key: string) => listed.find((i) => resolve(i.id) === key)?.id ?? key;
+    const kept = keptFromBar(listed, bar.map(mine), then.map(mine), mine(id));
+    return kept && { spot: kept.spot, undo: arrange(kept.sequence, mine(id), kept.before).undo };
+  }
+
+  const place = editing && !within ? sequence.indexOf(editing.id) : -1;
 
   function moveItem(way: -1 | 1) {
-    const other = among[place + way];
-    if (!editing || !other) return;
-    const ids = inOrder.map((i) => i.id);
-    const [a, b] = [ids.indexOf(editing.id), ids.indexOf(other.id)];
-    [ids[a], ids[b]] = [ids[b]!, ids[a]!];
-    orderM.mutate({ ids: ids.map(resolve) }, { toast: null });
+    if (!editing || place < 0) return;
+    const { part } = arrange(step(sequence, editing.id, way), editing.id);
+    // The sheet shows its part of the day too, and saving it must not put the old one back
+    if (part) setDraft({ ...draft, part });
   }
 
   function bringBack(item: RoutineItem) {
@@ -365,7 +436,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       {draftSheets({
         savedName: editing?.name ?? '',
         note: !editing || (version ? !inNow : latestSpan(editing).endDate !== null) ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined,
-        place: !version && place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined,
+        place: place >= 0 ? { words: placeWords(sequence, sequence[place]!), up: place > 0, down: place < sequence.length - 1 } : undefined,
         onMove: moveItem,
         version: version && editing ? {
           name: version.name,
@@ -398,7 +469,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     </>
   );
 
-  return { items, known: routine.data !== undefined, routine, toggle, byHand, openDay, add, edit, editIn, bringBack, sheets, calendar: calendar.data, onNow };
+  return { items, known: routine.data !== undefined, routine, toggle, byHand, openDay, add, edit, editIn, bringBack, listed, sequence, reorder, keepPlace, sheets, calendar: calendar.data, onNow };
 }
 
 export type RoutineSheets = ReturnType<typeof useRoutineSheets>;

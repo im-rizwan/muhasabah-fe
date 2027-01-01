@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useRef, type ReactNode, type RefObject } from 'react';
 import { AccessibilityInfo, useWindowDimensions, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -7,15 +8,15 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 
-/** An overline heading over a wrap of chips: "Which prayer", "What you did". */
-export function ChipGroup({ heading, hideHeading, children }: { heading: string; hideHeading?: boolean; children: ReactNode }) {
+/** An overline heading over a wrap of chips: "Which prayer", "What you did". One of them is chosen, and a finger can glide over them; `several` is for when more can be. */
+export function ChipGroup({ heading, hideHeading, several, children }: { heading: string; hideHeading?: boolean; several?: boolean; children: ReactNode }) {
   const styles = useStyles();
   return (
     <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={heading}>
       {hideHeading ? null : (
         <SectionTitle flush>{heading}</SectionTitle>
       )}
-      <View style={styles.chips}>{children}</View>
+      {several ? <View style={styles.chips}>{children}</View> : <GlideRow style={styles.chips}>{children}</GlideRow>}
     </View>
   );
 }
@@ -41,7 +42,7 @@ export function TypeChips<T extends { id: string; name: string }>({ heading, hid
           {t.name}
         </Chip>
       ))}
-      <Chip icon="plus" selected={false} onChange={onAdd}>
+      <Chip icon="plus" opens selected={false} onChange={onAdd}>
         {addLabel}
       </Chip>
     </ChipGroup>
