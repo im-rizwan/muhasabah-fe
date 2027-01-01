@@ -1,0 +1,25 @@
+PASS Today
+PASS the word can be changed
+PASS 4 liters can be counted in glasses
+PASS through the day is suggested
+PASS iPhone asks its own question once
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+    08:30 Drink water: 16 glasses today. A good time to begin?; 12:20 Drink water: 16 glasses today. A good time for some of it?; 16:15 Drink water: 16 glasses today. A good time for some of it?; 20:30 Drink water: 16 glasses today. A good time for some of it?
+PASS nudges for the rest of today
+PASS and four for tomorrow
+PASS Settings says how
+    clock: "Fri Jan  1 16:12:30 UTC 2027"
+PASS the app is closed
+PASS the nudge came by itself
+PASS one glass can be added there
+PASS no screen of the app opened
+PASS one glass of sixteen is there
+    new phone: "ok"
+PASS the glass is on the second phone
+FAIL says they came along (Friday 1 January · 23 Rajab | Good afternoon, Qzname | Friday 1 January · 23 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Q | Asr at 4:33 PM)
+FAIL press Everything you set on (Friday 1 January · 23 Rajab | Good afternoon, Qzname | Friday 1 January · 23 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Q | Asr at 4:33 PM)
+FAIL iPhone asks its own question once (Friday 1 January · 23 Rajab | Good afternoon, Qzname | Friday 1 January · 23 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Q | Asr at 4:33 PM)
+    
+FAIL the same nudges as on the first (Friday 1 January · 23 Rajab | Good afternoon, Qzname | Friday 1 January · 23 Rajab | Good afternoon, Qzname | Asr at 4:33 PM | Salah today | Your routine | 0 of 1 done | Tasks | Goals | Intentions | Log something | Q | Asr at 4:33 PM)
+FAIL find The same on all my phones (Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app.)
+FAIL says which other phone reminds (Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app. | Reminders | From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app.)
