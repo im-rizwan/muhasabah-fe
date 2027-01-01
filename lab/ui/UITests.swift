@@ -45,8 +45,7 @@ final class UITests: XCTestCase {
   func mid(_ e: XCUIElement, _ dx: CGFloat = 0.5, _ dy: CGFloat = 0.5) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: e.frame.minX + e.frame.width * dx, dy: e.frame.minY + e.frame.height * dy)) }
   func start(_ go: String) -> Bool { open("?data=rich&at=15:50&go=" + go.replacingOccurrences(of: "/", with: "%2F"), 13); if tab("Today").waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
   func test0Looks() {
-    for (name, q, more) in [("light", "look=glass", []), ("dark", "look=glass", []), ("capsule-dark", "look=capsule", []), ("capsule-light", "look=capsule", []), ("large-text", "look=glass", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] as [(String, String, [String])] {
-      XCUIDevice.shared.appearance = name.contains("dark") ? .dark : .light
+    for (name, q, more) in [("light", "look=glass", []), ("capsule-light", "look=capsule", []), ("large-text", "look=glass", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] as [(String, String, [String])] {
       app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&at=15:50&go=%2Ftoday&" + q] + more; app.launch(); _ = tab("Today").waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 9); shot("bar-" + name)
       let k = tab("Quick"); say("\(name): Today \(tab("Today").frame), Rhythm \(tab("Rhythm").frame), Quick \(k.exists ? "\(k.frame) label \(k.label) kind \(k.elementType.rawValue) value \(k.value ?? "none")" : "missing"); search there: \(app.tabBars.buttons["Search"].exists), search fields \(app.searchFields.count)")
     }
@@ -103,6 +102,12 @@ final class UITests: XCTestCase {
     check("capsule: glides, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
     onQuick("capsule", 12)
     mark("-- capsule, tap Quick"); tab("Quick").tap(); Thread.sleep(forTimeInterval: 1.5); check("capsule: a tap opens Quick", any("Find anything").exists, words())
+  }
+  func test7Dark() {
+    for look in ["glass", "capsule"] {
+      app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&at=15:50&go=%2Ftoday&look=" + look]; app.launch(); _ = tab("Today").waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 9); shot("dark-" + look)
+      if look == "glass" { glide(mid(tab("Today")), mid(tab("Plan")), .slow, hold: 0.3); shot("dark-plan"); check("dark: let go on Plan", page() == "Plan", page()) }
+    }
   }
   func test2Plan() { pick("/plan", ["Routine", "Tasks", "Goals", "Intentions"], "Plan’s sections") }
   func test3Rhythm() { pick("/rhythm", ["Week", "Month", "Year"], "Rhythm’s period", { self.app.staticTexts["2026"].exists ? 2 : self.app.staticTexts["December 2026"].exists ? 1 : 0 }) }
