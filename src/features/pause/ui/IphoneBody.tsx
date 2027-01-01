@@ -55,8 +55,10 @@ const REFUSED: Record<Exclude<Asked, 'yes'>, { title: string; words: string }> =
 /** What it is for and what Apple will say, before Apple asks. */
 function AskApple({ refresh }: { refresh: () => void }) {
   const [came, setCame] = useState<Asked>('yes');
+  const older = usePauseSettings((s) => goesOn(s.settings));
   return (
     <>
+      {older ? <OlderNote moved={false} /> : null}
       <Card title="Your iPhone asks for your OK first">
         <Text>Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.</Text>
         <Text>Tap “Continue” there, then use Face ID or your passcode.</Text>
@@ -144,7 +146,8 @@ function Ready({ status, refresh }: { status: AppleStatus; refresh: () => void }
         </Notice>
       ) : null}
 
-      <PhoneUse />
+      {/* The first time, what there is to do comes first */}
+      {chosen.length ? <PhoneUse /> : null}
 
       <View style={styles.section}>
         <View>
@@ -163,6 +166,7 @@ function Ready({ status, refresh }: { status: AppleStatus; refresh: () => void }
           </Button>
         )}
       </View>
+      {chosen.length ? null : <PhoneUse />}
 
       <ListGroup>
         <ListRow title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />

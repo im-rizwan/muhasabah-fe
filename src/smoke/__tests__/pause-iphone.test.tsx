@@ -114,6 +114,15 @@ it('opens on the app whose limit they pressed to change', async () => {
   screen.getByText(/After 45 minutes, it closes until tomorrow/);
 });
 
+it('tells someone who used Shortcuts that it isn’t needed any more, before Apple asks', async () => {
+  iphone.allowed = false;
+  await page();
+  expect(screen.queryByText('You don’t need Shortcuts any more')).toBeNull();
+  await act(async () => usePauseSettings.getState().change({ on: true }));
+  await screen.findByText('You don’t need Shortcuts any more');
+  screen.getByRole('button', { name: 'Go on' });
+});
+
 it('lets what they set up in Shortcuts go on until they chose here, then asks them to delete it', async () => {
   ran = true;
   await page();
