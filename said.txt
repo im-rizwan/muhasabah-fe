@@ -1,0 +1,91 @@
+shot today-0
+shot today-1
+shot today-2
+shot today-3
+shot today-4
+shot with-the-prayers
+== PASS Tahajjud stands by its name among the worship (Your day, Asr, Now · Not logged yet. 17 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Ibadah today | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:33 PM, Log when ready | Dhuhr | الظهر | Log when ready |)
+shot routine-tab
+== PASS Skin care stands by its name in the routine (Al-Kahf | الكهف | You stopped at verse 10 · 10 verses today | Read on, Al-Kahf, verse 10 | Read on | Quran: 1 of 2 pages | Quran, 1 of 2 pages | Quran | 1 of 2 pages | Surahs | Surahs | Bookmarks | Bookmarks | Log reading | Log reading | What to look at | Routine 6 | Routine 6 | Tasks 3 | Tasks 3 | Goals | Goals | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Learn: Not yet, 15 minutes | Learn, 15 minutes | Learn | 15 minutes | Gym: Not yet, 40 minutes | Gym, 40 minutes · 0 of 3 this week | Gym | 40 minutes | this week | Drink water: Not yet, )
+shot ticked
+== PASS ticked in place (Al-Kahf | الكهف | You stopped at verse 10 · 10 verses today | Read on, Al-Kahf, verse 10 | Read on | Quran: 1 of 2 pages | Quran, 1 of 2 pages | Quran | 1 of 2 pages | Surahs | Surahs | Bookmarks | Bookmarks | Log reading | Log reading | What to look at | Routine 5 | Routine 5 | Tasks 3 | Tasks 3 | Goals | Goals | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Learn: Not yet, 15 minutes | Learn, 15 minutes | Learn | 15 minutes | Gym: Not yet, 40 )
+shot folded
+== PASS its name folds it
+== PASS and opens it
+shot plan-0
+shot plan-1
+shot plan-2
+shot plan-3
+== PASS Main routine is named
+== PASS Other routines too
+shot others
+shot make
+shot make-no-name
+== PASS it asks for a name (Another routine | Another routine | Close | It’s on beside your main routine, which stays as it is. Next you choose what’s in it, and its days if it has any. | What to call it | What to call it | Evening walk | Give it a name | Or one of these | Exams | Exams | Ten days of Dhul Hijjah | Ten days of )
+shot make-named
+shot made
+== PASS made, and on with no last day (Back to Plan | Plan | Evening walk | It’s on beside your main routine, which stays as it is. | When it’s on | On, Until you turn it off. Press to give it a last day | On | Until you turn it off. Press to give it a last day | Turn it off | Turn it off | In Evening walk | Add something, It’s asked while this routine is on | Add something | It’s asked while this routine is on | Change its name | Chan)
+shot add
+shot its-page-0
+shot its-page-1
+shot dates
+shot forty
+shot dated
+== PASS a last day given (Back to Plan | Plan | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | On until 16 January 2027, Change its days | On until 16 January 2027 | Change its days | Turn it off | Turn it off | In Skin care | Sunscreen, Every day · Morning | Sunscreen | Every day · Morn)
+shot off
+== PASS off, and what is in it kept (Back to Plan | Plan | Skin care | It’s on beside your main routine, which stays as it is. | Turn it on | Turn it on | Choose its days | Choose its days | In Skin care | Sunscreen, Every day · Morning | Sunscreen | Every day · Morning | Night cream, Every day · Evening | Night cream | Every day · Eve)
+== PASS on again
+shot thing
+== PASS which routine it is in can be changed there (Sunscreen | Sunscreen | Close | Done or not | Minutes | My own count | My own count | Pages | Pages | One tap when it’s done. | How often | Every day | Days of the week | Days of the week | Times a week | Times a week | Every few days | Every few days | Dates in the month | Dates in the month | Monday | M | Tuesday | T | Wednesday | W | Thursday | T | Friday | F | Saturday | S | Sunday | S | When )
+shot which
+shot in-two
+shot in-two-saved
+== PASS and says what else it is in (Back to Plan | Plan | Skin care | It’s on beside your main routine, which stays as it is. | When it’s on | On, Until you turn it off. Press to give it a last day | On | Until you turn it off. Press to give it a last day | Turn it off | Turn it off | In Skin care | Sunscreen, Every day · Morning · Also in Tahajjud | Sunscreen | Every day · Morning · Also in Tahajjud | Night cream, Every day · Eveni)
+shot back-note
+== PASS someone whose Travel took its place hears that the main one is back (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Your main routine is back. It’s always on now. Travel is on beside it, and no longer makes it smaller. See your routines | Your main routine is back | It’s always on now. Travel is on beside it, and no longer makes it smaller. See your routines | Close “Your main routine is back” | Maghrib at 6:04 PM | 15 left |)
+shot back-0
+shot back-1
+shot back-2
+shot back-3
+shot back-plan-0
+shot back-plan-1
+shot back-plan-2
+shot full-0
+shot full-1
+shot full-2
+shot full-3
+shot full-4
+shot full-5
+== FAIL press "Routine " (Ring the clinic about Abbu’s appointment, ask whether the results can be posted, and find out if the earlier slot on Thursday is still free: To do | Ring the clinic about Abbu’s appointment, ask whether the results can be posted, and find out if the earlier slot on Thursday is still free, Be gentle at home, especially in the hour after work when I am tired and short with everyone · High | Ring the)
+shot not-there
+shot full-tab-0
+shot full-tab-1
+shot full-tab-2
+shot full-tab-3
+shot full-tab-4
+shot yesterday-0
+shot yesterday-1
+shot yesterday-2
+shot yesterday-3
+shot yesterday-4
+shot today-0
+shot today-1
+shot today-2
+shot today-3
+shot today-4
+shot today-5
+shot today-6
+shot plan-0
+shot plan-1
+shot plan-2
+shot plan-3
+shot evening-0
+shot evening-1
+shot evening-2
+shot evening-3
+shot evening-4
+shot plan-0
+shot plan-1
+shot plan-2
+== PASS nothing crashed
+== PASS no errors from the app’s code
