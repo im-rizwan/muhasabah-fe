@@ -27,6 +27,14 @@ export function putAfter(day: Day, id: string, after: string | null): () => void
   return () => keep.remember('moved', { day, moves: was });
 }
 
+/** It has a place for every day now, so today's own is over. Gives back what brings it back. */
+export function forget(day: Day, id: string): () => void {
+  const was = read(keep.state.getState().mine, day);
+  if (!was.some((m) => m.id === id)) return () => undefined;
+  keep.remember('moved', { day, moves: was.filter((m) => m.id !== id) });
+  return () => keep.remember('moved', { day, moves: was });
+}
+
 /** The pieces with each moved one where it was put. One whose neighbour is gone stands where its own part of the day has it. */
 export function placed<P extends { id: string }>(pieces: readonly P[], moves: Moves, resolve: (id: string) => string = (id) => id): P[] {
   const all = [...pieces];

@@ -104,6 +104,7 @@ export function planOf(pieces: readonly SlidePiece[], width: number, calm: boole
     x += v + gap;
     return middle;
   });
+  const first = pieces.findIndex((p) => p.prayer && p.id !== 'last-night');
   return {
     day,
     days,
@@ -120,8 +121,8 @@ export function planOf(pieces: readonly SlidePiece[], width: number, calm: boole
     parts: pieces.map((p) => p.stops.map((s) => s.part)),
     at: pieces.map((p) => p.at),
     moves: pieces.map((p) => p.moves),
-    // Nothing of the day stands before its first prayer
-    from: 1 + pieces.findIndex((p) => p.prayer && p.id !== 'last-night'),
+    // Nothing is put before the day's first prayer, unless something stands there every day
+    from: pieces.some((p, i) => !p.prayer && i < first) ? pieces.findIndex((p) => p.id !== 'last-night') : 1 + first,
     before,
     after,
     lead,

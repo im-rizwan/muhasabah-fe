@@ -1,10 +1,11 @@
 import type { SlidePiece } from '@/components/ui/day-slide';
 import type { ByHand } from './by-hand';
-import type { RoutinePart } from '@/api/routine';
+import type { RoutinePart, RoutineSpot } from '@/api/routine';
 import { progressWords, type DayItem } from '@/features/routine/logic';
+import { inDayOrder, shareOut } from '@/features/routine/order';
 import { isDue, type DueRow } from '@/features/own/logic';
 import type { Day } from '@/features/shared/dates';
-import type { DayPrayer, RowWords, Slot } from './prayers';
+import type { DayPrayer, RowWords } from './prayers';
 
 /**
  * The day as DaySlide draws it: the five prayers, what the routine asks today,
@@ -26,6 +27,8 @@ export interface DayThing {
   name: string;
   /** The part of the day it belongs to; ANY when it has none. */
   part: RoutinePart;
+  /** Where they put it for every day (features/routine/order.ts). */
+  spot?: RoutineSpot;
   /** 0 to 1. */
   amount: number;
   done: boolean;
@@ -98,47 +101,25 @@ const thingPiece = (t: DayThing): DayPiece => ({
   moves: !t.done,
 });
 
-/** After which prayer the things of a part of the day stand. */
-const AFTER: Record<Exclude<RoutinePart, 'ANY'>, Slot> = { MORNING: 'FAJR', DAY: 'ZUHR', EVENING: 'MAGHRIB' };
-/** Where a thing for any time can stand: between two prayers, never past Isha as if it were late. */
-const BETWEEN: readonly Slot[] = ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB'];
-
 /**
- * The prayers are the day's landmarks: a morning thing stands after Fajr, a
- * daytime one after Dhuhr, an evening one after Maghrib. What can be done at
- * any time is shared out between them in its own order, to where there is room,
- * so the five never crowd together at one end.
+ * The prayers are the day's landmarks, and everything else stands where the
+ * person put it on the Routine page. Until they have: a morning thing after
+ * Fajr, a daytime one after Dhuhr, an evening one after Maghrib, and the rest
+ * shared out between them (shareOut).
  */
 export function dayPieces({ prayers, words, onPrayer, onOpenPrayer, lastNight, things }: PiecesInput): DayPiece[] {
   const night = lastNight ? [{ ...prayerPiece(lastNight.prayer, true, 'last-night', lastNight.onMark, lastNight.onRowPress), name: 'Isha, last night', short: 'Isha' }] : [];
   for (const n of night) if (n.state === 'due') n.words = NOT_YET;
-  const inPart = (part: RoutinePart) => things.filter((t) => t.part === part);
-  const loose = inPart('ANY');
-  if (!prayers.length) return [...night, ...[...inPart('MORNING'), ...inPart('DAY'), ...loose, ...inPart('EVENING')].map(thingPiece)];
-
-  const after: Record<Slot, DayThing[]> = { FAJR: [], ZUHR: [], ASR: [], MAGHRIB: [], ISHA: [] };
-  for (const part of ['MORNING', 'DAY', 'EVENING'] as const) after[AFTER[part]].push(...inPart(part));
-  // As even as the parts allow: fill each gap up to the same number, the later things to the later gaps
-  let left = loose.length;
-  const room = new Map<Slot, number>(BETWEEN.map((s) => [s, 0]));
-  while (left > 0) {
-    const least = [...BETWEEN].sort((a, b) => after[a].length + room.get(a)! - (after[b].length + room.get(b)!))[0]!;
-    room.set(least, room.get(least)! + 1);
-    left -= 1;
-  }
-  let from = 0;
-  for (const slot of BETWEEN) {
-    after[slot].push(...loose.slice(from, from + room.get(slot)!));
-    from += room.get(slot)!;
-  }
-  return [...night, ...prayers.flatMap((p, i) => [prayerPiece(p, !!words[i]?.due, p.slot, () => onPrayer(i), () => onOpenPrayer(i)), ...after[p.slot].map(thingPiece)])];
+  if (!prayers.length) return [...night, ...inDayOrder(things).map(thingPiece)];
+  const after = shareOut(things);
+  return [...night, ...after.START.map(thingPiece), ...prayers.flatMap((p, i) => [prayerPiece(p, !!words[i]?.due, p.slot, () => onPrayer(i), () => onOpenPrayer(i)), ...after[p.slot].map(thingPiece)])];
 }
 
 /** What the routine asks today; what the week has enough of isn't waited for (the routine's own "3 of 5 done" counts the same). */
 export const routineThings = (rows: readonly DayItem[], resolve: (id: string) => string, toggle: (row: DayItem) => void, open: (row: DayItem) => void, byHand: (row: DayItem) => ByHand): DayThing[] =>
   rows
     .filter((r) => r.credit.planned)
-    .map((r) => ({ id: resolve(r.item.id), name: r.item.name, part: r.item.part, amount: r.credit.amount / r.credit.target, done: r.credit.kept, words: progressWords(r.credit), onPress: () => toggle(r), onOpen: () => open(r), hand: byHand(r) }));
+    .map((r) => ({ id: resolve(r.item.id), name: r.item.name, part: r.item.part, ...(r.item.spot && { spot: r.item.spot }), amount: r.credit.amount / r.credit.target, done: r.credit.kept, words: progressWords(r.credit), onPress: () => toggle(r), onOpen: () => open(r), hand: byHand(r) }));
 
 /** What their own lists have for today. One that was logged without being for today isn't a piece: nothing waited for it. */
 export const ownThings = (rows: readonly DueRow[], day: Day, resolve: (id: string) => string, toggle: (row: DueRow) => void, open: (row: DueRow) => void, byHand: (row: DueRow) => ByHand | null): DayThing[] =>

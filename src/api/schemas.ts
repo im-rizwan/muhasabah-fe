@@ -502,6 +502,9 @@ export const routineUnit = z.enum(['PRAYERS', 'VERSES', 'PAGES', 'MINUTES', 'COU
 export type RoutineUnit = z.infer<typeof routineUnit>;
 export const routinePart = z.enum(['MORNING', 'DAY', 'EVENING', 'ANY']);
 export type RoutinePart = z.infer<typeof routinePart>;
+/** Where a thing stands in the day once it was put there: before Fajr, or after which of the five prayers. */
+export const routineSpot = z.enum(['START', 'FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA']);
+export type RoutineSpot = z.infer<typeof routineSpot>;
 const fivePrayer = z.enum(['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA']);
 export type FivePrayer = z.infer<typeof fivePrayer>;
 
@@ -543,6 +546,8 @@ export const routineItem = z.object({
   /** The list item it stands for (a dhikr type, a kind of fast …); null: any. */
   refId: id.nullable(),
   part: routinePart,
+  /** The person put it there (features/routine/order.ts); without one it goes by its part of the day. */
+  spot: routineSpot.optional(),
   sortOrder: z.number().int(),
   archivedAt: dateTime.nullable(),
   createdAt: dateTime,

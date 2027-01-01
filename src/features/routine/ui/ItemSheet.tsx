@@ -86,8 +86,8 @@ export interface ItemSheetProps {
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
-  /** Its place among the things of the same part of the day; missing when it is the only one. */
-  place?: { at: number; of: number };
+  /** Its place in the day, for every day: "After Asr". */
+  place?: { words: string; up: boolean; down: boolean };
   onMove?: (way: -1 | 1) => void;
   onClose: () => void;
   onClosed?: () => void;
@@ -313,8 +313,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       )}
 
       {editing && place && onMove ? (
-        <CountRow label="Its place in your day" caption={`${place.at} of ${place.of}`}>
-          <Mover onMove={onMove} up={place.at > 1} down={place.at < place.of} />
+        <CountRow label="Its place in your day" caption={place.words}>
+          <Mover onMove={onMove} up={place.up} down={place.down} />
         </CountRow>
       ) : null}
 
