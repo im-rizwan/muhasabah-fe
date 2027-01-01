@@ -1,0 +1,65 @@
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS lab add 
+    DONE, add
+PASS 4 liters can be counted in glasses 
+PASS through the day is suggested 
+PASS the phone asks its own question once 
+PASS lab today 
+    DONE, today
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today'];
+PASS nudges for the rest of today 
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 12:20 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 16:15 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today'];
+PASS and four for tomorrow 
+PASS lab reminders 
+    DONE, reminders
+PASS Settings says how 
+PASS five times now 
+PASS and planned at once 
+PASS lab send 
+    DONE, send
+PASS the app is closed 
+PASS the nudge came by itself 
+    1 s after its time                 android.title=String (Drink water)
+                android.text=String (16 glasses today. A good time for some of it?)
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                    android.title=String (1 glass logged)
+                android.text=null
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                android.text=String (Performan
+PASS no screen of the app opened 
+PASS one glass of sixteen is there 
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+PASS the glass is on the second phone 
+PASS says they came along 
+PASS the phone asks its own question once 
+PASS the same nudges as on the first 
+    08:30 Drink water: 16 glasses today. A good time to begin? ['+1 glass', '+4 glasses', 'Enough today']; 11:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 14:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 17:35 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today']; 20:30 Drink water: 16 glasses today. A good time for some of it? ['+1 glass', '+4 glasses', 'Enough today'];
+PASS lab reminders 
+    DONE, reminders
+PASS says which other phone reminds 
+PASS lab send 
+    DONE, send
+PASS lab join 
+    opens, true DONE, join
+PASS they came along here too 
+PASS the phone asks its own question once 
+PASS planned here 
+PASS lab reminders 
+    DONE, reminders
+PASS and the others stopped 
+PASS lab send 
+    DONE, send
+PASS lab reminders 
+    DONE, reminders
+PASS lab reminders 
+    DONE, reminders
+36 passed, 0 failed
