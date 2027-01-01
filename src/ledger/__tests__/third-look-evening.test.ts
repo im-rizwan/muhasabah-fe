@@ -3,10 +3,12 @@ import type { DaySummary } from '@/api/tracking-summary';
 import { makePlan } from '@/features/reminders/plan';
 import { DEFAULTS } from '@/features/reminders/settings';
 import { creditDay } from '@/features/routine/credit';
-import { versionOn } from '@/features/routine/versions';
+import { othersOn } from '@/features/routine/versions';
 import { Person } from '@/ledger/__testutils__/person';
 import { eachDay } from '@/features/rhythm/dates';
 import { all, D, join, OWN, sizes, sync, T } from '../__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 /** The evening asks on the days on which Today would say it is needed. */
 jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined, clear: () => undefined }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
@@ -44,5 +46,5 @@ it('R3b its other half was turned on elsewhere, and only then the first is remov
   const x = await a.version(); const y = await b.version(); await b.say(y, read, OWN(20), D('03')); join(a, all(b)); // a knows b's Ramadan became its own; b not yet
   b.at = T('04'); await b.turnOn(y, D('04'), D('28')); a.at = T('05'); await a.send('DELETE', `/routine/versions/${x}`, { from: D('05') }); sync(a, b); a.at = T('06');
   const c = await a.calendar();
-  expect({ shown: versionOn(c, D('10'))?.version.name ?? 'none', size: await sizes(a, read, '10', '10'), listed: c.versions.length }).toEqual({ shown: 'none', size: '5', listed: 0 });
+  expect({ shown: othersOn(c, D('10'))[0]?.version.name ?? 'none', size: await sizes(a, read, '10', '10'), listed: c.versions.length }).toEqual({ shown: 'none', size: '5', listed: 0 });
 });

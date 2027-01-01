@@ -11,6 +11,8 @@ import { hijriFor } from '@/features/shared/hijri';
 import { ramadan } from '@/features/routine/versions';
 import { firstDates } from '@/features/routine/ui/SwitchSheets';
 import { Person } from '../__testutils__/person';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 const sizes = (item: RoutineItem, from: string, to: string) => eachDay(from, to).map((d) => { const s = spanOn(item, d); return s ? (s.excused ? 'x' : s.target) : 'out'; }).join(' ');

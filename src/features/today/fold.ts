@@ -37,3 +37,24 @@ export function folded(items: readonly FoldItem[], { done, known }: Arrival, sho
   const all = hidden.length <= 1;
   return { first: all ? front : front.filter(stays), hidden: all ? [] : hidden, behind: items.filter((i) => done.has(i.id)) };
 }
+
+/** A routine beside the main one, with what it has in one part of the page. */
+export interface RoutineGroup {
+  id: string;
+  name: string;
+  items: FoldItem[];
+  /** Asked and still to do. */
+  left: number;
+  /** Asked, done or not. */
+  of: number;
+}
+
+/** Which of them stand open when they come to the page: in their order, for as long as there is room, and none that is done already. */
+export function opened(groups: readonly RoutineGroup[], room: number): Record<string, boolean> {
+  const open: Record<string, boolean> = {};
+  for (const g of groups) {
+    open[g.id] = g.items.length <= room && g.items.some((i) => !i.done);
+    if (open[g.id]) room -= g.items.length;
+  }
+  return open;
+}

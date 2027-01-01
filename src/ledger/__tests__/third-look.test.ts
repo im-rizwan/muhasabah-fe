@@ -1,7 +1,8 @@
 import type { Goal, RoutineCalendar } from '@/api/routine';
-import { whenOn, nextOf } from '@/features/routine/versions';
 import { Person } from '@/ledger/__testutils__/person';
 import { all, D, join, OWN, sizes, sync, T } from '../__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 /** What a third independent look found (excused days, versions made twice, what was done before the day got another size). Each was wrong once. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 const goal = async (p: Person, id: string, kind = 'REACH', target = 100, start = D('08')) => (await p.send<Goal>('POST', '/routine/goals', { kind, title: 'x', itemIds: [id], target, startDate: start })).id;
@@ -109,13 +110,5 @@ describe('R the same kind of version on two devices', () => {
     b.at = T('04'); await b.turnOn(x, D('04'), D('28')); a.at = T('05'); await a.send('DELETE', `/routine/versions/${x}`, { from: D('05') });
     const { removed: _r, ...old } = a.ledger.versions.any(x)!; a.ledger.receive(`version/${x}`, old); sync(a, b);
     expect(await sizes(a, read, '10', '10')).toBe('5');
-  });
-});
-
-describe('W words', () => {
-  it('W1 a version still ahead and wholly covered: the other is not on yet', async () => {
-    const p = await Person.make(T('08')); const r = await p.version('HARD', 'A hard week'); const t = await p.version('TRAVEL', 'Travel');
-    await p.turnOn(r, D('10'), D('12')); await p.turnOn(t, D('09'), D('20')); const c = await p.calendar();
-    expect(whenOn(c, nextOf(c, r, D('08')), D('08'))).not.toBe('Travel is on in its place');
   });
 });

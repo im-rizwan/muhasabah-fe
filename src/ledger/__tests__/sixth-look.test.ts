@@ -1,6 +1,8 @@
 import type { Goal } from '@/api/routine';
 import { Person } from '@/ledger/__testutils__/person';
 import { all, D, join, page, sync, text, T } from '@/ledger/__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 /** What a day asks is settled once, when a version changes after something was done on it, and never flips back and forth that day. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 const goal = async (p: Person, id: string, kind = 'REACH', target = 100) => (await p.send<Goal>('POST', '/routine/goals', { kind, title: 'x', itemIds: [id], target, startDate: D('01') })).id;

@@ -78,6 +78,8 @@ export interface OnDevice {
   /** `ibadah`: whether it stands with their ibadah on Today; null leaves that to the app again. */
   'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart; ibadah?: boolean | null };
   'PUT /routine/items/{id}/plan': PlanBody & { from: string };
+  /** The routines beside the main one that it is in; none: it's in the main one. */
+  'PUT /routine/items/{id}/routines': { from: string; in: string[] };
   'POST /routine/items/{id}/pause': { from: string };
   'POST /routine/items/{id}/resume': { from: string };
   'POST /routine/items/{id}/archive': { from: string };
@@ -97,8 +99,9 @@ export interface OnDevice {
   'DELETE /routine/versions/{id}': { from: string };
   /** What a version says of one habit: nothing of its own, left out, or another size. */
   'PUT /routine/versions/{id}/items/{itemId}': { from: string; as: 'SAME' | 'OUT' } | ({ from: string; as: 'OWN' } & PlanBody);
-  'POST /routine/switches': { versionId: string; startDate: string; endDate: string };
-  'PUT /routine/switches/{id}': { startDate?: string; endDate: string };
+  /** No last day: it's on until it's turned off. */
+  'POST /routine/switches': { versionId: string; startDate: string; endDate: string | null };
+  'PUT /routine/switches/{id}': { startDate?: string; endDate: string | null };
   'DELETE /routine/switches/{id}': undefined;
   'POST /routine/excused': { startDate: string };
   /** The last of them; before the first takes them all back. */
