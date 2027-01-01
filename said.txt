@@ -1,0 +1,28 @@
+touch /dev/input/event2
+shot routine
+rows ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water']
+== PASS quick drag (quick: No phone before Fajr let go at 1744, stands at 1744)
+== PASS ordinary drag (ordinary: Quran let go at 1744, stands at 1712)
+== PASS slow drag (slow: Istighfar let go at 1712, stands at 1744)
+== PASS slanted drag (slanted: Learn let go at 1744, stands at 1744)
+== PASS straight sideways first drag (straight sideways first: No phone before Fajr let go at 1744, stands at 1744)
+== PASS after a rest drag (after a rest: Quran let go at 1744, stands at 1712)
+== PASS from the edge of the grip drag (from the edge of the grip: Istighfar let go at 1712, stands at 1744)
+== PASS creeping drag (creeping: Learn let go at 1451, stands at 1569)
+== PASS 24 random drags, 0 wrong
+== PASS 12 scrolls that begin on a row move no row and open nothing
+== PASS a tap on the grip does nothing
+== PASS a tap on the row opens it
+shot sheet
+== PASS held on the row itself, it lifts too (held on its words: No phone before Fajr let go at 1481, stands at 1481)
+shot at-the-foot
+shot after-the-foot
+== PASS near the foot the page goes on, with the row (['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast', 'Gym', 'Asr', 'Drink water', 'Call one relative'] then ['Everything I say', 'Put something', 'Tidy', 'Isha', 'Morning adhkar'])
+shot at-the-top
+== PASS and near the top it goes back (['Morning adhkar', 'Fajr', 'No phone before Fajr', 'Quran', 'Istighfar', 'Dhuhr', 'Learn', 'Fast'])
+film drag
+shot dragged
+routine ['Fajr', 'Morning adhkar', 'No phone before Fajr', 'Quran', 'Dhuhr', 'Learn', 'Asr', 'Fast', 'Istighfar', 'Gym', 'Maghrib', 'Drink water', 'Isha']
+shot today
+today ['Fast: Not yet', 'Before I sleep: Not yet, 4 adhkar']
+== FAIL Today has the same order (['Fast'] / ['Fast'])
