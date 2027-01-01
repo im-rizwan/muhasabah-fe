@@ -3,6 +3,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { useToastStore } from '@/components/ui/Toast';
 import type { RoutineCalendar, RoutineItem } from '@/api/routine';
 import { eachDay } from '@/features/rhythm/dates';
+import { habitReminders } from '@/features/reminders/habits';
+import { useReminderSettings } from '@/features/reminders/settings';
 import { spanOn } from '@/features/routine/credit';
 import { openApp, press, settle, tearDown, useSmokeClock } from '../__testutils__/app';
 import { phone } from '../__testutils__/phone';
@@ -117,6 +119,33 @@ it('a habit that is in two of them shows once, and is changed in which it is fro
   await p.send('PUT', `/routine/switches/${(await calendar(p)).switches[0]!.id}`, { endDate: '2027-02-09' });
   await p.send('PUT', `/routine/switches/${(await calendar(p)).switches.find((s) => s.endDate === null)!.id}`, { endDate: '2027-02-09' });
   expect(await sizes(p, water, '2027-02-08', '2027-02-12')).toBe('1 1 1 1 1');
+});
+
+it('a reminder and another routine are saved together, and one Undo takes both back', async () => {
+  const p = await phone(new Date(2027, 1, 10, 14, 0));
+  const [skin, exams] = [await on(p, 'Skin care'), await on(p, 'Exams')];
+  const id = await p.habit({ name: 'Water', ...ONCE, onlyIn: skin }, '2027-02-08');
+  const reminder = () => habitReminders(useReminderSettings.getState().settings.habits)[id] ?? null;
+  const homes = async () => (await calendar(p)).versions.filter((v) => v.items.some((i) => i.itemId === id && i.plan)).map((v) => v.id);
+  await openApp(`/plan/version/${skin}`);
+  await press(await button(/^Water, /));
+  await press(await screen.findByLabelText('No reminder'));
+  await press(await screen.findByLabelText('Exams'));
+  await press(await button('Save changes'));
+  await settle(300);
+  expect(await homes()).toEqual([skin, exams]);
+  expect(reminder()).toMatchObject({ way: 'OFF' });
+  await press(await button('Undo'));
+  await settle(300);
+  expect(await homes()).toEqual([skin]);
+  expect(reminder()).toBeNull();
+  // The reminder alone, too
+  await press(await button(/^Water, /));
+  await press(await screen.findByLabelText('No reminder'));
+  await press(await button('Save changes'));
+  await settle(300);
+  expect(reminder()).toMatchObject({ way: 'OFF' });
+  expect(await homes()).toEqual([skin]);
 });
 
 it('something the main routine has already is added to another one as the same thing', async () => {
