@@ -162,6 +162,16 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Its colour is in the picture** (`assets/tab-icons/quick-round-*`, one for each theme, made by `scripts/generate-tab-icons.mjs`): Apple's bar gives one item no colour of its own.
 - **Why:** the owner saw it on an iPhone on 31 December: it opens a sheet and is no page, and nobody could tell.
 
+### The routine is put in order by dragging, once for every day
+
+- **Design:** a plain list of what the person does every day; the order couldn't be changed.
+- **App:** the list on Plan › Routine is the day from top to bottom. The five prayers are thin lines in it that stand still, and every habit has a grip to drag it by (`DragList`; the rules of the order are in `features/routine/order.ts`). Today, its bar, a past day and the reminders' list follow it.
+- **What a drag says:** after which prayer it stands, and behind what. A thing for any time stays one. A morning, daytime or evening thing that is put in another part of the day becomes one of that part, which is said, with an Undo. Until something is dragged nobody's day changes: habits stand where their part of the day has them, as before.
+- **Moving a piece on Today's bar is still for that day**, and its notice offers "Every day". Tasks and things of the person's own lists have only the day.
+- **The grip takes the finger as it comes down**, not after a few points or a rest: on an iPhone the page takes a slow or slanted finger first. A finger that rests on the row lifts it too, on phones. Near an end of the page the page goes on.
+- **Without dragging:** "Its place in your day" in a habit's sheet, "Move up" and "Move down" among a row's actions in VoiceOver and TalkBack, and the arrow keys on the grip in a browser.
+- **Why:** the owner moved the same pieces on the bar every morning (30 December).
+
 ### What Today has to say is one low line, and closes
 
 - **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.

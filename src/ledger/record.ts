@@ -1,5 +1,5 @@
 import type { Goal } from '@/api/routine';
-import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
+import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineSpot, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 import type { Falls } from './falls';
 
@@ -273,6 +273,9 @@ export interface HabitRecord extends HabitPlan, Archivable {
   ibadah?: boolean;
   order: number;
   orderAt: number;
+  /** Where in the day the person put it; without one it goes by its part. Written together with `order`. */
+  spot?: RoutineSpot;
+  spotAt?: number;
 }
 export interface GoalRecord extends Dated {
   kind: Goal['kind'];

@@ -20,7 +20,8 @@ import { useDaySummary } from '@/features/today/queries';
 import { useOfflineMutation } from '@/sync';
 import { latestSpan } from '../credit';
 import { cleanName } from '../draft';
-import { byPart, ICON_OF } from '../logic';
+import { ICON_OF } from '../logic';
+import { byPlace } from '../order';
 import { moveSwitch, removeVersion, renameVersion, switchOn } from '../mutations';
 import { useCalendar } from '../queries';
 import { ROUTINE_HREF } from '../routes';
@@ -75,7 +76,7 @@ function Version({ version }: { version: RoutineVersion }) {
   const covered = begun && !!other && other.version.id !== version.id;
   /** What there is once it's off: another version that is on then, or the usual. */
   const instead = row && begun && !covered ? without(sheets.calendar, row, day) : null;
-  const items = [...sheets.items].sort(byPart).filter((i) => !i.archivedAt);
+  const items = [...sheets.items].sort(byPlace).filter((i) => !i.archivedAt);
   const usual = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null);
   const only = items.filter((i) => itemIn(version, i.id)?.only);
   const different = usual.filter((i) => itemIn(version, i.id));

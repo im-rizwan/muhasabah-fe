@@ -5,6 +5,7 @@ import { latestSpan } from './credit';
 import { isIbadahByItself } from './ibadah';
 import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
+import { spotForNew } from './order';
 import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
 
 /** The API's limits. */
@@ -147,6 +148,7 @@ export function planOf(d: ItemDraft): Plan {
 export const samePlan = (a: Plan, b: Plan): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDate: Day, createdAt: string, onlyIn?: string): CreateItemVars {
+  const spot = spotForNew(d.part, items);
   return {
     kind: d.kind,
     name: cleanName(d.name),
@@ -156,6 +158,7 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
     startDate,
     ...(onlyIn ? { onlyIn } : null),
     ...(d.ibadah === undefined ? null : { ibadah: d.ibadah }),
+    ...(spot ? { spot } : null),
     sortOrder: Math.max(-1, ...items.filter((i) => !i.archivedAt).map((i) => i.sortOrder)) + 1,
     createdAt,
   };

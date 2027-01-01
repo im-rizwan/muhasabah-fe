@@ -1,5 +1,5 @@
 import { Children, isValidElement, cloneElement, type ReactElement, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type PressableProps } from 'react-native';
 import { makeStyles, size as sizes } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { SectionTitle } from './SectionTitle';
@@ -64,6 +64,9 @@ export interface ListRowProps {
    */
   tone?: 'default' | 'action' | 'danger';
   accessibilityHint?: string;
+  /** What a screen reader can do with it besides pressing it (DragList). */
+  accessibilityActions?: PressableProps['accessibilityActions'];
+  onAccessibilityAction?: PressableProps['onAccessibilityAction'];
   /** Set by ListGroup: draws the hairline above every row but the first. */
   divider?: boolean;
 }
@@ -78,7 +81,7 @@ export function rowLabel(title: string, subtitle?: string, value?: string, lead?
 }
 
 /** One row in a ListGroup. Titles wrap rather than truncate at large text sizes. */
-export function ListRow({ title, subtitle, icon, lead, spokenLead, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, divider }: ListRowProps) {
+export function ListRow({ title, subtitle, icon, lead, spokenLead, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, accessibilityActions, onAccessibilityAction, divider }: ListRowProps) {
   const styles = useStyles();
   const fade = usePressFade();
   const fg = tone === 'danger' ? 'danger' : tone === 'action' ? 'accent' : 'ink';
@@ -112,6 +115,8 @@ export function ListRow({ title, subtitle, icon, lead, spokenLead, value, traili
       accessibilityRole="button"
       accessibilityLabel={rowLabel(title, subtitle, value, spokenLead)}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       onPress={onPress}
       style={(state) => [styles.row, fade, divider && styles.divider, (state.pressed || isHovered(state)) && styles.pressed]}
     >

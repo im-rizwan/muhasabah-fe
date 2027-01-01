@@ -13,7 +13,8 @@ import { EDIT_PROFILE_HREF, goBackOr, SETTINGS_HREF } from '@/features/navigatio
 import { TimeField } from '@/features/onboarding/TimeField';
 import { useOwnLists } from '@/features/own/queries';
 import { displayTime } from '@/features/prayer-times/time';
-import { byPart, isPaused } from '@/features/routine/logic';
+import { isPaused } from '@/features/routine/logic';
+import { byPlace } from '@/features/routine/order';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { useAuthStore } from '@/store/auth';
@@ -70,7 +71,7 @@ export function RemindersScreen() {
 
   const trouble = settings.on ? troubleOf(status) : null;
   const paused = settings.on && settings.pausedUntil !== null && settings.pausedUntil > day;
-  const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPart);
+  const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPlace);
 
   const times = habitTimes(settings.habits);
   const ownAt = ownTimes(settings.own);
