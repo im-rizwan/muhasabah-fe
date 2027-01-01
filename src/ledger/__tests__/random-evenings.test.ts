@@ -5,7 +5,7 @@ import { DEFAULTS } from '@/features/reminders/settings';
 import { creditDay } from '@/features/routine/credit';
 import { addDays, eachDay, weekStart } from '@/features/rhythm/dates';
 import { Person } from '@/ledger/__testutils__/person';
-import { all, D, join, sync, T } from '../__testutils__/two';
+import { D, T } from '../__testutils__/two';
 /** The days from before they were on side by side: kept, and counted as they were. */
 Person.before = true;
 /** Random weeks: the evening asks on the days on which Today will say it is needed. */
