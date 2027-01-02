@@ -1,0 +1,72 @@
+# The test app with Screen time on, for one iPhone on a cable (iphone-cable/README.md). Runs only on this branch, which is never merged. Publishes nothing.
+name: Screen time by cable
+on:
+  push:
+    branches: [trial-screen-time]
+permissions:
+  contents: write
+env:
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  make:
+    strategy: { fail-fast: false, matrix: { sdk: [iphoneos, iphonesimulator] } }
+    runs-on: macos-26
+    timeout-minutes: 90
+    env: { SDK: '${{ matrix.sdk }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci
+      - run: python3 iphone-cable/switch-on.py && { [ $SDK = iphoneos ] || python3 iphone-cable/lab/patch.py; } && git diff --stat && npx expo prebuild --platform ios --clean
+      - name: Build
+        run: |
+          cd ios; set -o pipefail
+          if [ $SDK = iphoneos ]; then sign="CODE_SIGNING_ALLOWED=NO"; else sign="CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES ARCHS=arm64"; fi
+          xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk $SDK -destination "generic/platform=$([ $SDK = iphoneos ] && echo iOS || echo 'iOS Simulator')" $sign -derivedDataPath /tmp/dd COMPILER_INDEX_STORE_ENABLE=NO > /tmp/build.log 2>&1 || { grep -E "error:" /tmp/build.log | sort -u | head -40; tail -20 /tmp/build.log; exit 1; }
+          mkdir /tmp/made; ditto /tmp/dd/Build/Products/Release-$SDK/Muhasabah.app /tmp/made/Muhasabah.app; find /tmp/made -name '*.appex'; du -sh /tmp/made
+          strings -a /tmp/made/Muhasabah.app/main.jsbundle | grep -o "muhasabah-api.onrender.com\|127.0.0.1:8099" | sort | uniq -c
+      - name: Pack
+        run: |
+          out="/tmp/out/Muhasabah Screen time test"
+          if [ $SDK = iphoneos ]; then iphone-cable/pack.sh "$out" /tmp/made/Muhasabah.app; else iphone-cable/pack.sh "$out" - /tmp/made/Muhasabah.app; fi
+          find "$out" -maxdepth 4 | grep -v "Muhasabah.app/" ; cat "$out/start/Info.plist" "$out/start/MuhasabahPauseReport.plist"
+          cd /tmp/out && ditto -c -k --keepParent "Muhasabah Screen time test" /tmp/cable.zip; ls -l /tmp/cable.zip; shasum -a 256 /tmp/cable.zip
+          mkdir /tmp/down && cd /tmp/down && ditto -x -k /tmp/cable.zip .
+      - name: Through the project, as on a Mac
+        run: |
+          cd "/tmp/down/Muhasabah Screen time test"; xattr -wr com.apple.quarantine '0081;00000000;Safari;' .
+          xcodebuild -list -project Muhasabah.xcodeproj; set +e
+          echo "== one team for all"; cp -R Muhasabah.xcodeproj /tmp/team.xcodeproj; sed -i '' 's/DEVELOPMENT_TEAM = ""/DEVELOPMENT_TEAM = "ABCDE12345"/' /tmp/team.xcodeproj/project.pbxproj
+          xcodebuild -project /tmp/team.xcodeproj -alltargets -showBuildSettings 2>/dev/null | grep -E "^ +(DEVELOPMENT_TEAM|PRODUCT_BUNDLE_IDENTIFIER) ="
+          app=/tmp/dx/Build/Products/Release-$SDK/Muhasabah.app
+          make() {
+            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk $SDK -destination "generic/platform=$([ $SDK = iphoneos ] && echo iOS || echo 'iOS Simulator')" -derivedDataPath /tmp/dx CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES > /tmp/x.log 2>&1; echo "xcodebuild said $?"; grep -E '(error|warning):|\*\*' /tmp/x.log | sort -u
+            codesign --verify --deep --strict --verbose=1 $app
+            for x in $app $app/PlugIns/*.appex $app/Extensions/*.appex; do echo "-- $(basename $x) $(plutil -extract CFBundleIdentifier raw $x/Info.plist) $(stat -f %z $x/$(basename ${x%.*}))"; codesign --verify --strict $x && codesign -d --entitlements - $x 2>/dev/null | grep -aE "Key|String|Bool"; done
+          }
+          echo "== first"; make; echo "== again"; make
+          cmp /tmp/made/Muhasabah.app/main.jsbundle $app/main.jsbundle && echo the same code
+          diff -rq /tmp/made/Muhasabah.app $app | grep -v _CodeSignature
+          [ -d $app/PlugIns/MuhasabahPausePage.appex ] && [ -d $app/Extensions/MuhasabahPauseReport.appex ] && codesign --verify --deep --strict $app
+      - uses: actions/upload-artifact@v4
+        if: matrix.sdk == 'iphoneos'
+        with: { name: 'Muhasabah Screen time test', path: /tmp/cable.zip, retention-days: 14, compression-level: 0 }
+      - name: On a simulated iPhone
+        if: matrix.sdk == 'iphonesimulator'
+        timeout-minutes: 20
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set +e; mkdir -p /tmp/shots; app=/tmp/dx/Build/Products/Release-iphonesimulator/Muhasabah.app
+          printf 'import http.server\nclass H(http.server.BaseHTTPRequestHandler):\n  def do_GET(s):\n    s.send_response(200); s.send_header("content-type","application/json"); s.end_headers(); s.wfile.write(b"{}")\n  do_POST=do_GET\n  def log_message(s,*a): pass\nhttp.server.HTTPServer(("127.0.0.1",8099),H).serve_forever()\n' > /tmp/serve.py; (python3 /tmp/serve.py &)
+          (cd iphone-cable/lab/ui && (ruby project.rb || GEM_HOME=$(ls -d $(brew --prefix)/Cellar/cocoapods/*/libexec | tail -1) ruby project.rb))
+          D=$(xcrun simctl list devices available | awk '/^-- /{on=/iOS 26/} on' | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list runtimes | grep iOS
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; xcrun simctl install $D $app; echo "installed $?"
+          # A face that is known, and that looks at the iPhone whenever it asks
+          xcrun simctl spawn $D notifyutil -s com.apple.BiometricKit.enrollmentChanged 1; xcrun simctl spawn $D notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          (for i in $(seq 200); do sleep 3; xcrun simctl spawn $D notifyutil -p com.apple.BiometricKit_Sim.pearl.match; done >/dev/null 2>&1 &)
+          xcodebuild test -project iphone-cable/lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$D" -derivedDataPath /tmp/lab > /tmp/shots/presses.log 2>&1; echo "presses $?"; grep -E "LAB|error:" /tmp/shots/presses.log | sort -u | tail -40
+          xcrun simctl spawn $D log show --last 8m --predicate 'process BEGINSWITH "MuhasabahPause" OR (subsystem CONTAINS "FamilyControls" AND messageType == error)' --style compact 2>/dev/null | tail -40 | cut -c1-260
+          ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+          cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/cable-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Screen time by cable, on a simulated iPhone"; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD; ls
