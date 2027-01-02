@@ -7,5 +7,5 @@ swap('src/web-demo/demo-native.ts', "go.split('?')[0]", 'go.split(/[?#]/)[0]')
 # No live address anywhere in what is built
 swap('src/constants/config.ts', 'https://muhasabah-api.onrender.com/api/v1', 'http://localhost:3611/api/v1')
 swap('src/web-demo/demo-core.ts', '  const offset = new RealDate', '  let offset = new RealDate')
-swap('src/web-demo/demo-core.ts', '  globalThis.Date = DemoDate as DateConstructor;', '  (globalThis as { __labWeek?: () => void }).__labWeek = () => void (offset += 7 * 86400000);\n  if (at === '15:51') setInterval(() => (offset += 7 * 86400000), 75000);\n  globalThis.Date = DemoDate as DateConstructor;')
+swap('src/web-demo/demo-core.ts', '  globalThis.Date = DemoDate as DateConstructor;', '  (globalThis as { __labWeek?: () => void }).__labWeek = () => void (offset += 7 * 86400000);\n  if (at === "15:51") setInterval(() => (offset += 7 * 86400000), 75000);\n  globalThis.Date = DemoDate as DateConstructor;')
 swap('src/features/shared/closed-notes.ts', 'export function closeNote(id: string, day: Day | null): void {\n', 'export function closeNote(id: string, day: Day | null): void {\n  setTimeout(() => (globalThis as { __labWeek?: () => void }).__labWeek?.(), 2500);\n')
