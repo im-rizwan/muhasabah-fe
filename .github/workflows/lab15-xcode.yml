@@ -1,0 +1,149 @@
+# The finished app for an iPhone, not signed, inside the small Xcode project that signs it on a Mac. Runs only on this branch, which is never merged. Publishes nothing.
+name: iPhone
+on:
+  push:
+    branches: [lab15-xcode]
+permissions:
+  contents: write
+  actions: read
+env:
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  whole:
+    strategy: { fail-fast: false, matrix: { include: [{ mac: macos-26, way: fresh }, { mac: macos-26, way: over }] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: 939936f9e025409666e5f4369792635cc5d9cb1a, path: backend }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
+      - run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+      - run: npm ci
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: "/tmp/phone\n/tmp/lab-app", key: "whole15-${{ matrix.mac }}-${{ matrix.way }}-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform ios --clean
+      - name: Build for an iPhone, as it is
+        if: steps.built.outputs.cache-hit != 'true' && matrix.way == 'fresh'
+        run: |
+          xcodebuild -version
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          mkdir -p /tmp/phone && ditto build/Build/Products/Release-iphoneos/Muhasabah.app /tmp/phone/Muhasabah.app; du -sh /tmp/phone/Muhasabah.app
+      - name: Build for a simulator, with the lab in it
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          python3 lab/patch.py
+          # The bundler keeps an address it once built in, and that was the live server's
+          rm -rf "${TMPDIR:-/tmp}"/metro-* /tmp/metro-* node_modules/.cache; export EXTRA_PACKAGER_ARGS=--reset-cache
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          mkdir -p /tmp/lab-app && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab-app/Muhasabah.app
+          cd .. && git checkout -q index.ts modules src; rm -f src/lab.ts .env.production.local
+      - id: older
+        if: matrix.way == 'over'
+        uses: actions/cache/restore@v4
+        with: { path: /tmp/old-app, key: "older-38b56677-${{ hashFiles('lab/patch.py', 'lab/lab.ts') }}" }
+      - name: 1.2.0 for a simulator, the one that is in TestFlight
+        if: matrix.way == 'over' && steps.older.outputs.cache-hit != 'true'
+        run: |
+          git fetch -q --depth 1 origin 38b5667755fb35820ec777311faf1ec51e9c3919; git worktree add /tmp/old FETCH_HEAD
+          cd /tmp/old; git log -1 --format=%H; cp -R $GITHUB_WORKSPACE/lab .; npm ci; npx expo prebuild --platform ios --clean; python3 lab/patch.py
+          rm -rf "${TMPDIR:-/tmp}"/metro-* /tmp/metro-* node_modules/.cache; export EXTRA_PACKAGER_ARGS=--reset-cache
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          mkdir -p /tmp/old-app && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/old-app/Muhasabah.app
+      - if: matrix.way == 'over' && steps.older.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: /tmp/old-app, key: "${{ steps.older.outputs.cache-primary-key }}" }
+      - if: matrix.way == 'over'
+        run: |
+          strings -a /tmp/old-app/Muhasabah.app/main.jsbundle | grep -q localhost:3611
+          if strings -a /tmp/old-app/Muhasabah.app/main.jsbundle | grep -q onrender.com; then echo 'the live address is in the older one'; exit 1; fi
+          plutil -p /tmp/old-app/Muhasabah.app/Info.plist | grep -i version
+      - name: The lab knows only the lab's server, and this Mac can't reach the live one
+        run: |
+          strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -o "[a-z-]*.onrender.com\|localhost:3611" | sort | uniq -c
+          strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -q localhost:3611
+          if strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -q onrender.com; then echo 'the live address is in it'; exit 1; fi
+          for h in muhasabah-api muhasabah-web-blvs; do printf '127.0.0.1 %s.onrender.com\n::1 %s.onrender.com\n' $h $h | sudo tee -a /etc/hosts; done; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          if curl -s -m 10 https://muhasabah-api.onrender.com/api/v1/health; then echo 'the live server can be reached'; exit 1; fi
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: "/tmp/phone\n/tmp/lab-app", key: "${{ steps.built.outputs.cache-primary-key }}" }
+      - name: Pack
+        run: |
+          if [ "${{ matrix.way }}" = over ]; then iphone/pack.sh /tmp/lab-pack /tmp/lab-app/Muhasabah.app /tmp/lab-app/Muhasabah.app; iphone/pack.sh /tmp/old-pack /tmp/old-app/Muhasabah.app /tmp/old-app/Muhasabah.app; exit 0; fi
+          iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab-app/Muhasabah.app
+          iphone/pack.sh "/tmp/out/Muhasabah for iPhone" /tmp/phone/Muhasabah.app
+          cat "/tmp/out/Muhasabah for iPhone/start/Info.plist"
+          cd /tmp/out && ditto -c -k --keepParent "Muhasabah for iPhone" /tmp/Muhasabah-for-iPhone.zip; ls -l /tmp/Muhasabah-for-iPhone.zip; shasum -a 256 /tmp/Muhasabah-for-iPhone.zip
+      - name: For an iPhone, signed without an account
+        if: matrix.way == 'fresh'
+        run: |
+          # As after a download in a browser: every file carries the note of where it came from
+          mkdir /tmp/down && cd /tmp/down && ditto -x -k /tmp/Muhasabah-for-iPhone.zip . && cd "Muhasabah for iPhone"
+          xattr -wr com.apple.quarantine '0081;00000000;Safari;' .
+          set +e
+          app=/tmp/dd/Build/Products/Release-iphoneos/Muhasabah.app
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>get-task-allow</key><true/></dict></plist>' > /tmp/rights.plist
+          make() {
+            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES "$@" | grep -E '^(CodeSign|PhaseScript|Process|error|warning|\*\*)|codesign --force|xcent'
+            codesign --verify --deep --strict --verbose=1 $app; codesign -dvv $app 2>&1 | grep -E 'Identifier|Signature|Sealed'; codesign -d --entitlements - $app 2>&1 | tail -4
+            cmp /tmp/phone/Muhasabah.app/main.jsbundle $app/main.jsbundle && echo the same code
+          }
+          echo "== first"; make
+          echo "== again"; make
+          echo "== with rights, as an account gives them"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
+          echo "== and again"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
+          echo "== a newer app in the same folder"; echo '{"newer":true}' > app/iphoneos/Muhasabah.app/newer.json; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist; ls $app/newer.json
+          echo '== the action for Shortcuts'; diff -r /tmp/phone/Muhasabah.app/Metadata.appintents $app/Metadata.appintents && echo it is there, unchanged; ls $app/Metadata.appintents; grep -rao 'com\.muhasabah[a-z.]*' $app/Metadata.appintents | sort | uniq -c
+          for f in $app/Frameworks/*; do codesign --verify --strict $f && echo "ok $(basename $f)"; done
+          plutil -p $app/Info.plist
+          diff -rq /tmp/phone/Muhasabah.app $app || true
+          otool -l $app/Muhasabah | grep -A4 LC_BUILD_VERSION; lipo -archs $app/Muhasabah
+          strings -a $app/main.jsbundle | grep -o "muhasabah-api.onrender.com\|localhost:3611" | sort | uniq -c
+      - name: The archive, as Product > Archive makes it for TestFlight
+        if: matrix.way == 'fresh'
+        run: |
+          cd "/tmp/down/Muhasabah for iPhone"; rm -f app/iphoneos/Muhasabah.app/newer.json
+          for name in com.muhasabah.app com.muhasabah.app.trial; do
+            a=/tmp/$name.xcarchive; xcodebuild archive -project Muhasabah.xcodeproj -scheme Muhasabah -destination generic/platform=iOS -archivePath $a PRODUCT_BUNDLE_IDENTIFIER=$name CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist | grep -E '^(error|warning|\*\*)|ARCHIVE' || true
+            app=$a/Products/Applications/Muhasabah.app; plutil -p $a/Info.plist; codesign --verify --deep --strict --verbose=1 $app; codesign -dvv $app 2>&1 | grep -E 'Identifier|Sealed'
+            cmp /tmp/phone/Muhasabah.app/main.jsbundle $app/main.jsbundle && echo the same code; diff -rq /tmp/phone/Muhasabah.app $app || true
+            plutil -p $app/Info.plist | grep -E 'Version|Identifier|DTSDK|DTXcode|DTPlatform|Encryption|IconName|Supported|DeviceFamily|Usage|BackgroundModes' ; ls $app | head -60; ls $app/Frameworks $app/PlugIns 2>/dev/null; find $a -type l | head; find $a -name '*.dSYM' | head
+          done
+      - name: On a simulator, through the same project, against the real server
+        env: { LAB_PG: 'postgresql://postgres@localhost:5433' }
+        run: |
+          mkdir -p shots; cd /tmp/lab-pack
+          xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ds CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet; echo $?
+          cd $GITHUB_WORKSPACE; app=/tmp/ds/Build/Products/Release-iphonesimulator/Muhasabah.app; codesign --verify --deep --strict --verbose=2 $app
+          brew install postgresql@17 >/dev/null 2>&1; export PATH=$(brew --prefix postgresql@17)/bin:$PATH
+          initdb -D /tmp/pg -U postgres -A trust >/dev/null && pg_ctl -D /tmp/pg -o '-p 5433' -l /tmp/pg.log -w start
+          ruby lab/ui/project.rb || GEM_HOME=$(ls -d $(brew --prefix)/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb
+          id=$(xcrun simctl list devices available | awk '/^-- /{on=/iOS 26/} on' | grep -E 'iPhone 1[67]( Pro)? \(' | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl list devices available | grep $id
+          mkdir -p /tmp/lab; xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet
+          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; xcrun simctl install $id $app
+          for d in com.apple.Preferences com.apple.WebUI; do xcrun simctl spawn $id defaults write $d AutoFillPasswords -bool false; done
+          older=; if [ "${{ matrix.way }}" = over ]; then
+            xcodebuild -project /tmp/old-pack/Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/do CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet
+            older=/tmp/do/Build/Products/Release-iphonesimulator/Muhasabah.app; xcrun simctl uninstall $id com.muhasabah.app.trial; xcrun simctl install $id $older
+          fi
+          lab/services.sh $PWD/programs; rm -f /tmp/lab/ready /tmp/lab/ask
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet > shots/presses.txt 2>&1 &
+          python3 lab/joined.py $app $id $older
+      - name: Sheets
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: lab/publish.sh joined15-${{ matrix.way }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.way }}', path: shots, retention-days: 2 }
+      - uses: actions/upload-artifact@v4
+        if: matrix.way == 'fresh'
+        with: { name: 'Muhasabah for iPhone', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 14, compression-level: 0 }
