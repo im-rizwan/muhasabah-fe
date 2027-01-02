@@ -1,0 +1,54 @@
+install old.apk Performing Streamed Install
+Success
+['versionCode=5', 'minSdk=24', 'targetSdk=36', 'versionName=1.4.0']
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+    GOT muhasabah:///?lab=more
+    DONE more
+    GOT muhasabah:///?lab=day
+    MADE {"goal":true,"versions":1}
+    DONE day
+    GOT muhasabah:///?lab=snap
+    SNAP 13 pieces 0 waiting
+    DONE snap
+  snap before {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 3, 'GET /routine/goals': 1, 'GET /routine/calendar': 3, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 9, 'key': 6, 'status': 'signedIn'}
+server: {'vault': True, 'deleted': False, 'records': 0, 'asked': 36}
+alarms 3
+install new.apk Performing Streamed Install
+Success
+['versionCode=6', 'minSdk=24', 'targetSdk=36', 'versionName=1.5.0']
+alarms after it, before it was opened 3
+    GOT muhasabah:///?lab=snap
+    SNAP 13 pieces 0 waiting
+    DONE snap
+  snap offline {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 3, 'GET /routine/goals': 1, 'GET /routine/calendar': 4, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== without the internet 2 DIFFER
+    new /GET /routine/calendar/beside: null
+    CHANGED /reminders/habits/c22361d7dcb1e4f9497eb4dcf: "07:45" now {"way": "TIMES", "at": ["07:45"]}
+    GONE /pause/openFor: 5
+    GOT muhasabah:///?lab=snap
+    SNAP 13 pieces 0 waiting
+    DONE snap
+  snap online {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 3, 'GET /routine/goals': 1, 'GET /routine/calendar': 4, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== with the server 2 DIFFER
+    new /GET /routine/calendar/beside: null
+    CHANGED /reminders/habits/c22361d7dcb1e4f9497eb4dcf: "07:45" now {"way": "TIMES", "at": ["07:45"]}
+    GONE /pause/openFor: 5
+server: {'vault': True, 'deleted': False, 'records': 0, 'asked': 45}
+alarms 3
+    GOT muhasabah:///?lab=key
+    KEY {"standing":"open","apart":null,"codeMark":"unseen","code":false,"hasKey":true,"waiting":0,"failed":false}
+    DONE key
+    GOT muhasabah:///?lab=snap
+    SNAP 13 pieces 0 waiting
+    DONE snap
+  snap again {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 3, 'GET /routine/goals': 1, 'GET /routine/calendar': 4, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 22, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== closed and opened 2 DIFFER
+    new /GET /routine/calendar/beside: null
+    CHANGED /reminders/habits/c22361d7dcb1e4f9497eb4dcf: "07:45" now {"way": "TIMES", "at": ["07:45"]}
+    new /reminders/joined: true
+    GONE /pause/openFor: 5
+closed by itself: 0
