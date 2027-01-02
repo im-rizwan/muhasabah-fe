@@ -18,21 +18,23 @@ import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { useDaySummary } from '@/features/today/queries';
 import { useOfflineMutation } from '@/sync';
+import { space } from '@/theme';
 import { latestSpan } from '../credit';
 import { cleanName } from '../draft';
-import { byPart, ICON_OF } from '../logic';
+import { ICON_OF, planWords } from '../logic';
+import { byPlace } from '../order';
 import { moveSwitch, removeVersion, renameVersion, switchOn } from '../mutations';
 import { useCalendar } from '../queries';
 import { ROUTINE_HREF } from '../routes';
-import { inVersionWords, itemIn, nextOf, versionOn, whenOn, without } from '../versions';
+import { addsTo, homesOf, inVersionWords, itemIn, nextOf, whenOn } from '../versions';
 import { shortDay } from '../words';
-import { SwitchSheets, type Dates } from './SwitchSheets';
+import { firstDates, SwitchSheets, type Dates } from './SwitchSheets';
 import { useRoutineSheets } from './useRoutineSheets';
-import { NameSheet } from './VersionsGroup';
+import { NameField } from './VersionsGroup';
 
 const back = () => goBackOr(ROUTINE_HREF);
 
-/** /plan/version/<id>: one version of the routine: when it's on, and what is different in it. */
+/** /plan/version/<id>: one of the routines beside the main one: when it's on, and what is in it. */
 export function VersionScreen({ id }: { id: string }) {
   const resolve = useServerIds();
   const calendar = useCalendar();
@@ -70,41 +72,29 @@ function Version({ version }: { version: RoutineVersion }) {
 
   const row = sheets.calendar ? nextOf(sheets.calendar, version.id, day) : null;
   const begun = !!row && row.startDate <= day;
-  const other = versionOn(sheets.calendar, day);
-  /** Another was turned on over it. */
-  const covered = begun && !!other && other.version.id !== version.id;
-  /** What there is once it's off: another version that is on then, or the usual. */
-  const instead = row && begun && !covered ? without(sheets.calendar, row, day) : null;
-  const items = [...sheets.items].sort(byPart).filter((i) => !i.archivedAt);
-  const usual = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null);
-  const only = items.filter((i) => itemIn(version, i.id)?.only);
-  const different = usual.filter((i) => itemIn(version, i.id));
-  const same = usual.filter((i) => !itemIn(version, i.id));
-  const note = !begun && other && other.version.id !== version.id ? `${other.version.name} is on now. Only one of these is on at a time.` : 'Press one to give it another size or other days, or to leave it out.';
-  const rows = (list: RoutineItem[]) =>
-    list.map((i) =>
-      i.kind === 'PRAYERS' ? (
-        <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle="Always the same" />
-      ) : (
-        <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={inVersionWords(i, version)} chevron onPress={() => sheets.editIn(i, version)} />
-      )
-    );
+  const items = [...sheets.items].sort(byPlace).filter((i) => !i.archivedAt && itemIn(version, i.id));
+  const only = items.filter((i) => i.onlyIn);
+  // Of the main routine: what asks for more here, and what was less or left out while this one still took its place
+  const more = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null && addsTo(i, itemIn(version, i.id)!.plan));
+  const before = items.filter((i) => !i.onlyIn && !more.includes(i));
+  const words = (i: RoutineItem) => {
+    const others = homesOf(sheets.calendar, i).filter((v) => v.id !== version.id);
+    return [inVersionWords(i, version), others.length ? `Also in ${others.map((v) => v.name).join(', ')}` : null].filter(Boolean).join(' · ');
+  };
 
   function save(dates: Dates) {
-    if (row) {
-      moveM.mutate({ id: resolve(row.id), ...(begun ? null : { startDate: dates.startDate }), endDate: dates.endDate }, { toast: { message: `${version.name} is on until ${shortDay(dates.endDate, day)}`, offline: 'Its days are saved' } });
-      return;
-    }
-    const then = versionOn(sheets.calendar, shiftDay(dates.endDate, 1))?.version.name ?? 'Your everyday routine';
-    const message = dates.startDate === day ? `${version.name} is on. ${then} is back after ${shortDay(dates.endDate, day)}` : `${version.name} turns on ${shortDay(dates.startDate, day)}`;
-    switchM.mutate({ versionId: resolve(version.id), ...dates }, { toast: { message, offline: message } });
+    const until = dates.endDate === null ? `${version.name} is on until you turn it off` : `${version.name} is on until ${shortDay(dates.endDate, day)}`;
+    const message = dates.startDate > day ? `${version.name} starts on ${shortDay(dates.startDate, day)}` : until;
+    if (row) moveM.mutate({ id: resolve(row.id), ...(begun ? null : { startDate: dates.startDate }), endDate: dates.endDate }, { toast: { message, offline: 'Its days are saved' } });
+    else switchM.mutate({ versionId: resolve(version.id), ...dates }, { toast: { message, offline: message } });
   }
 
   /** Off from today, or never on when it hasn't begun. */
   function turnOff() {
     if (!row) return;
-    const message = covered ? `${version.name} is off` : !begun ? `${version.name} won’t turn on` : instead ? `${instead} is back` : 'Your everyday routine is back';
-    moveM.mutate({ id: resolve(row.id), endDate: shiftDay(begun ? day : row.startDate, -1) }, { toast: { message, offline: message } });
+    const id = resolve(row.id);
+    const message = begun ? `${version.name} is off. What’s in it is kept` : `${version.name} won’t turn on`;
+    moveM.mutate({ id, endDate: shiftDay(begun ? day : row.startDate, -1) }, { toast: { message, offline: message } });
   }
 
   function remove() {
@@ -116,32 +106,43 @@ function Version({ version }: { version: RoutineVersion }) {
 
   return (
     <>
-      <SettingsScreen backLabel="Plan" onBack={back} title={version.name} body="It takes over on its days, then your everyday routine is back. Change only what should be different.">
+      <SettingsScreen backLabel="Plan" onBack={back} title={version.name} body="It’s on beside your main routine, which stays as it is.">
         {row ? (
           <ListGroup title="When it’s on">
-            <ListRow icon="clock" title={whenOn(sheets.calendar!, row, day)} subtitle="Change its days" chevron onPress={() => flow.show('dates')} />
-            <ListRow icon="today" title={covered ? 'Turn it off' : !begun ? 'Don’t turn it on' : instead ? `Go back to ${instead} now` : 'Go back to my everyday routine now'} tone="action" onPress={turnOff} />
+            <ListRow icon="clock" title={whenOn(row, day)} subtitle={row.endDate === null ? 'Until you turn it off. Press to give it a last day' : 'Change its days'} chevron onPress={() => flow.show('dates')} />
+            <ListRow icon="today" title={begun ? 'Turn it off' : 'Don’t turn it on'} tone="action" onPress={turnOff} />
           </ListGroup>
         ) : (
-          <View>
-            <Button variant="primary" size="lg" block onPress={() => flow.show('dates')}>
+          <View style={{ gap: space[2] }}>
+            <Button variant="primary" size="lg" block onPress={() => save(firstDates(version.kind, day))}>
+              Turn it on
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={() => flow.show('dates')}>
               Choose its days
             </Button>
           </View>
         )}
 
-        {different.length ? <ListGroup title={`Different in ${version.name}`}>{rows(different)}</ListGroup> : null}
-
-        <ListGroup title={`Only in ${version.name}`}>
+        <ListGroup title={`In ${version.name}`} footer={only.length && row && begun ? 'On Today these stand under its name.' : undefined}>
           {[
-            ...rows(only),
-            <ListRow key="add" icon="plus" title="Add something" subtitle={only.length ? undefined : version.kind === 'RAMADAN' ? 'Tarawih, the fast, a khatm' : 'It’s asked only while this is on'} tone="action" onPress={() => sheets.add(version)} />,
+            ...only.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={words(i)} chevron onPress={() => sheets.editIn(i, version)} />),
+            <ListRow key="add" icon="plus" title="Add something" subtitle={only.length ? undefined : version.kind === 'RAMADAN' ? 'Tarawih, the fast, a khatm' : 'It’s asked while this routine is on'} tone="action" onPress={() => sheets.add(version)} />,
           ]}
         </ListGroup>
 
-        {same.length ? (
-          <ListGroup title="As usual" footer={note}>
-            {rows(same)}
+        {more.length ? (
+          <ListGroup title="More than in your main routine" footer="Each shows once on Today, at the larger size while this is on.">
+            {more.map((i) => (
+              <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={inVersionWords(i, version)} chevron onPress={() => sheets.editIn(i, version)} />
+            ))}
+          </ListGroup>
+        ) : null}
+
+        {before.length ? (
+          <ListGroup title="From before" footer="Your main routine is always on now, so nothing here makes it smaller. Press one to take it out.">
+            {before.map((i) => (
+              <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={`${itemIn(version, i.id)!.plan ? inVersionWords(i, version) : 'Was left out'} · Now ${planWords(i)}`} chevron onPress={() => sheets.editIn(i, version)} />
+            ))}
           </ListGroup>
         ) : null}
 
@@ -159,23 +160,20 @@ function Version({ version }: { version: RoutineVersion }) {
         </ListGroup>
       </SettingsScreen>
 
-      <SwitchSheets flow={flow} name={version.name} kind={version.kind} row={row} calendar={sheets.calendar} onSave={save} />
-      <NameSheet
+      <SwitchSheets flow={flow} name={version.name} kind={version.kind} row={row} onSave={save} />
+      <Sheet
         visible={flow.is('rename')}
         title="Change its name"
-        action="Save"
-        name={name}
-        onName={setName}
-        tried={tried}
-        onSave={() => {
-          const next = cleanName(name);
-          if (!next) return setTried(true);
-          flow.close();
-          if (next !== version.name) renameM.mutate({ id: resolve(version.id), name: next }, { toast: null });
-        }}
         onClose={flow.close}
         onClosed={flow.onClosed}
-      />
+        actions={
+          <Button variant="primary" size="lg" block onPress={() => flow.is('rename') && rename()}>
+            Save
+          </Button>
+        }
+      >
+        <NameField name={name} onName={setName} error={tried && !cleanName(name) ? 'Give it a name' : null} onDone={() => flow.is('rename') && rename()} />
+      </Sheet>
       <Sheet
         visible={flow.is('remove')}
         title={`Remove ${version.name}?`}
@@ -192,9 +190,16 @@ function Version({ version }: { version: RoutineVersion }) {
           </>
         }
       >
-        <SheetLead>{begun && !covered ? `${instead ?? 'Your everyday routine'} is back from today. The days it was on stay as they were.` : 'The days it was on stay as they were.'}</SheetLead>
+        <SheetLead>What is only in it goes with it. Your main routine stays, and so do the days it was on.</SheetLead>
       </Sheet>
       {sheets.sheets}
     </>
   );
+
+  function rename() {
+    const next = cleanName(name);
+    if (!next) return setTried(true);
+    flow.close();
+    if (next !== version.name) renameM.mutate({ id: resolve(version.id), name: next }, { toast: null });
+  }
 }

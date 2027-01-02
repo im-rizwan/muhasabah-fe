@@ -80,7 +80,7 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **It waits on this device alone,** locked beside the records (`Keep.beside`), and the server can't tell that somebody read (review 109).
 - **A verse opened and left moves no place; reading or moving on does, at once.** Somewhere far off becomes a place of its own after two seconds there. "Where you were before" has the last five.
 - **Pages are counted by verse, and only whole ones.** Halves of two readings make a page; nine tenths of one doesn't. A reading logged by hand says how many verses and not which, so it fills no pages, as before.
-- **The Quran habit on Today opens the place** once someone has read here, and until it is done for the day. For someone who reads from a mushaf, and for a day that is done, the row opens its count, as every habit does.
+- **The Quran has a place of its own on Today:** its button goes on from where they stopped, and under it stands what they set out to read. That row opens its count, as every habit does, for someone who reads from a mushaf too.
 - **"Log by hand" is quiet** (the picture has it beside "This week"), because reading here logs itself with one press. With nothing in the list it is a button.
 - **Bookmarks, notes and places count for nothing.** They are no log, no first day and nothing in Rhythm.
 - **The verse and the words of a search stand after the # of an address,** which a browser never sends, and the address bar leaves it out: neither the web host nor the browser's history holds what someone reads. A reload goes on from the place.
@@ -124,11 +124,63 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 
 - **Design:** the DayArc over the five prayers, in one card.
 - **App:** the whole day over everything else on Today, as pieces to slide along and to do from there (`DaySlide`, `day-slide.ts` for how it moves, `day-pieces.ts` for what is in it). The prayers' card starts with Fajr.
-- **By hand on the bar:** holding fills, marks several or moves; past the end is the day beside; two fingers step back to seven days and five weeks. Both end today rather than on a Sunday or a month's end, so they are never mostly empty. The rules are in the DaySlide README.
+- **By hand on the bar:** holding fills or moves one thing, and never several at once; an arrow at an end leads to the day beside, which comes in as the finger nears it; two fingers step back to seven days and five weeks. Both end today rather than on a Sunday or a month's end, so they are never mostly empty. The rules are in the DaySlide README.
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
-- **The round button is 44 to look at** and 48 to touch (28 December; it was 64, which the owner found too big beside the name).
+- **No round button beside the name** (30 December; the owner found it of no use). A pull, a tap on the piece or its name, and the lists below all log, and what the bar logs is said with an Undo.
+
+
+### Today below the bar (30 and 31 December, the owner's choice of three drawings)
+
+- **Before:** eight sections, almost three phone screens, and the Quran in four of them.
+- **App:** each thing stands in one part only. **Worship first:** the five prayers, and under them, behind a band called "Beyond the five", the worship someone added. Nobody takes what they chose for something asked of everyone, so the two never look alike. The heading is "Ibadah today" then, and "Salah today" with nothing added. Then the **Quran**, then **Routine, Tasks and Goals** in one place, then **Screen time**, then one row to log anything else.
+- **What is ibadah** goes by the kind of the habit, by a few words in a name they wrote themselves, and by the place of a list of their own (`routine/ibadah.ts`). Anyone can move a habit with "Show it with your ibadah" in its sheet.
+- **The tabs open on Tasks** while one is to be done today, else on Routine (`opensOn`), and stay where they are put for the day.
+- **Lists are short:** three under the prayers and the Quran, five under a tab, the rest one press away with what was done before they came (`fold.ts`). A tick never moves a row while they are on the page, and something just added is always seen.
+- **"Task" beside what the bar is on** writes one down from the top of the page.
+- **Screen time** shows how long the phone was used only where the phone tells (Android) and only once it was allowed. Before that it says what it can do and asks for nothing. An iPhone says that there is no time to show, and the website that this is in the phone app. No figure is weighed, and no word tells off. It can be taken off the page.
+- **Another day in the bar is another page** (`DayPage`). One rule: what stands there belongs to that day, and a tick or a log goes to it. So its name is at the top and in its headings, and what is only ever about now isn't there: where they stopped in the Quran, the goals, what is coming up, a new task and screen time. Today is back when they come back to the page, or open the app after a minute or more away.
+
+### A finger glides along every row of choices
+
+- **Design:** tabs, segments, days, ratings and chips are pressed.
+- **App:** they can also be slid along (`src/components/glide`): the thumb goes with the finger, each choice passed gives the lightest tick, and the one it is let go on is chosen with a clear one. Off the row nothing is chosen. A tap is felt too, and all of it on Android as on an iPhone (`haptics.pass`, `haptics.land`), as the phone's own setting for touch feedback has it.
+- **Where:** the tab bar, SegmentedControl, SectionTabs, DayStrip, Rating, and the rows of chips of which one is chosen (`GlideRow`), a list's icons among them.
+- **Where not:** choices under each other (RadioGroup: that way the page scrolls), choices of which several can be made (a finger that passes over them wouldn't know which to change), and steppers and switches.
+- **Nothing opens by accident:** a finger let go on Quick, or on a chip that opens something ("Another day", "Add a place"), leaves everything as it was. The pages of the bar and the periods of Rhythm are choices, so letting go on "Dates" opens its dates, as a press does.
+- **Section tabs wider than the screen** (large text) go on scrolling; a finger that begins on the current one glides.
+- **On an iPhone with iOS 26** the bar is Apple's own and slides by itself. The app adds the tick for each tab (`modules/tab-feel`) and the clear one as another opens. Apple's bar has no way to take a slide back: let go above it or past its end, the tab the glass was last on opens. Quick never does.
+- **The web** has no vibration that every browser gives, so it only slides; Settings says that the phone app also lets you feel it.
+- **Under reduced motion** the thumb steps from one choice to the next.
+- **Why:** the owner asked for it on 30 December, for the bar to feel as the day's bar does, and everything like it.
+
+### Quick stands apart in Apple's bar too
+
+- **Before:** on an iPhone with iOS 26 Quick was a fifth item among the four tabs, told apart by nothing.
+- **App:** it has a glass circle of its own at the end of the bar, filled with the accent, with the bolt and its name, as the round button beside the capsule (`QuickButton`). iOS gives such a circle to the item with the search role; its picture, name and what VoiceOver says are Quick's own.
+- **Its colour is in the picture** (`assets/tab-icons/quick-round-*`, one for each theme, made by `scripts/generate-tab-icons.mjs`): Apple's bar gives one item no colour of its own.
+- **Why:** the owner saw it on an iPhone on 31 December: it opens a sheet and is no page, and nobody could tell.
+
+### The routine is put in order by dragging, once for every day
+
+- **Design:** a plain list of what the person does every day; the order couldn't be changed.
+- **App:** the list on Plan › Routine is the day from top to bottom. The five prayers are thin lines in it that stand still, and every habit has a grip to drag it by (`DragList`; the rules of the order are in `features/routine/order.ts`). Today, its bar, a past day and the reminders' list follow it.
+- **What a drag says:** after which prayer it stands, and behind what. A thing for any time stays one. A morning, daytime or evening thing that is put in another part of the day becomes one of that part, which is said, with an Undo. Until something is dragged nobody's day changes: habits stand where their part of the day has them, as before.
+- **Moving a piece on Today's bar is still for that day**, and its notice offers "Every day". Tasks and things of the person's own lists have only the day.
+- **The grip takes the finger as it comes down**, not after a few points or a rest: on an iPhone the page takes a slow or slanted finger first. A finger that rests on the row lifts it too, on phones. Near an end of the page the page goes on.
+- **Without dragging:** "Its place in your day" in a habit's sheet, "Move up" and "Move down" among a row's actions in VoiceOver and TalkBack, and the arrow keys on the grip in a browser.
+- **Why:** the owner moved the same pieces on the bar every morning (30 December).
+
+### One main routine, and others beside it (1 January, the owner's rule)
+
+**What it was:** one "for a while" routine at a time. It stood in place of the main one, could make it smaller or leave things out, and turning a second one on put the first away.
+
+- **The main routine is always on.** Nothing makes it smaller, leaves something out or takes its place. Ramadan, Travel and A hard week have no power of their own: where someone has one it is an ordinary other routine.
+- **As many others as they like, each with a last day or none.** A new one is on from today, until it's turned off.
+- **A habit in two of them is there once and counts once,** at the size of whichever asks for everything the other does. Where neither does (other days, another unit), the main routine's holds.
+- **On Today each stands under its own name, below what the main one has:** its worship with the prayers, the rest in the Routine tab. The name folds it. When the day is full the later ones start as one line each.
+- **Coming from the older way:** the day of the update is the first under this rule. Days before it are counted as they were. Someone whose main routine had been replaced is told, once, that it's back.
 
 ### What Today has to say is one low line, and closes
 

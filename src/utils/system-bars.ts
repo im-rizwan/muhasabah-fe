@@ -14,8 +14,8 @@ export function setSystemBarsDark(dark: boolean): void {
 }
 
 /**
- * A swipe that begins on this view is the view's own, also at the very edge of
- * the screen, where Android's back swipe would take it and close the app.
+ * A swipe that begins on this view, or in the page's margin beside it, is the
+ * view's own, also at the very edge of the screen, where Android's back swipe would take it and close the app.
  * Android allows it for a strip up to 200 high. iPhones have no such swipe on
  * a page that has nothing behind it.
  */

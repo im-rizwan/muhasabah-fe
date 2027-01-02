@@ -121,6 +121,7 @@ export const responses = {
   'PUT /routine/items/{id}': data(s.routineItem),
   'DELETE /routine/items/{id}': empty,
   'PUT /routine/items/{id}/plan': data(s.routineItem),
+  'PUT /routine/items/{id}/routines': data(s.routineItem),
   'POST /routine/items/{id}/pause': data(s.routineItem),
   'POST /routine/items/{id}/resume': data(s.routineItem),
   'POST /routine/items/{id}/archive': data(s.routineItem),
@@ -157,6 +158,10 @@ export const responses = {
   'POST /own/entries': data(s.ownEntry),
   'PUT /own/entries/{id}': data(s.ownEntry),
   'DELETE /own/entries/{id}': empty,
+
+  // Reminders
+  'GET /reminders': data(s.sharedReminders),
+  'PUT /reminders': data(s.sharedReminders),
 
   // Tracking
   ...trackingList('/tracking/prayers/daily', s.dailyPrayerLog),

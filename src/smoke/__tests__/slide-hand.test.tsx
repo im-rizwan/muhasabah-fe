@@ -5,8 +5,8 @@ import { openApp, press, settle, tearDown, useSmokeClock } from '../__testutils_
 import { phone } from '../__testutils__/phone';
 
 /**
- * What a hand does on the day's bar on Today (pull up to fill, sweep over
- * several, take one out and move it), on the real screens with the counting
+ * What a hand does on the day's bar on Today (pull up to fill, take
+ * one out and move it), on the real screens with the counting
  * that is on the phone behind them: what is logged, and that one Undo takes
  * all of it back.
  */
@@ -32,7 +32,7 @@ async function today() {
     const { routine } = await p.send<{ routine: { itemId: string; amount: number }[] }>('GET', '/tracking/summary', undefined, { date: DAY });
     return Object.fromEntries(Object.entries(ids).flatMap(([name, id]) => routine.filter((r) => r.itemId === id && r.amount > 0).map((r) => [name, r.amount])));
   };
-  const prayers = async () => (await p.send<{ items: unknown[] }>('GET', '/tracking/prayers/daily', undefined, { date: DAY })).items.length;
+  const prayers = async () => (await p.send<{ items: { prayerName: string; prayerStatus?: { name: string } }[] }>('GET', '/tracking/prayers/daily', undefined, { date: DAY })).items.map((i) => `${i.prayerName} ${({ PRAYED_ON_TIME: 'prayed', PRAYED_LATE: 'later', MISSED: 'missed' } as Record<string, string>)[i.prayerStatus?.name ?? ''] ?? i.prayerStatus?.name}`).sort();
   return { logged, prayers };
 }
 const manager = { activate: jest.fn(), fail: jest.fn(), end: jest.fn() };
@@ -86,20 +86,22 @@ it('held and pulled up, a piece fills to the amount that is shown, and Undo take
   expect(await p.logged()).toEqual({});
 });
 
-it('held and swept, several are done, no prayer is ever logged, and one Undo takes them all back', async () => {
+const choose = async (name: RegExp | string) => {
+  await press(await screen.findByRole('button', { name }));
+  await settle(500);
+};
+
+it('held and taken along the whole day, nothing is logged, asked or offered to be taken back', async () => {
   const p = await today();
-  const where = await places();
-  const from = Math.min(where.Walk!, where.Read!, where.Rest!);
-  await hold([from, 54], ...line([from, 54], [WIDTH - 2, 54], 40));
-  expect(screen.getByText('3 at once')).toBeTruthy();
-  await up(WIDTH - 2);
-  await settle(300);
-  expect(await p.logged()).toEqual({ Walk: 1, Read: 5, Rest: 1 });
-  expect(await p.prayers()).toBe(0);
-  expect(screen.getByText('3 things are done')).toBeTruthy();
-  await press(screen.getByRole('button', { name: 'Undo' }));
-  await settle(300);
+  await hold([20, 54], ...line([20, 54], [WIDTH - 4, 54], 40));
+  await up(WIDTH - 4);
+  await settle(400);
   expect(await p.logged()).toEqual({});
+  expect(await p.prayers()).toEqual([]);
+  expect(screen.queryByText(/^How did you pray/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  await press(screen.getByRole('button', { name: 'More ways to use the bar' }));
+  expect(screen.queryByText(/several/i)).toBeNull();
 });
 
 it('held and taken down, a thing is put after another prayer for today, logs nothing, and Undo puts it back', async () => {
@@ -116,4 +118,19 @@ it('held and taken down, a thing is put after another prayer for today, logs not
   await press(screen.getByRole('button', { name: 'Undo' }));
   await settle(300);
   expect((await places()).Walk!).toBeLessThan(after.Isha!);
+});
+
+it('pulled up, what is only done or not is said to be done with an Undo beside it; from its name it is two presses', async () => {
+  const p = await today();
+  const x = (await places()).Walk!;
+  await hold([x, 54], ...line([x, 54], [x, -60]));
+  await up(x, -60);
+  await settle(300);
+  expect(await p.logged()).toEqual({ Walk: 1 });
+  expect(screen.getByText('Walk is done')).toBeTruthy();
+  await choose('Undo');
+  expect(await p.logged()).toEqual({});
+  await choose('Options for Walk');
+  await choose('Mark it done');
+  expect(await p.logged()).toEqual({ Walk: 1 });
 });

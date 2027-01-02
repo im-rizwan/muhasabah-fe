@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { colors } from '@/theme/tokens.generated';
 
 /**
  * The Android release settings in app.json that docs/RELEASE_ANDROID.md
@@ -93,6 +92,6 @@ it('has the launcher icon, the adaptive icon with a themed layer, and the splash
     app.splash.dark.image,
   ];
   for (const file of files) expect(fs.existsSync(path.join(root, file))).toBe(true);
-  // design system, Logo: the app icon sits on a light ground in every theme
-  expect(android.adaptiveIcon.backgroundColor).toBe(colors.light.canvas);
+  // design system, Logo: the app icon sits on pure white in every theme
+  expect(android.adaptiveIcon.backgroundColor).toBe('#ffffff');
 });

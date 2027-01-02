@@ -56,7 +56,7 @@ export function spansOn(times: DayTimes, tomorrowFajr: number): Span[] {
 }
 
 /** When each prayer of a day is asked about. */
-function askingsOn(spans: readonly Span[], friday: boolean, quiet: ReminderSettings['quiet']): Asking[] {
+export function askingsOn(spans: readonly Span[], friday: boolean, quiet: ReminderSettings['quiet']): Asking[] {
   return spans.map(({ slot, start, end }): Asking => {
     if (slot === 'FAJR') {
       const at = end + AFTER_SUNRISE;

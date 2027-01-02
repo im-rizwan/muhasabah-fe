@@ -109,7 +109,7 @@ export function OwnCard({ list, own }: { list: OwnList; own: OwnSheets }) {
 }
 
 /** On its days a thing has a circle to press; at any other time it opens, ready to log. */
-function OwnRow({ row, own, divider, showList = false }: { row: DueRow; own: OwnSheets; divider: boolean; showList?: boolean }) {
+export function OwnRow({ row, own, divider, showList = false }: { row: DueRow; own: OwnSheets; divider: boolean; showList?: boolean }) {
   const styles = useStyles();
   const { list, item, logged } = row;
   const words = [showList ? list.name : null, itemWords(item, own.day, logged, today())].filter(Boolean).join(' · ');

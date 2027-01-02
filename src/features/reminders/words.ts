@@ -1,5 +1,6 @@
 import type { DayItem } from '@/features/routine/logic';
-import { progressWords } from '@/features/routine/logic';
+import { amountWords, progressWords } from '@/features/routine/logic';
+import { isToAvoid } from './fit';
 
 /**
  * Every word a reminder says, in one place, so it can be read as a whole.
@@ -38,6 +39,10 @@ export const BUTTON = {
   allDone: 'All done',
   notToday: 'Not today',
   inAnHour: 'In an hour',
+  enough: 'Enough today',
+  notThisOne: 'Not this one',
+  notThisTime: 'Not this time',
+  keptTo: 'I kept to it',
   allFive: 'All five',
   allOfThem: 'All of them',
   theRest: 'The rest too',
@@ -97,8 +102,14 @@ export function listed(names: readonly string[]): string {
   return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
 }
 
+/** Something they stay away from. */
+export const toAvoid = ({ item, credit }: DayItem): boolean => isToAvoid({ name: item.name, unit: credit.span.unit, target: credit.target });
+export const askKept = (names: readonly string[]) => `${listed(names)}. Did you keep to ${names.length === 1 ? 'it' : 'them'} today?`;
+
 /** "Quran, 1 page. Is it done?" and, with some of it done, "Quran, 5 of 10 minutes. Is the rest done?" */
-export function askHabit({ item, credit }: DayItem): string {
+export function askHabit(habit: DayItem): string {
+  const { item, credit } = habit;
+  if (toAvoid(habit)) return askKept([item.name]);
   const size = progressWords(credit);
   const begun = credit.amount > 0;
   return `${item.name}${size ? `, ${size}` : ''}. ${begun ? 'Is the rest done?' : 'Is it done?'}`;
@@ -115,6 +126,23 @@ const sized = ({ credit }: DayItem, words: string) => {
 };
 /** During the day, for something from the routine. In turn. */
 export const NOW: readonly ((habit: DayItem) => string)[] = [(h) => sized(h, 'Is now a good time?'), (h) => sized(h, 'Is there a moment for it?'), (h) => sized(h, 'Could it fit in now?')];
+/**
+ * Through the day, for an amount: how far they are, and never how far behind.
+ * `nth` of `of`: the first is a beginning, and the last leaves it at that.
+ */
+export function askSome({ credit }: DayItem, nth: number, of: number): string {
+  if (!credit.amount) return `${amountWords(credit.span, credit.target)} today. ${nth === 0 ? 'A good time to begin?' : 'A good time for some of it?'}`;
+  return `${progressWords(credit)} so far. ${nth === of - 1 ? 'Some more before the day ends?' : 'A good time for some more?'}`;
+}
+/** At one of several times: its share, and how far they are. */
+export const askShare = ({ credit }: DayItem, share: number) => `Time for ${amountWords(credit.span, share)}.${credit.amount ? ` ${capital(progressWords(credit)!)} so far.` : ''}`;
+export const someLogged = ({ credit }: DayItem, n: number) => `${amountWords(credit.span, n)} logged`;
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`;
+
+/** The evening before a fast they chose. */
+export const fastTomorrow = (fajr: string | null) => `Tomorrow is a day you chose to fast.${fajr ? ` Fajr begins at ${fajr}.` : ''} A good evening to plan suhoor.`;
+export const WIND_DOWN = 'Time to wind down for the night.';
+
 export const askLaterToday = (habit: DayItem) => sized(habit, 'Did it fit in, or is later better?');
 /** Between two prayers. */
 export const room = (habit: DayItem, prayer: string, at: string) => sized(habit, `There’s room for it before ${prayer} at ${at}.`);
@@ -129,7 +157,8 @@ export const goodNight = (fajr: string | null) => (fajr ? `Tomorrow begins with 
 /** Someone chose many and has answered none for a while. */
 export const askHowMany = { title: APP_NAME, body: 'Is this still the right number of reminders?' } as const;
 
-export const stillOpen = (names: readonly string[]) => `Still open today: ${listed(names)}.`;
+/** `kept`: what they stay away from isn't open or done, so it is asked by itself. */
+export const stillOpen = (names: readonly string[], kept: readonly string[] = []) => [names.length ? `Still open today: ${listed(names)}.` : null, kept.length ? askKept(kept) : null].filter(Boolean).join(' ');
 export const FEW_OPEN = 'A few things are still open today.';
 
 /** Everything they chose is done. One a day, in turn. */

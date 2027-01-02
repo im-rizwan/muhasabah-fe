@@ -1,6 +1,8 @@
 import type { Goal, RoutineCalendar } from '@/api/routine';
 import { Person } from '@/ledger/__testutils__/person';
 import { all, D, join, page, sizes, sync, text, T } from '../__testutils__/two';
+/** The days from before they were on side by side: kept, and counted as they were. */
+Person.before = true;
 /** What a fourth independent look found: a version turned on in the middle of a day takes nothing from it, whatever it counts; a goal moved twice is moved once. Each was wrong once. */
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
 const goal = async (p: Person, id: string | string[], kind = 'REACH', target = 100, more = {}) => (await p.send<Goal>('POST', '/routine/goals', { kind, title: 'x', itemIds: [id].flat(), target, startDate: D('01'), ...more })).id;

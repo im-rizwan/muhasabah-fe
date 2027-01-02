@@ -16,8 +16,9 @@ final class Page: ShieldConfigurationDataSource {
   private func page(_ keys: [String], _ name: String?) -> ShieldConfiguration {
     // Apple's own page, should the plan not be readable: the app stays closed until Muhasabah is opened
     guard let rules = PauseShields.rules(), let own = keys.first else { return ShieldConfiguration() }
-    let key = keys.first(where: rules.isOver) ?? own
-    let shown = rules.page(for: key, name: name ?? "it")
+    // An app can stand here for itself or for its group: the one with a rule is the one whose buttons are answered
+    let key = keys.first(where: rules.isOver) ?? keys.first(where: rules.plan.apps.contains) ?? own
+    let shown = rules.page(for: key, name: name)
     let color = { (role: String) in UIColor { traits in UIColor(hex: rules.plan.colors[traits.userInterfaceStyle == .dark ? "dark" : "light"]?[role]) } }
     let label = { (text: String, role: String) in ShieldConfiguration.Label(text: text, color: color(role)) }
     let icon = UIImage(named: "PauseMark")

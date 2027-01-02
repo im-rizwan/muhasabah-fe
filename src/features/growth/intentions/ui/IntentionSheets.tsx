@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { View, type TextInput } from 'react-native';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
@@ -161,16 +162,16 @@ export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, on
       />
       <View style={styles.field}>
         <SectionTitle note={taskDayValue(draft.date)}>When</SectionTitle>
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
+        <GlideRow label="When" style={styles.chips}>
           {days.map((d) => (
             <Chip key={d.day} selected={draft.date === d.day} onChange={() => onDraft({ ...draft, date: d.day })}>
               {d.label}
             </Chip>
           ))}
-          <Chip icon="today" selected={!days.some((d) => d.day === draft.date)} onChange={onChooseDay}>
+          <Chip icon="today" opens selected={!days.some((d) => d.day === draft.date)} onChange={onChooseDay}>
             Another day
           </Chip>
-        </View>
+        </GlideRow>
       </View>
       {more ? (
         <>
@@ -323,10 +324,11 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
       </View>
       <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel="For how long">
         <SectionTitle>For how long</SectionTitle>
-        <View style={styles.chips}>
+        <GlideRow style={styles.chips}>
           {SPAN_OPTIONS.map((o) => (
             <Chip
               key={o.value}
+              opens={o.value === 'dates'}
               selected={draft.span === o.value}
               onChange={() => {
                 if (o.value === 'dates') onPickDates();
@@ -336,7 +338,7 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
               {o.label}
             </Chip>
           ))}
-        </View>
+        </GlideRow>
       </View>
       <Text variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
         {rangeCaption(range)}

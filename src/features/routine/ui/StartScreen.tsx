@@ -3,6 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
@@ -197,13 +198,13 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
         ) : null}
         <View style={styles.section}>
           <SectionTitle>Try it for</SectionTitle>
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
+          <GlideRow label="Try it for" style={styles.chips}>
             {PERIODS.map((p) => (
               <Chip key={p.value} selected={period === p.value} onChange={() => setPeriod(p.value)}>
                 {p.label}
               </Chip>
             ))}
-          </View>
+          </GlideRow>
           <Text variant="caption" color="inkMuted">
             {period === 'none' ? 'It stays as it is until you change it.' : 'At the end you see how it went, and choose what comes next.'}
           </Text>

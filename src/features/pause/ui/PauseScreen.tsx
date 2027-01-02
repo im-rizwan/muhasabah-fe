@@ -14,8 +14,8 @@ import { goBackOr, PAUSE_APPS_HREF, PAUSE_QUESTION_HREF, SETTINGS_HREF } from '@
 import { parseDay } from '@/features/today/date';
 import { makeStyles } from '@/theme';
 import { native, type UseDay } from '../../../../modules/pause';
-import { shortcut, UsualDay } from '../../../../modules/pause/iphone';
-import { canPause, useIcons, usePhone, type PhoneKnows } from '../phone';
+import { apple } from '../../../../modules/pause/iphone';
+import { useCanPause, useIcons, usePhone, type PhoneKnows } from '../phone';
 import { troubleOf, type Trouble } from '../health';
 import { longTime, ruleOf, type Rule } from '../rules';
 import { usePauseSettings } from '../settings';
@@ -23,8 +23,8 @@ import { minutesWords, totalOf, usageOn, usualDay } from '../usage';
 import { APP_NAME, FEATURE } from '../words';
 import { useAppSheet } from './AppSheet';
 import { IphoneBody } from './IphoneBody';
+import { OlderBody } from './Older';
 import { AppRow, NotHere, SwitchRow } from './parts';
-import { ShortcutBody } from './ShortcutBody';
 import { WorkingSheet } from './WorkingSheet';
 
 /** The rest are on the page of all apps. */
@@ -34,16 +34,18 @@ const SHOWN = 5;
 export function PauseScreen() {
   const { knows } = usePhone();
   const first = !!native && !!knows && !knows.status.use;
+  // Asked once: "Turn it off" on the page of the older way says something after it
+  const [has] = useState(useCanPause());
   return (
     <SettingsScreen
       backLabel="Back"
       onBack={() => goBackOr(SETTINGS_HREF)}
       title={FEATURE}
       body={
-        first ? 'See how much time you spend on your phone, and get help with the apps that take too much of it.' : shortcut ? `Do you open some apps without thinking? ${APP_NAME} can ask you first, each time you open one.` : undefined
+        first || apple ? 'See how much time you spend on your phone, and get help with the apps that take too much of it.' : undefined
       }
     >
-      {canPause ? <PauseBody /> : <NotHere />}
+      {has ? <PauseBody /> : <NotHere />}
     </SettingsScreen>
   );
 }
@@ -51,8 +53,8 @@ export function PauseScreen() {
 /** Everything of it but the page around it. `alone`: in an app that has no Today beside it. */
 export function PauseBody({ alone = false }: { alone?: boolean }) {
   const { knows, refresh } = usePhone();
-  if (UsualDay) return <IphoneBody />;
-  if (shortcut) return <ShortcutBody />;
+  if (apple) return <IphoneBody />;
+  if (!native) return <OlderBody />;
   if (!knows) return null;
   return knows.status.use ? <Ready alone={alone} knows={knows} refresh={refresh} /> : <AskForUse />;
 }
@@ -189,7 +191,7 @@ function Ready({ alone, knows: { status, days, apps, settled }, refresh }: { alo
       <ListGroup>
         {[
           <ListRow key="question" title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />,
-          alone ? null : <SwitchRow key="line" label="Show my phone time on Today" description="One line in the evening" checked={settings.line} onChange={(line) => change({ line })} />,
+          alone ? null : <SwitchRow key="line" label="Show it on Today" description="How long so far, and what you chose" checked={settings.line} onChange={(line) => change({ line })} />,
         ]}
       </ListGroup>
 

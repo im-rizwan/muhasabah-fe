@@ -26,5 +26,6 @@ import '@/features/lists/mutations';
 import '@/features/settings/mutations';
 import '@/features/routine/mutations';
 import '@/features/own/mutations';
+import '@/features/reminders/mutations';
 
 export {};

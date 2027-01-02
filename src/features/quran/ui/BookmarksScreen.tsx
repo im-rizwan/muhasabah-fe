@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
@@ -93,13 +94,13 @@ export function BookmarksScreen() {
           initialNumToRender={6}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom }, column.container]}
           ListHeaderComponent={
-            <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Show">
+            <GlideRow label="Show" style={styles.chips}>
               {WHICH.map((w) => (
                 <Chip key={w.value} selected={which === w.value} onChange={() => setWhich(w.value)}>
                   {w.label}
                 </Chip>
               ))}
-            </View>
+            </GlideRow>
           }
           renderItem={({ item }) => <VerseCard item={item} quran={quran} onPress={() => go(item)} />}
           ListEmptyComponent={

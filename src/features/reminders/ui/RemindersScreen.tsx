@@ -3,27 +3,33 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
-import { ListGroup } from '@/components/ui/ListGroup';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
 import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { Text } from '@/components/ui/Text';
 import { EDIT_PROFILE_HREF, goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
 import { useOwnLists } from '@/features/own/queries';
 import { displayTime } from '@/features/prayer-times/time';
-import { byPart, isPaused } from '@/features/routine/logic';
+import type { RoutineItem } from '@/api/routine';
+import { latestSpan } from '@/features/routine/credit';
+import { isPaused } from '@/features/routine/logic';
+import { byPlace } from '@/features/routine/order';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
-import { habitTimes } from '../habits';
+import { suggest, type Habit } from '../fit';
+import { habitReminders } from '../habits';
 import { levelOf } from '../levels';
 import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
 import { ownTimes, thingsToRemind } from '../own';
 import { useReminderSettings } from '../settings';
+import { mineEverywhere, namesOf, otherPhones, setHabitReminder, stayApart, theirsHere } from '../shared';
+import { useShared } from '../useShared';
 import { listed } from '../words';
+import { HabitReminderSheet, reminderWords } from './HabitReminderPicker';
 import { useElsewhere } from './useElsewhereNote';
 import { KindSwitches } from './KindSwitches';
 import { LevelPicker } from './LevelPicker';
@@ -31,8 +37,6 @@ import { DETAILS_OPTIONS, LOCK_SCREEN_OPTIONS } from './options';
 import { SwitchRow } from './SwitchRow';
 import { useTurnOn } from './useTurnOn';
 
-/** Where a habit's own time starts from, when it is given one. */
-const FIRST_TIME = '18:00';
 const PAUSE_DAYS = 7;
 
 /** Settings › Reminders: which come, when, and what they say. Everything takes effect at once. */
@@ -48,44 +52,50 @@ export function RemindersScreen() {
   const city = useAuthStore((s) => s.user?.city);
   const day = today();
   const [adjusting, setAdjusting] = useState(false);
+  const userId = useReminderSettings((s) => s.userId);
+  const shared = useShared();
+  /** The habit whose reminder is open; it stays while its sheet closes. */
+  const [opened, setOpened] = useState<{ item: RoutineItem; visible: boolean } | null>(null);
 
   const frame = (children: ReactNode) => (
     <SettingsScreen
       backLabel="Settings"
       onBack={() => goBackOr(SETTINGS_HREF)}
       title="Reminders"
-      body={canRemind ? 'From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app.' : undefined}
+      body={canRemind ? 'From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app.' : 'What you choose here is on your phone too.'}
     >
       {children}
     </SettingsScreen>
   );
 
-  if (!canRemind) {
-    return frame(
-      <PhoneOnly icon="bell" title="Reminders come from the phone app">
-        A website can’t remind you by itself. Turn them on in Muhasabah on your phone, under Settings.
-      </PhoneOnly>
-    );
-  }
-
+  // A website shows what the phones go by, once there is something
+  const shown = canRemind ? settings.on : !!shared?.how;
   const trouble = settings.on ? troubleOf(status) : null;
-  const paused = settings.on && settings.pausedUntil !== null && settings.pausedUntil > day;
-  const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPart);
+  const paused = shown && settings.pausedUntil !== null && settings.pausedUntil > day;
+  const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPlace);
 
-  const times = habitTimes(settings.habits);
+  const reminders = habitReminders(settings.habits);
+  const others = otherPhones(shared);
   const ownAt = ownTimes(settings.own);
   const things = thingsToRemind(lists).filter((t) => ownAt[t.id]);
 
-  function setHabit(id: string, at: string | null) {
-    const { [id]: _was, ...rest } = times;
-    change({ habits: at ? { ...rest, [id]: at } : rest });
-  }
-
   return frame(
     <>
-      <ListGroup>
-        <SwitchRow label="Reminders" checked={settings.on} disabled={asking} onChange={(on) => (on ? void turnOn() : change({ on: false, pausedUntil: null }))} />
-      </ListGroup>
+      {canRemind ? (
+        <ListGroup>
+          <SwitchRow
+            label={others.length ? 'Reminders on this phone' : 'Reminders'}
+            description={others.length ? `They also come on ${namesOf(others)}` : undefined}
+            checked={settings.on}
+            disabled={asking}
+            onChange={(on) => (on ? void turnOn() : change({ on: false }))}
+          />
+        </ListGroup>
+      ) : (
+        <PhoneOnly icon="bell" title="Reminders come from the phone app">
+          {`A website can’t remind you by itself. ${others.length ? `They come on ${namesOf(others)}, the way you set them here or there.` : 'Turn them on in Muhasabah on your phone, under Settings.'}`}
+        </PhoneOnly>
+      )}
 
       {trouble === 'blocked' ? (
         <Notice icon="bell" title="Your phone isn’t showing them" actionLabel="Open phone settings" onAction={openPhoneSettings}>
@@ -107,7 +117,7 @@ export function RemindersScreen() {
         </Notice>
       ) : null}
 
-      {!settings.on ? null : (
+      {!shown ? null : (
         <>
           {paused ? (
             <Notice icon="moon" title={`Paused until ${longDay(settings.pausedUntil!)}`} actionLabel="Turn back on" onAction={() => change({ pausedUntil: null })}>
@@ -139,22 +149,14 @@ export function RemindersScreen() {
           )}
 
           {habits.length ? (
-            <View style={styles.section}>
-              <SectionTitle>Habits at their own time</SectionTitle>
-              <Text variant="caption" color="inkMuted" style={styles.words}>
-                {`The others ${settings.inDay === 'off' ? 'are gathered in the evening' : 'come when there’s room in the day'}. A time you choose here comes even in quiet hours.`}
-              </Text>
-              <ListGroup>
-                {habits.map((habit) => {
-                  const at = times[habit.id];
-                  return (
-                    <SwitchRow key={habit.id} label={habit.name} checked={!!at} onChange={(on) => setHabit(habit.id, on ? FIRST_TIME : null)}>
-                      {at ? <TimeField label={`${habit.name}, at`} value={at} onChange={(next) => setHabit(habit.id, next)} /> : null}
-                    </SwitchRow>
-                  );
-                })}
-              </ListGroup>
-            </View>
+            <ListGroup title="Your habits" footer="Each in the way that suits it. A time you choose comes even in quiet hours.">
+              {habits.map((item) => {
+                const habit = habitOf(item);
+                const own = reminders[item.id] ?? null;
+                const better = own === null && suggest(habit, settings.quiet)?.way === 'SPREAD';
+                return <ListRow key={item.id} title={item.name} subtitle={`${reminderWords(own, habit, settings)}${better ? '. Through the day may suit it better' : ''}`} onPress={() => setOpened({ item, visible: true })} />;
+              })}
+            </ListGroup>
           ) : null}
 
           {things.length ? (
@@ -191,6 +193,18 @@ export function RemindersScreen() {
             <RadioGroup label="What a reminder says" value={settings.discreet ? 'discreet' : 'full'} onChange={(v) => change({ discreet: v === 'discreet' })} options={LOCK_SCREEN_OPTIONS} />
           </View>
 
+          {canRemind && shared?.how && userId && (others.length || settings.apart) ? (
+            <ListGroup title="Your phones" footer="If you answer on one phone, the other only knows once you open Muhasabah there. Until then it may still ask.">
+              <SwitchRow
+                label="The same on all my phones"
+                description={settings.apart ? 'Turn this on and this phone takes over how the others remind you' : 'A change on one is there on the others too'}
+                checked={!settings.apart}
+                onChange={(same) => (same ? theirsHere(userId, shared) : stayApart(userId))}
+              />
+              {settings.apart ? <ListRow title="Use this phone’s on all of them" tone="action" chevron={false} onPress={() => mineEverywhere(userId)} /> : null}
+            </ListGroup>
+          ) : null}
+
           {paused ? null : (
             <Button size="lg" block onPress={() => change({ pausedUntil: shiftDay(day, PAUSE_DAYS) })}>
               Pause all for a week
@@ -198,8 +212,25 @@ export function RemindersScreen() {
           )}
         </>
       )}
+
+      <HabitReminderSheet
+        key={opened?.item.id ?? 'none'}
+        visible={!!opened?.visible}
+        habit={opened ? habitOf(opened.item) : null}
+        value={opened ? (reminders[opened.item.id] ?? null) : null}
+        onSave={(next) => {
+          if (userId && opened) setHabitReminder(userId, opened.item.id, next);
+          setOpened(opened && { ...opened, visible: false });
+        }}
+        onClose={() => setOpened(opened && { ...opened, visible: false })}
+      />
     </>
   );
+}
+
+function habitOf(item: RoutineItem): Habit {
+  const { unit, target, word } = latestSpan(item);
+  return { kind: item.kind, name: item.name, part: item.part, unit, target: unit === 'STEPS' ? 1 : target, ...(word ? { word } : null) };
 }
 
 const useStyles = makeStyles((t) => ({

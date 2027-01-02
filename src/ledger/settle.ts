@@ -18,6 +18,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   for (const day of touched) onePlaceEach(ledger, day);
   onePrayerHabit(ledger);
   oneOfEachKind(ledger);
+  staysInAnother(ledger);
   keepWhatIsUsed(ledger);
 }
 
@@ -133,6 +134,15 @@ function inTime(was: VersionItem, is: VersionItem): VersionItem {
   const before = [...(was.before ?? []).filter((x) => x.until < until), { until, ...(said === undefined ? null : { plan: said }) }, ...(is.before ?? []).filter((x) => x.until > until)];
   const from = [was.from, is.from].filter((d) => d !== undefined).sort()[0];
   return { ...is, before, ...(from ? { from } : null) };
+}
+
+/**
+ * An app from before they were on side by side removes a routine and puts away
+ * all that was only in it, also what is in another one too. That stays there.
+ */
+function staysInAnother(ledger: Ledger): void {
+  const there = new Set(ledger.versions.values().flatMap((v) => v.items.filter((i) => i.only && i.plan && i.dropped === undefined).map((i) => i.id)));
+  for (const h of ledger.habits.values()) if (h.archived !== undefined && there.has(h.id)) ledger.habits.set(h.id, { ...without(h, 'archived'), changed: h.changed + 1 });
 }
 
 /** Deleted on one device while another was logging with it: it becomes one that was put away, with its name. */

@@ -286,12 +286,78 @@ describe('on the phone that has the key', () => {
   };
   async function scanning(near = true) {
     const { server, phone } = await world();
-    server.newcomer = { device: 'Chrome on Windows', near };
+    server.newcomer = { device: 'Chrome on Windows', near, beside: false };
     server.password = 'Correct-horse-9';
     on(phone, 'signedIn');
     await renderScreen(<AddDeviceScreen />);
     return { server, phone, arrival: await arrives(server) };
   }
+
+  /** They lost everything but the password, and began again on this phone today. */
+  async function again({ beside = true } = {}) {
+    const { server } = await world();
+    server.newcomer = { device: 'iPhone or iPad', near: true, beside };
+    const phone = await new Device(server).open();
+    await phone.keep.startAgain();
+    on(phone, 'signedIn');
+    await renderScreen(<AddDeviceScreen />);
+    return { server, phone };
+  }
+
+  it('someone who started again lets another device in the same day, with a code they never looked at', async () => {
+    const { server, phone } = await again();
+    await phone.add('my new');
+    await phone.keep.send();
+    expect(phone.state).toMatchObject({ hasKey: true, apart: { own: true } });
+    const arrival = await arrives(server);
+    await press('Scan the code');
+    // Without a connection for a moment it says so, and the same code can be scanned once more
+    server.lose = 'before';
+    await scan(arrival.text);
+    expect((await arrival.look()).is).toBe('waiting');
+    expect(screen.queryByText('Let it in')).toBeNull();
+    await press('Scan the code');
+    await scan(arrival.text);
+    await press('Let it in');
+    await find(/is coming in/);
+    const step = await arrival.look();
+    if (step.is !== 'ready') throw new Error(step.is);
+    const second = await new Device(server).open();
+    expect(second.standing).toBe('locked');
+    expect(await second.keep.unlockScanned(step.left)).toBe(true);
+    await second.keep.send();
+    expect(await second.has()).toEqual(['new']);
+    expect(second.state.apart).toMatchObject({ own: true });
+  });
+  it('a device with an earlier version isn’t let in to nothing: it says to update there, and from when it would work', async () => {
+    const { server, phone } = await again({ beside: false });
+    const arrival = await arrives(server);
+    await press('Scan the code');
+    await scan(arrival.text);
+    await find('Update Muhasabah there first');
+    expect(screen.getByText(/iPhone or iPad has an earlier version/)).toBeTruthy();
+    expect(screen.getByText(/on 6 January/)).toBeTruthy();
+    expect(screen.queryByText('Let it in')).toBeNull();
+    expect((await arrival.look()).is).toBe('over');
+    // Once the earlier entries are gone it is a vault like any other
+    server.erase();
+    await phone.keep.come();
+    const next = await arrives(server);
+    await press('Scan again');
+    await scan(next.text);
+    await find('Let it in');
+  });
+
+  it('while there is no new code yet it says why, and doesn’t open the camera', async () => {
+    const { server } = await world();
+    server.mostBeside = null;
+    const other = await new Device(server).open();
+    await other.keep.startAgain();
+    on(other, 'signedIn');
+    await renderScreen(<AddDeviceScreen />);
+    await find('You started again on this phone. It can let another device in as soon as it has your new code.');
+    await find('Your new code is on its way');
+  });
 
   it('warns before the camera opens, says who is asking, and wants the password before anything is given', async () => {
     const { arrival } = await scanning();

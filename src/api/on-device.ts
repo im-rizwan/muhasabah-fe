@@ -1,4 +1,4 @@
-import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, OwnKind, RoutineKind, RoutinePart, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
+import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, OwnKind, RoutineKind, RoutinePart, RoutineSpot, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
 
 /**
  * What the app asks of itself and the old spec doesn't know. Entries and
@@ -72,10 +72,14 @@ export interface OnDevice {
   'PUT /quran/notes/{verse}': { text: string; date: string };
 
   'GET /routine/items': undefined;
-  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string };
-  'PUT /routine/order': { ids: string[] };
-  'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart };
+  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string; ibadah?: boolean; spot?: RoutineSpot };
+  /** `spots`: where they stand in the day, by their id. With them it is the whole order, and of two devices the later one's holds. */
+  'PUT /routine/order': { ids: string[]; spots?: Record<string, RoutineSpot> };
+  /** `ibadah`: whether it stands with their ibadah on Today; null leaves that to the app again. */
+  'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart; ibadah?: boolean | null };
   'PUT /routine/items/{id}/plan': PlanBody & { from: string };
+  /** The routines beside the main one that it is in; none: it's in the main one. */
+  'PUT /routine/items/{id}/routines': { from: string; in: string[] };
   'POST /routine/items/{id}/pause': { from: string };
   'POST /routine/items/{id}/resume': { from: string };
   'POST /routine/items/{id}/archive': { from: string };
@@ -95,8 +99,9 @@ export interface OnDevice {
   'DELETE /routine/versions/{id}': { from: string };
   /** What a version says of one habit: nothing of its own, left out, or another size. */
   'PUT /routine/versions/{id}/items/{itemId}': { from: string; as: 'SAME' | 'OUT' } | ({ from: string; as: 'OWN' } & PlanBody);
-  'POST /routine/switches': { versionId: string; startDate: string; endDate: string };
-  'PUT /routine/switches/{id}': { startDate?: string; endDate: string };
+  /** No last day: it's on until it's turned off. */
+  'POST /routine/switches': { versionId: string; startDate: string; endDate: string | null };
+  'PUT /routine/switches/{id}': { startDate?: string; endDate: string | null };
   'DELETE /routine/switches/{id}': undefined;
   'POST /routine/excused': { startDate: string };
   /** The last of them; before the first takes them all back. */
@@ -119,6 +124,18 @@ export interface OnDevice {
   'POST /own/entries': { itemId: string; date: string } & OwnValue;
   'PUT /own/entries/{id}': { date?: string } & { [K in keyof OwnValue]: OwnValue[K] | null };
   'DELETE /own/entries/{id}': undefined;
+
+  /** How the person wants to be reminded, and which of their phones do it. */
+  'GET /reminders': undefined;
+  /** Only what is named changes. `whole`: a habit that isn't named has no reminder of its own any more. `alone`: the other phones stop. */
+  'PUT /reminders': {
+    how?: Record<string, unknown>;
+    habits?: { id: string; reminder: Record<string, unknown> | null }[];
+    own?: { id: string; reminder: Record<string, unknown> | null }[];
+    whole?: boolean;
+    phone?: { id: string; name: string; on: boolean; seen: string };
+    alone?: boolean;
+  };
 }
 
 type OwnWhen = { days: number[]; every?: PlanBody['every']; month?: PlanBody['month'] };

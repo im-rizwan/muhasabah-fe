@@ -2,7 +2,7 @@ import type { AxiosAdapter } from 'axios';
 import type { User } from '@/api/types';
 import { creditOf } from '@/ledger/credit';
 import { BUILT_IN, surah, type ListName } from '@/ledger/catalogue';
-import { Ledger, MemoryShelf, type AreaKey, type EntryOf } from '@/ledger/ledger';
+import { Ledger, MemoryShelf, type EntryOf, type RowKey } from '@/ledger/ledger';
 import type { HabitRecord, OwnThing, PlanSize, RoutineSpan } from '@/ledger/record';
 import { localServer, type Answered, type Asked } from '@/ledger/server';
 import { delivered, localAdapter, askedOf } from '@/ledger/server/adapter';
@@ -121,7 +121,7 @@ export class World {
     return own ?? (BUILT_IN[list].find((r) => r.name === name) ?? BUILT_IN[list][0]!).id;
   }
   /** One entry, a minute after the one before it. */
-  private put<K extends AreaKey>(key: K, day: string, entry: Omit<EntryOf<K>, 'id' | 'at' | 'changed'>) {
+  private put<K extends RowKey>(key: K, day: string, entry: Omit<EntryOf<K>, 'id' | 'at' | 'changed'>) {
     if (day < this.joined) return;
     const at = midnight(day) + this.next * 1000;
     this.ledger.write(key, day, { id: this.id('en'), at, changed: at, ...Object.fromEntries(Object.entries(entry).filter(([, v]) => v !== null && v !== undefined)) } as EntryOf<K>);
@@ -189,6 +189,7 @@ export class World {
     const note = 'Slept through the first alarm but made it before sunrise. The house was quiet and I stayed on the mat for a while afterwards, which I would like to do more often. Asked for patience with the children, and for my father’s health.';
     this.put('prayers', t, { name: 'FAJR', status: 'PRAYED_ON_TIME', place: long ? this.item('prayer-locations', 'own/0') : this.item('prayer-locations', 'Home'), felt: 4, notes: long ? note : undefined });
     this.put('quran', t, { surah: 18, how: 'RECITATION', verses: 10, juz: 15 });
+    this.put('place', t, { surah: 18, verse: 10 });
     this.put('dhikr', t, { type: this.item('dhikr-types', 'Istighfar'), count: 100 });
     this.sleep(t, 22.5, 5.25, 4);
     this.task(t, long ? 'Ring the clinic about Abbu’s appointment, ask whether the results can be posted, and find out if the earlier slot on Thursday is still free' : 'Call my mother', 'NOT_STARTED', 'HIGH', made('in', 0));
@@ -350,7 +351,7 @@ export class World {
     goal({ kind: 'KEEP', title: 'Morning adhkar for two weeks', habit: morning.id, target: 11, start: addDays(today, -44), end: addDays(today, -31) });
   }
 
-  /** A week away that is over, and Ramadan, ready for when it comes. */
+  /** Two routines on beside the main one, a week away that is over, and Ramadan, ready for when it comes. */
   private versions({ quran, learn, gym }: Record<string, HabitRecord>, long: boolean) {
     const { today, ledger } = this;
     const at = midnight(addDays(today, -20));
@@ -367,7 +368,29 @@ export class World {
     ledger.versions.set(ramadan, { id: ramadan, at, changed: at, kind: 'RAMADAN', name: long ? 'Ramadan with the whole family staying' : 'Ramadan', items: [like(quran, { target: 20 }), like(learn, null), like(tarawih, {}, true)] });
     const travel = this.id('ve');
     ledger.versions.set(travel, { id: travel, at, changed: at, kind: 'TRAVEL', name: 'Travel', items: [like(quran, { target: 1 }), like(gym, null)] });
-    if (this.joined < addDays(today, -40)) ledger.calendar.set('me', { switches: [{ id: this.id('sw'), at, changed: at, version: travel, start: addDays(today, -11), end: addDays(today, -7) }], excused: [] });
+    const other = (name: string, habits: (Pick<HabitRecord, 'kind' | 'name' | 'part'> & Partial<PlanSize>)[], n: number) => {
+      const items = habits.map(({ kind, name: called, part, ...size }, i) => {
+        const habit: HabitRecord = { id: this.id('ha'), kind, name: called, refId: null, part, order: 91 + n * 10 + i, at, changed: at, spansAt: at, orderAt: at, spans: [{ ...once, ...size }] };
+        ledger.habits.set(habit.id, habit);
+        return like(habit, {}, true);
+      });
+      const id = this.id('ve');
+      ledger.versions.set(id, { id, at: at + n, changed: at, kind: 'OWN', name, items });
+      return id;
+    };
+    const skin = other(long ? 'Skin care, as the doctor wrote it down' : 'Skin care', [{ kind: 'CUSTOM', name: 'Sunscreen', part: 'MORNING' }, { kind: 'CUSTOM', name: 'Night cream', part: 'EVENING' }], 1);
+    const night = other('Tahajjud', [{ kind: 'OTHER_PRAYER', name: 'Tahajjud', part: 'EVENING', unit: 'RAKAHS', target: 2 }, { kind: 'DHIKR', name: 'Istighfar before Fajr', part: 'MORNING', unit: 'COUNT', target: 100 }], 2);
+    const begun = addDays(today, -6);
+    const year = addDays(begun, 365);
+    ledger.calendar.set('me', {
+      switches: [
+        ...(this.joined < addDays(today, -40) ? [{ id: this.id('sw'), at, changed: at, version: travel, start: addDays(today, -11), end: addDays(today, -7) }] : []),
+        { id: this.id('sw'), at: at + 1, changed: at, version: skin, start: begun, end: year, open: year },
+        { id: this.id('sw'), at: at + 2, changed: at, version: night, start: begun, end: addDays(today, 13) },
+      ],
+      excused: [],
+      beside: [{ id: begun, at, changed: at, from: begun }],
+    });
   }
 
   // ---- Signing in, which is only played ------------------------------------
