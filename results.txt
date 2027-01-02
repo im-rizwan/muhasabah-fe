@@ -1,0 +1,24 @@
+light: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+capsule-light: Today (23.0, 783.0, 68.0, 56.0), Rhythm (233.0, 783.0, 68.0, 56.0), Quick (316.0, 776.0, 70.0, 70.0) label Quick kind 9 value ; search there: false, search fields 0
+large-text: Today (25.0, 795.0, 76.0, 54.0), Rhythm (231.0, 795.0, 76.0, 54.0), Quick (319.0, 791.0, 62.0, 62.0) label Quick kind 9 value ; search there: false, search fields 0
+bar 1 of Apple’s, Today at (25.0, 795.0, 76.0, 54.0), Quick at (319.0, 791.0, 62.0, 62.0)
+PASS let go on Rhythm, Rhythm opens (Rhythm)
+PASS a tap opens Plan (Plan)
+PASS let go on Worship (Worship)
+let go high over the bar, it is on Today
+PASS glides on the bar, 0 wrong
+PASS Apple’s bar: let go on Quick 24 times, opened 0 ([] ["Today to Rhythm": 6, "Worship to Rhythm": 6, "Plan to Rhythm": 6, "Rhythm to Rhythm": 6])
+PASS a tap on Quick opens it (Quick | Quick | Right now | Log | Right now | Log | Rhythm | December 2026 | You logged something on 14 of 14 days. | Press a day to open it | Going well | One thing to try)
+Plan’s sections: on 3 after a glide to 3
+PASS Plan’s sections: 18 glides and 6 scrolls, 0 wrong
+Rhythm’s period: on 2 after a glide to 2
+PASS Rhythm’s period: 18 glides and 6 scrolls, 0 wrong
+choosing in the Quran: on 2 after a glide to 2
+PASS choosing in the Quran: 18 glides and 6 scrolls, 0 wrong
+capsule: Today (23.0, 783.0, 68.0, 56.0), Quick (316.0, 776.0, 70.0, 70.0) label Quick
+PASS capsule: let go on Rhythm (Rhythm)
+PASS capsule: let go high over it, nothing changes (Rhythm)
+PASS capsule: glides, 0 wrong
+PASS capsule: let go on Quick 12 times, opened 0 ([] ["Plan to Plan": 3, "Worship to Worship": 3, "Rhythm to Rhythm": 3, "Today to Today": 3])
+PASS capsule: a tap opens Quick (Quick | Quick | Right now | Log | Right now | Log | Rhythm | December 2026 | You logged something on 14 of 14 days. | Press a day to open it | Going well | One thing to try)
+PASS dark: let go on Plan (Plan)
