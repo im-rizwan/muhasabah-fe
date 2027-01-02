@@ -1,0 +1,18 @@
+rows ["Morning adhkar@169", "No phone before Fajr@235", "Quran@325", "Istighfar@416", "Learn@508", "Fast@574", "Gym@641"]
+PASS quick drag (No phone before Fajr let go at 508, stands at 508)
+PASS ordinary drag (Quran let go at 508, stands at 484)
+PASS slow drag (Istighfar let go at 484, stands at 508)
+PASS very slow drag (Learn let go at 337, stands at 327)
+PASS slanted drag (No phone before Fajr let go at 508, stands at 508)
+PASS slow and slanted drag (Learn let go at 508, stands at 508)
+PASS after a rest drag (Quran let go at 508, stands at 484)
+PASS from the edge of the grip drag (Istighfar let go at 484, stands at 508)
+PASS 16 drags of every kind, 0 wrong
+FAIL 8 scrolls that begin on a row move no row and open nothing ( ["Morning adhkar", "No phone before Fajr", "Fast", "Istighfar", "Quran", "Learn", "Gym"])
+PASS a tap on the grip does nothing
+PASS a tap on the row opens it
+PASS held on the row itself, it lifts too (No phone before Fajr to 409, stands at 408)
+FAIL near the foot the page goes on, with the row (["Morning adhkar", "No phone before Fajr", "Quran", "Istighfar", "Learn", "Fast", "Gym"] then [])
+FILM 1798881804
+routine ["Learn", "Fast", "Gym", "Istighfar", "Before I sleep", "Drink water"]
+FAIL Today has the same order (["Fast", "Before I sleep", "Istighfar"] / ["Fast", "Istighfar", "Before I sleep"])
