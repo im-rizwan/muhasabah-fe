@@ -1,0 +1,72 @@
+Attributes: Application, 0x102e7f200, pid: 58023, label: 'Test Muhasabah'
+Element subtree:
+ →Application, 0x102e7f200, pid: 58023, label: 'Test Muhasabah'
+    Window (Main), 0x102e7f340, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102e7f480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102e7f5c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x102e7f700, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x102e7f840, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x102e7f980, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x102e7fac0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x102e7fc00, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102e7fd40, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x102e7fe80, {{0.0, 0.0}, {402.0, 62.0}}, identifier: 'status-bar-scrim'
+                      Other, 0x11367c000, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x11367c140, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x11367c280, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x11367c3c0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11367c500, {{-121.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x11367c640, {{-121.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x11367c780, {{-121.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x11367c8c0, {{-121.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11367ca00, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11367cb40, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11367cc80, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x11367cdc0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x11367cf00, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x11367d040, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x11367d180, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x11367d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x11367d400, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x11367d540, {{0.0, 0.0}, {402.0, 874.0}}
+                                            Other, 0x11367d680, {{0.0, 0.0}, {402.0, 874.0}}
+                                              ScrollView, 0x11367d7c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                                Other, 0x11367d900, {{0.0, 0.0}, {402.0, 874.0}}
+                                                  Other, 0x11367da40, {{0.0, 0.0}, {402.0, 874.0}}
+                                                    Button, 0x11367db80, {{12.0, 70.0}, {66.7, 48.0}}, label: 'Back'
+                                                    StaticText, 0x11367dcc0, {{20.0, 142.0}, {362.0, 36.0}}, label: 'Screen time'
+                                                      StaticText, 0x11367de00, {{20.0, 142.0}, {362.0, 36.0}}, label: 'Screen time'
+                                                    StaticText, 0x11367df40, {{20.0, 186.0}, {362.0, 72.0}}, label: 'See how much time you spend on your phone, and get help with the apps that take too much of it.'
+                                                      StaticText, 0x11367e080, {{20.0, 186.0}, {362.0, 72.0}}, label: 'See how much time you spend on your phone, and get help with the apps that take too much of it.'
+                                                    Other, 0x11367e1c0, {{20.0, 282.0}, {362.0, 490.0}}
+                                                    StaticText, 0x11367e300, {{45.0, 307.0}, {312.0, 60.0}}, label: 'Your iPhone asks for your OK first'
+                                                      StaticText, 0x11367e440, {{45.0, 307.0}, {312.0, 60.0}}, label: 'Your iPhone asks for your OK first'
+                                                    StaticText, 0x11367e580, {{45.0, 383.0}, {312.0, 96.0}}, label: 'Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.'
+                                                      StaticText, 0x11367e6c0, {{45.0, 383.0}, {312.0, 96.0}}, label: 'Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.'
+                                                    StaticText, 0x11367e800, {{45.0, 495.0}, {312.0, 48.0}}, label: 'Tap “Continue” there, then use Face ID or your passcode.'
+                                                      StaticText, 0x11367e940, {{45.0, 495.0}, {312.0, 48.0}}, label: 'Tap “Continue” there, then use Face ID or your passcode.'
+                                                    StaticText, 0x11367ea80, {{45.0, 559.0}, {312.0, 120.0}}, label: 'Apple’s question says we may see your activity. For Muhasabah that isn’t so: Apple shows it to you here, and doesn’t tell us how long you use an app, or which ones you choose.'
+                                                      StaticText, 0x11367ebc0, {{45.0, 559.0}, {312.0, 120.0}}, label: 'Apple’s question says we may see your activity. For Muhasabah that isn’t so: Apple shows it to you here, and doesn’t tell us how long you use an app, or which ones you choose.'
+                                                    Button, 0x11367ed00, {{45.0, 695.0}, {312.0, 52.0}}, label: 'Go on'
+                                                Other, 0x11367ee40, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                  Other, 0x11367ef80, {{396.0, 65.0}, {3.0, 772.0}}
+                                                Other, 0x11367f0c0, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                  Other, 0x11367f200, {{3.0, 834.0}, {396.0, 3.0}}
+                                                Other, 0x11367f340, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                  Other, 0x11367f480, {{396.0, 65.0}, {3.0, 772.0}}
+                                                Other, 0x11367f5c0, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                  Other, 0x11367f700, {{3.0, 834.0}, {396.0, 3.0}}
+                                  Other, 0x11367f840, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11367f980, {{100.0, 0.0}, {1.0, 1.0}}
+                          Other, 0x11367fac0, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x11367fc00, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x11367fd40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11367fe80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x113680000, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x102e7f200, pid: 58023, label: 'Test Muhasabah'
+Query chain:
+ →Find: Application 'com.muhasabah.screentime'
+  Output: {
+    Application, 0x113680140, pid: 58023, label: 'Test Muhasabah'
+  }

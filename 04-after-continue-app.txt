@@ -1,0 +1,60 @@
+Attributes: Application, 0x1141f1540, pid: 58023, label: 'Test Muhasabah'
+Element subtree:
+ →Application, 0x1141f1540, pid: 58023, label: 'Test Muhasabah'
+    Window (Main), 0x1141f1680, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1141f17c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1141f1900, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1141f1a40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1141f1b80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1141f1cc0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1141f1e00, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1141f1f40, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1141f2080, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1141f21c0, {{0.0, 0.0}, {402.0, 62.0}}, identifier: 'status-bar-scrim'
+                      Other, 0x1141f2300, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x1141f2440, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x1141f2580, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x1141f26c0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x1141f2800, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x1141f2940, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1141f2a80, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x1141f2bc0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x1141f2d00, {{0.0, 0.0}, {402.0, 874.0}}
+                                        ScrollView, 0x1141f2e40, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x1141f2f80, {{0.0, 0.0}, {402.0, 874.0}}
+                                            Other, 0x1141f30c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                              Button, 0x1141f3200, {{12.0, 70.0}, {66.7, 48.0}}, label: 'Back'
+                                              StaticText, 0x1141f3340, {{20.0, 142.0}, {362.0, 36.0}}, label: 'Screen time'
+                                                StaticText, 0x1141f3480, {{20.0, 142.0}, {362.0, 36.0}}, label: 'Screen time'
+                                              StaticText, 0x1141f35c0, {{20.0, 186.0}, {362.0, 72.0}}, label: 'See how much time you spend on your phone, and get help with the apps that take too much of it.'
+                                                StaticText, 0x1141f3700, {{20.0, 186.0}, {362.0, 72.0}}, label: 'See how much time you spend on your phone, and get help with the apps that take too much of it.'
+                                              Other, 0x1141f3840, {{20.0, 282.0}, {362.0, 490.0}}
+                                              StaticText, 0x1141f3980, {{45.0, 307.0}, {312.0, 60.0}}, label: 'Your iPhone asks for your OK first'
+                                                StaticText, 0x1141f3ac0, {{45.0, 307.0}, {312.0, 60.0}}, label: 'Your iPhone asks for your OK first'
+                                              StaticText, 0x1141f3c00, {{45.0, 383.0}, {312.0, 96.0}}, label: 'Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.'
+                                                StaticText, 0x1141f3d40, {{45.0, 383.0}, {312.0, 96.0}}, label: 'Apple asks if we may use Screen Time. We need it to show you how long you use your iPhone, to ask you before an app opens, and to close it when your time is over.'
+                                              StaticText, 0x1141f3e80, {{45.0, 495.0}, {312.0, 48.0}}, label: 'Tap “Continue” there, then use Face ID or your passcode.'
+                                                StaticText, 0x1141f4000, {{45.0, 495.0}, {312.0, 48.0}}, label: 'Tap “Continue” there, then use Face ID or your passcode.'
+                                              StaticText, 0x1141f4140, {{45.0, 559.0}, {312.0, 120.0}}, label: 'Apple’s question says we may see your activity. For Muhasabah that isn’t so: Apple shows it to you here, and doesn’t tell us how long you use an app, or which ones you choose.'
+                                                StaticText, 0x1141f4280, {{45.0, 559.0}, {312.0, 120.0}}, label: 'Apple’s question says we may see your activity. For Muhasabah that isn’t so: Apple shows it to you here, and doesn’t tell us how long you use an app, or which ones you choose.'
+                                              Button, 0x1141f43c0, {{45.0, 695.0}, {312.0, 52.0}}, label: 'Go on', value: busy, Disabled
+                                          Other, 0x1141f4500, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                            Other, 0x1141f4640, {{396.0, 65.0}, {3.0, 772.0}}
+                                          Other, 0x1141f4780, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                            Other, 0x1141f48c0, {{3.0, 834.0}, {396.0, 3.0}}
+                                          Other, 0x1141f4a00, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                            Other, 0x1141f4b40, {{396.0, 65.0}, {3.0, 772.0}}
+                                          Other, 0x1141f4c80, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                            Other, 0x1141f4dc0, {{3.0, 834.0}, {396.0, 3.0}}
+                          Other, 0x1141f4f00, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x1141f5040, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1141f5180, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1141f52c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1141f5400, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x1141f1540, pid: 58023, label: 'Test Muhasabah'
+Query chain:
+ →Find: Application 'com.muhasabah.screentime'
+  Output: {
+    Application, 0x1141f5540, pid: 58023, label: 'Test Muhasabah'
+  }
