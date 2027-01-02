@@ -1,0 +1,23 @@
+PASS light: with nothing closed, note 1 has its room (“It’s Jumu’ah” on Friday 18 December · 9 Rajab: it ends at 586, the day begins at 650)
+PASS light: with nothing closed, note 2 has its room (“Welcome back” on Friday 25 December · 16 Rajab: it ends at 586, the day begins at 650)
+PASS light: with nothing closed, note 3 has its room (“Welcome back” on Friday 15 January · 7 Sha’ban: it ends at 586, the day begins at 650)
+PASS light: with nothing closed, note 4 has its room (“Welcome back” on Friday 22 January · 14 Sha’ban: it ends at 586, the day begins at 650)
+PASS light: with nothing closed, note 5 has its room (“Welcome back” on Friday 29 January · 21 Sha’ban: it ends at 586, the day begins at 650)
+PASS light: with nothing closed, note 6 has its room (“Welcome back” on Friday 5 February · 28 Sha’ban: it ends at 586, the day begins at 650)
+PASS light: note 1 has its room (“It’s Jumu’ah” on Friday 18 December · 9 Rajab: it ends at 586, the day begins at 650)
+PASS light: closed
+PASS light: note 2 has its room (“Welcome back” on Friday 25 December · 16 Rajab: it ends at 586, the day begins at 650)
+PASS light: closed
+PASS light: note 3 has its room (“Welcome back” on Friday 1 January · 23 Rajab: it ends at 586, the day begins at 650)
+PASS light: closed
+PASS light: note 4 has its room (“Welcome back” on Friday 8 January · 30 Rajab: it ends at 586, the day begins at 650)
+PASS light: closed
+PASS dark: note 1 has its room (“It’s Jumu’ah” on Friday 18 December · 9 Rajab: it ends at 621, the day begins at 685)
+PASS dark: closed
+PASS dark: note 2 has its room (“Welcome back” on Friday 25 December · 16 Rajab: it ends at 683, the day begins at 747)
+PASS dark: closed
+PASS dark: note 3 has its room (“Welcome back” on Friday 1 January · 23 Rajab: it ends at 683, the day begins at 747)
+PASS dark: closed
+PASS dark: note 4 has its room (“Welcome back” on Friday 8 January · 30 Rajab: it ends at 683, the day begins at 747)
+PASS dark: closed
+PASS nothing crashed
