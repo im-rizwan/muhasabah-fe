@@ -100,6 +100,7 @@ jobs:
         if: always()
         run: lab/publish.sh note-ios
   web:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { sha: [4144216c7af3bd152817529329232a12bc9a5347, b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9] } }
