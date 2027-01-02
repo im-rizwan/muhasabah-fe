@@ -1,0 +1,23 @@
+PASS light: note 1 has its room ({"title":"Close “It’s Jumu’ah”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 2 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 3 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 4 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS dark: note 1 has its room ({"title":"Close “It’s Jumu’ah”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 2 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 3 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 4 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS with nothing closed, note 1 has its room (Friday 18 December {"title":"Close “It’s Jumu’ah”","top":102,"bottom":186,"day":198,"height":84})
+PASS with nothing closed, note 2 has its room (Friday 18 December {"title":"Close “It’s Jumu’ah”","top":102,"bottom":186,"day":198,"height":84})
+PASS with nothing closed, note 3 has its room (Friday 25 December {"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS with nothing closed, note 4 has its room (Friday 1 January {"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS with nothing closed, note 5 has its room (Friday 8 January {"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS with nothing closed, note 6 has its room (Friday 15 January {"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS no errors
