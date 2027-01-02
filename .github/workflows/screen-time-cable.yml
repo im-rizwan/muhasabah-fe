@@ -18,15 +18,24 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
-      - run: npm ci
-      - run: python3 iphone-cable/switch-on.py && { [ $SDK = iphoneos ] || python3 iphone-cable/lab/patch.py; } && git diff --stat && npx expo prebuild --platform ios --clean
+      - id: made
+        uses: actions/cache/restore@v4
+        with: { path: /tmp/made, key: "cable-${{ matrix.sdk }}-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'index.ts', 'app.json', 'package-lock.json', 'iphone-cable/switch-on.py', 'iphone-cable/lab/patch.py') }}" }
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: npm ci
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: python3 iphone-cable/switch-on.py && { [ $SDK = iphoneos ] || python3 iphone-cable/lab/patch.py; } && git diff --stat && npx expo prebuild --platform ios --clean
       - name: Build
+        if: steps.made.outputs.cache-hit != 'true'
         run: |
           cd ios; set -o pipefail
           if [ $SDK = iphoneos ]; then sign="CODE_SIGNING_ALLOWED=NO"; else sign="CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES ARCHS=arm64"; fi
           xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk $SDK -destination "generic/platform=$([ $SDK = iphoneos ] && echo iOS || echo 'iOS Simulator')" $sign -derivedDataPath /tmp/dd COMPILER_INDEX_STORE_ENABLE=NO > /tmp/build.log 2>&1 || { grep -E "error:" /tmp/build.log | sort -u | head -40; tail -20 /tmp/build.log; exit 1; }
           mkdir /tmp/made; ditto /tmp/dd/Build/Products/Release-$SDK/Muhasabah.app /tmp/made/Muhasabah.app; find /tmp/made -name '*.appex'; du -sh /tmp/made
           strings -a /tmp/made/Muhasabah.app/main.jsbundle | grep -o "muhasabah-api.onrender.com\|127.0.0.1:8099" | sort | uniq -c
+      - if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: /tmp/made, key: "${{ steps.made.outputs.cache-primary-key }}" }
       - name: Pack
         run: |
           out="/tmp/out/Muhasabah Screen time test"

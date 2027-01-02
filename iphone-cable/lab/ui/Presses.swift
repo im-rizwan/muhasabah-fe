@@ -23,21 +23,25 @@ final class Presses: XCTestCase {
 
   func testThrough() {
     continueAfterFailure = true
-    app.launch(); sleep(12); see("first")
+    app.launch(); _ = app.buttons["Go on"].waitForExistence(timeout: 40); see("first")
     guard press("Go on", in: app) else { return }
     sleep(4); see("apple-asks", phone)
-    if !press("Continue", in: phone, wait: 6) { press("Continue", in: app, wait: 3) }
-    sleep(12); see("after-continue", phone); see("after-continue-app")
+    if !press("Continue", in: phone) { press("Continue", in: app) }
+    sleep(3); see("apple-asks-again", phone)
+    press("Allow with Face ID", in: phone)
+    sleep(10); see("after-yes"); see("after-yes-phone", phone)
     guard press("Choose apps", in: app, wait: 20) else { return }
-    sleep(6); see("apples-list")
-    // The first group of apps, its circle at the left
-    let row = app.cells.element(boundBy: 1)
-    if row.waitForExistence(timeout: 5) { row.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).tap() }
+    sleep(8); see("apples-list")
+    // The circle at the left of the first groups
+    let rows = app.cells.allElementsBoundByIndex.filter { $0.isHittable }
+    say("rows \(rows.count) \(rows.prefix(6).map { $0.label })")
+    for row in rows.dropFirst().prefix(3) { row.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).tap(); sleep(1) }
     sleep(2); see("apples-list-chosen")
-    press("Done", in: app); sleep(6); see("chosen")
-    for id in ["com.apple.mobilesafari", "com.apple.MobileAddressBook", "com.apple.Maps"] {
+    press("Done", in: app); sleep(6); see("chosen"); app.swipeUp(); sleep(2); see("chosen-below")
+    XCUIDevice.shared.press(.home); sleep(2)
+    for id in ["com.apple.mobilesafari", "com.apple.MobileAddressBook", "com.apple.Maps", "com.apple.mobileslideshow"] {
       let other = XCUIApplication(bundleIdentifier: id)
-      other.launch(); sleep(5); see("open-\(id.split(separator: ".").last!)", other)
+      other.launch(); sleep(5); see("open-\(id.split(separator: ".").last!)", other); see("open-phone", phone)
     }
   }
 }
