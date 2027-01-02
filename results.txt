@@ -1,0 +1,9 @@
+PASS let go up to 22 from the glass is yesterday, 45 is today, after 0s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+PASS let go up to 22 from the glass is yesterday, 45 is today, after 0.15s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+PASS begun at the left edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+PASS begun at the right edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+PASS a tap on the arrow, or beside it, is yesterday ({10: 'yesterday', 16: 'yesterday', 23: 'yesterday', 28: 'yesterday'})
+PASS the name opens the same choices as the piece
+PASS and there it is one press (Asr | Asr | Close | Today at 3:42 PM · everything here is optional | How it went | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when yo)
+PASS nothing crashed
+PASS no errors from the app’s code
