@@ -1,0 +1,3 @@
+PASS a thumb’s touches do what they mean ({'tap': 28, 'up': 24, 'down': 24} of {'tap': 30, 'up': 24, 'down': 24})
+PASS nothing crashed
+PASS no errors from the app’s code
