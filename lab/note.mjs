@@ -46,4 +46,14 @@ for (const [look, w, h] of [['light', 390, 844], ['dark', 1280, 900]]) await par
     const b = await box(`document.querySelector('[data-testid=note-close]')`); await mouse(b.x, b.y); await sleep(900); check(`${look}: closed`, !(await where()));
   }
 });
+await part('stays', async () => {
+  await size(390, 844); await open1('data=rich&at=15:51&day=2026-12-18&theme=light'); let was = '';
+  const date = () => run(`(document.body.innerText.match(/(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \\d+ \\w+/) ?? [''])[0]`);
+  for (let i = 1; i <= 6; i += 1) {
+    let w = null, d = was; for (const end = Date.now() + 100000; Date.now() < end; await sleep(300)) { d = await date(); w = await where(); if (w && d !== was) break; }
+    await sleep(1500); w = await where(); was = d; await shot(`stays-${i}`);
+    if (!w) { check(`with nothing closed, note ${i} comes`, false, (await run('document.body.innerText')).slice(0, 300)); return; }
+    check(`with nothing closed, note ${i} has its room`, w.day >= w.bottom - 1, `${d} ${JSON.stringify(w)}`);
+  }
+});
 check('no errors', !errors.length, errors.slice(0, 3).join(' ; ')); fs.writeFileSync('shots/results.txt', results.join('\n')); process.exit(results.some((r) => r.startsWith('FAIL')) ? 1 : 0);

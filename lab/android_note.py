@@ -67,6 +67,19 @@ def sure(f):
     try: f()
     except Exception as e: check('the run', False, repr(e)[:300]); shot('broken')
 adb('root'); time.sleep(3); adb('wait-for-device'); shell('settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; settings put system screen_off_timeout 1800000')
-sure(lambda: notes('light')); shell('cmd uimode night yes; settings put system font_scale 1.3'); time.sleep(2); sure(lambda: notes('dark'))
+def stays(look):
+    """Nobody closes anything: a week passes every 75 seconds under a note that stands there."""
+    global LOOK
+    LOOK = look; scale(1); start('data=rich&at=15:51&day=2026-12-18&go=%2Ftoday', 12, offer=True); was = ''
+    for i in range(6):
+        w = None; date = was
+        for _ in range(90):
+            a = nodes(); date = next((t for t, *_ in a if re.match(r'^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d', t)), ''); w = where()
+            if w and w[3] is not None and date != was: break
+            time.sleep(1)
+        time.sleep(1.5); w = where() or w; was = date; shot(f'stays-{i + 1}')
+        if not w: return check(f'{look}: with nothing closed, note {i + 1} comes', False, ' | '.join(t for t, *_ in nodes())[:400])
+        check(f'{look}: with nothing closed, note {i + 1} has its room', w[3] is not None and w[3] >= w[2] - 2, f'“{w[0]}” on {date}: it ends at {w[2]}, the day begins at {w[3]}')
+sure(lambda: stays('light')); sure(lambda: notes('light')); shell('cmd uimode night yes; settings put system font_scale 1.3'); time.sleep(2); sure(lambda: notes('dark'))
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 Path('shots/results.txt').write_text('\n'.join(results) + '\n'); raise SystemExit(any(r.startswith('FAIL') for r in results))

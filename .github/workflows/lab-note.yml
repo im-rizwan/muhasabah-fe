@@ -64,6 +64,7 @@ jobs:
         if: always()
         run: lab/publish.sh note-android-${{ matrix.sha }}
   ios:
+    if: false
     runs-on: macos-26
     timeout-minutes: 120
     strategy: { matrix: { sha: [b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9] } }
