@@ -1,0 +1,59 @@
+# Visuals and motion on an emulator and in Chrome, from preview builds
+# with the fake server in them. Runs only on this branch, which is never merged. Publishes nothing.
+name: Touch lab
+on:
+  push:
+    branches: [lab15-touch]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  ios:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[web]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-26, arch: arm64 }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "touch-${{ matrix.mac }}-${{ hashFiles('plugins/**', 'src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+      - name: Preview build
+        if: steps.built.outputs.cache-matched-key == ''
+        run: |
+          node scripts/preview-hook.mjs on && python3 lab/patch.py
+          npx expo prebuild --platform ios --clean
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch ${{ matrix.arch }} -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO -quiet
+      - uses: actions/cache/save@v4
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ steps.built.outputs.cache-primary-key }}" }
+      - name: Presses
+        run: |
+          export GEM_PATH="$(gem env gempath 2>/dev/null)"
+          ruby lab/ui/project.rb || "$(dirname "$(readlink -f "$(command -v pod)")")/../libexec/bin/ruby" lab/ui/project.rb || { head -20 "$(command -v pod)"; GEM_HOME=$(ls -d /opt/homebrew/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb; }
+          mkdir -p /tmp/lab/shots; touch /tmp/lab/shots/results.txt /tmp/lab/shots/marks.txt
+          id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          sudo systemsetup -settimezone Asia/Kolkata || true
+          xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
+          sudo sysctl debug.lowpri_throttle_enabled=0 || true # a Mac makes a closed app wait for its disk
+          for i in $(seq 30); do l=$(sysctl -n vm.loadavg | cut -d' ' -f2 | cut -d. -f1); echo "load $l"; [ "$l" -lt 12 ] && break; sleep 10; done
+          xcrun simctl location "$id" set 13.0827,80.2707; xcrun simctl status_bar booted override --time 9:41 || true
+          (xcrun simctl spawn booted log stream --style compact --predicate 'eventMessage CONTAINS "LABPAN"' > /tmp/lab/shots/pan.txt & echo $! > /tmp/film.pid)
+          date +%s > /tmp/lab/shots/film-began.txt
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet 2>&1 | tail -60 || true
+          kill -INT $(cat /tmp/film.pid) || true; sleep 4
+          cp ~/Library/Logs/DiagnosticReports/Muhasabah* /tmp/lab/shots/ 2>/dev/null || true; for f in /tmp/lab/shots/Muhasabah*; do [ -f "$f" ] && mv "$f" "$f.txt"; done
+          cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh touch-ios
