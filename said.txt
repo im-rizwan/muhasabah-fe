@@ -1,0 +1,97 @@
+######## as it is
+    GOT http://localhost:8123/?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+    GOT http://localhost:8123/?lab=more
+    DONE more
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS the old website has it all 
+  old: index-79c2bf955b1875c28d8932cf0f63dd3a.js {"muhasabah-3f1c7f6e-1111-4222-8333-444455556666 v1":{"about":2,"rows":20},"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 v1":{"key":1}}
+PASS the page that was open still works: Rhythm 
+PASS the page that was open still works: Worship 
+PASS the page that was open still works: Plan 
+PASS the page that was open still works: Today 
+PASS a new page has the new website index-03acbbb5a59f2d0270bb9fc18a048fc7.js
+   Skip to content | Saturday 2 January · 24 Rajab | Good morning, Qzname | Q | Dhuhr at 12:39 PM, in 3 h 1 min | 6 | left | qzhabit | When you’re ready | Task | Fajr | Dhuhr | Asr | Maghrib | Isha | S | M | T | W | T | F | S | Salah today | Qibla | Fajr | الفجر | Prayed | 5:49 AM | Dhuhr | الظهر | Prayed | 12:39 PM | Asr | العصر | Prayed | 4:34 PM | Maghrib | المغرب | 6:10 PM | Isha | العشاء | 7:28 PM | Quran | Al-Kahf | الكهف | You stopped at verse 10 | Read on | Quran | 5 pages | Surahs | Bookmarks | Log reading | Routine 3 | Tasks | Goals | qzhabit | Walk | this week | qztablet | qzclinic · 1 of 2 today · Done at 8:10 AM | qzweight | qzclinic · Every day | Add to your routine | Screen time 
+PASS and is signed in, with its entries 
+  new: {"muhasabah-3f1c7f6e-1111-4222-8333-444455556666 v1":{"about":2,"rows":20},"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 v1":{"key":1}}
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS every entry is there 
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS also without the server 
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS and after Chrome was closed 
+PASS nobody is asked for a code 
+FAIL Screen time says it is in the phone app 
+  server {"vault":true,"deleted":false,"records":0,"asked":36} errors []
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS and the old website still opens them, should it have to go back 
+######## with "Start again" pressed on another device
+    GOT http://localhost:8123/?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+    GOT http://localhost:8123/?lab=more
+    DONE more
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS the old website has it all 
+  old: index-79c2bf955b1875c28d8932cf0f63dd3a.js {"muhasabah-3f1c7f6e-1111-4222-8333-444455556666 v1":{"about":2,"rows":20},"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 v1":{"key":1}}
+  start again answers 200 {"success":true,"data":{"removalDue":"2027-01-06T10:00:00.000Z"}}
+PASS the page that was open still works: Rhythm 
+PASS the page that was open still works: Worship 
+PASS the page that was open still works: Plan 
+PASS the page that was open still works: Today 
+PASS a new page has the new website index-03acbbb5a59f2d0270bb9fc18a048fc7.js
+   Skip to content | Saturday 2 January · 24 Rajab | Good morning, Qzname | Q | Dhuhr at 12:39 PM, in 3 h | 6 | left | qzhabit | When you’re ready | Task | Fajr | Dhuhr | Asr | Maghrib | Isha | S | M | T | W | T | F | S | Salah today | Qibla | Fajr | الفجر | Prayed | 5:49 AM | Dhuhr | الظهر | Prayed | 12:39 PM | Asr | العصر | Prayed | 4:34 PM | Maghrib | المغرب | 6:10 PM | Isha | العشاء | 7:28 PM | Quran | Al-Kahf | الكهف | You stopped at verse 10 | Read on | Quran | 5 pages | Surahs | Bookmarks | Log reading | Routine 3 | Tasks | Goals | qzhabit | Walk | this week | qztablet | qzclinic · 1 of 2 today · Done at 8:10 AM | qzweight | qzclinic · Every day | Add to your routine | Screen time | This
+PASS and is signed in, with its entries 
+  new: {"muhasabah-3f1c7f6e-1111-4222-8333-444455556666 v1":{"about":2,"rows":20},"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 v1":{"key":1}}
+PASS it says that they would be erased 
+PASS and offers to keep them 
+PASS Keep my entries can be pressed 
+  the server: {"success":true,"data":{"vaultId":"a67526dc-e692-48d8-939c-ceac0d103155","keyNumber":1,"recoveryWrap":"…","previousWrap":null,"version":1,"earlierWraps":[],"removalDue":null,"generation":"g0"}}
+PASS nothing waits to be erased any more 
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS every entry is there 
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS also without the server 
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS and after Chrome was closed 
+PASS nobody is asked for a code 
+FAIL Screen time says it is in the phone app 
+  server {"vault":true,"deleted":false,"records":0,"asked":39} errors []
+    GOT http://localhost:8123/?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":false,"offered":false,"told":false,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":""}}
+    DONE has
+PASS and the old website still opens them, should it have to go back 
+BAD 2
