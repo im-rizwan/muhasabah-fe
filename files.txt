@@ -1,0 +1,48 @@
+install old.apk Performing Streamed Install
+Success
+['versionCode=5', 'minSdk=24', 'targetSdk=36', 'versionName=1.4.0']
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+    GOT muhasabah:///?lab=more
+    DONE more
+    GOT muhasabah:///?lab=version
+    DONE version
+    GOT muhasabah:///?lab=snap
+    SNAP 10 pieces 0 waiting
+    DONE snap
+  snap replaced-before {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 4, 'GET /routine/goals': 0, 'GET /routine/calendar': 3, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 9, 'key': 6, 'status': 'signedIn'}
+['Saturday 2 January · 24 Rajab', 'Good morning, Qzname', 'Your profile and settings', 'Q', 'Are you travelling?. Prayer times and reminders are still for Pune. Change your place', 'Are you travelling?', 'Prayer times and reminders are still for Pune. Change your place', 'Close “Are you travelling?”', 'Dhuhr at 12:39\xa0PM, in 4 h 37 min', '6 left', '6', 'left', 'Quran', '1 page', 'Quran is done', 'More ways to use the bar', 'Your day, Quran, 1 page. 6 left', 'Maghrib', 'Dhuhr', 'Isha', 'Fajr', 'Asr', 'Salah today', 'Qibla', 'Qibla', 'Fajr: Prayed', 'Fajr, 5:49\xa0AM, Prayed', 'Fajr', 'الفجر', 'Prayed', '5:49\xa0AM', 'Dhuhr: Prayed', 'Dhuhr, 12:39\xa0PM, Prayed', 'Dhuhr', 'الظهر', 'Prayed', '12:39\xa0PM', 'Asr: Prayed', 'Asr, 4:34\xa0PM, Prayed', 'Asr', 'العصر', 'Prayed', '4:34\xa0PM', 'Maghrib: Upcoming', 'Maghrib, 6:10\xa0PM, Upcoming', 'Maghrib', 'المغرب', '6:10\xa0PM', 'Isha: Upcoming', 'Isha, 7:28\xa0PM, Upcoming', 'Isha', 'العشاء', '7:28\xa0PM', 'Your routine', '0 of 2 done', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm', 'Rhythm', 'Quick', 'Quick']
+['Plan', 'Your profile and settings', 'Q', 'Plan', 'Routine', 'Routine', 'Tasks', 'Tasks', 'Goals', 'Goals', 'Intentions', 'Intentions', 'Travel', 'Travel is on until 8 January. Then your everyday routine is back by itself.', 'Every day, as Travel has it', '3 things', 'The sizes and days it has while this is on.', 'Quran, 1 page · Every day', 'Quran', '1 page · Every day', 'Walk, 3 times a week', 'Walk', '3 times a week', 'qzjourney, Every day', 'qzjourney', 'Every day', 'Add to your routine', 'Add to your routine', 'Left out of Travel', 'qzhabit, Your usual: Every day', 'qzhabit', 'Your usual: Every day', 'For a while', 'Takes over on the days you choose, then your everyday routine is back.', 'Travel, On until 8 January · 3 things different', 'Travel', 'On until 8 January · 3 things different', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm', 'Rhythm', 'Quick', 'Quick']
+install new.apk Performing Streamed Install
+Success
+['versionCode=6', 'minSdk=24', 'targetSdk=36', 'versionName=1.5.0']
+    GOT muhasabah:///?lab=snap
+    SNAP 10 pieces 1 waiting
+    DONE snap
+  snap replaced-offline {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 4, 'GET /routine/goals': 0, 'GET /routine/calendar': 4, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== a routine that replaced the main one, without the internet 6 DIFFER
+    CHANGED /GET /routine/items[0]/spans[0]/startDate: "2027-01-09" now "2027-01-02"
+    CHANGED /GET /routine/items[1]/spans: 2 things, now 1
+    new /GET /routine/calendar/beside: "2027-01-02"
+    CHANGED /GET /tracking/summary/insights/days[2]/routinePlanned: 2 now 3
+    CHANGED /GET /tracking/summary/insights/routine/planned: 2 now 3
+    CHANGED /GET /tracking/summary/insights/routine/items: 2 things, now 3
+    GONE /pause/openFor: 5
+    GOT muhasabah:///?lab=snap
+    SNAP 10 pieces 1 waiting
+    DONE snap
+  snap replaced-online {'GET /users/profile': 18, 'GET /prayer-times/config': 18, 'GET /tracking/prayers/daily': 5, 'GET /tracking/dhikr': 5, 'GET /tracking/quran': 5, 'GET /tracking/sleep': 5, 'GET /tracking/fasting': 5, 'GET /tracking/charity': 5, 'GET /tracking/tasks': 5, 'GET /tracking/intentions': 5, 'GET /customization/dhikr-types': 6, 'GET /own/lists': 1, 'GET /quran/kept': 3, 'GET /routine/items': 4, 'GET /routine/goals': 0, 'GET /routine/calendar': 4, 'GET /tracking/summary': 18, 'GET /tracking/summary/days': 3, 'GET /tracking/summary/insights': 15, 'entries qztablet': 1, 'entries qzweight': 1, 'reminders': 21, 'pause': 8, 'key': 6, 'status': 'signedIn'}
+===== and with the server 6 DIFFER
+    CHANGED /GET /routine/items[0]/spans[0]/startDate: "2027-01-09" now "2027-01-02"
+    CHANGED /GET /routine/items[1]/spans: 2 things, now 1
+    new /GET /routine/calendar/beside: "2027-01-02"
+    CHANGED /GET /tracking/summary/insights/days[2]/routinePlanned: 2 now 3
+    CHANGED /GET /tracking/summary/insights/routine/planned: 2 now 3
+    CHANGED /GET /tracking/summary/insights/routine/items: 2 things, now 3
+    GONE /pause/openFor: 5
+['Saturday 2 January · 24 Rajab', 'Good morning, Qzname', 'Your profile and settings', 'Q', 'Are you travelling?. Prayer times and reminders are still for Pune. Change your place', 'Are you travelling?', 'Prayer times and reminders are still for Pune. Change your place', 'Close “Are you travelling?”', 'Dhuhr at 12:39\xa0PM, in 4 h 37 min', '7 left', '7', 'left', 'Options for qzhabit', 'qzhabit', 'When you’re ready', 'Task, add one', 'Task', 'More ways to use the bar', 'Your day, qzhabit, When you’re ready. 7 left', 'Maghrib', 'Dhuhr', 'Isha', 'Fajr', 'Asr', 'Salah today', 'Qibla', 'Qibla', 'Fajr: Prayed', 'Fajr, 5:49\xa0AM, Prayed', 'Fajr', 'الفجر', 'Prayed', '5:49\xa0AM', 'Dhuhr: Prayed', 'Dhuhr, 12:39\xa0PM, Prayed', 'Dhuhr', 'الظهر', 'Prayed', '12:39\xa0PM', 'Asr: Prayed', 'Asr, 4:34\xa0PM, Prayed', 'Asr', 'العصر', 'Prayed', '4:34\xa0PM', 'Maghrib: Upcoming', 'Maghrib, 6:10\xa0PM, Upcoming', 'Maghrib', 'المغرب', '6:10\xa0PM', 'Isha: Upcoming', 'Isha, 7:28\xa0PM, Upcoming', 'Isha', 'العشاء', '7:28\xa0PM', 'Quran', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm', 'Rhythm', 'Quick', 'Quick']
+['Plan', 'Your profile and settings', 'Q', 'Plan', 'Routine', 'Routine', 'Tasks', 'Tasks', 'Goals', 'Goals', 'Intentions', 'Intentions', 'Main routine', '3 things', 'Always on, each thing on its own days.', 'The order of your day', 'Fajr', 'qzhabit, Every day', 'qzhabit', 'Every day', 'Dhuhr', 'Quran, 5 pages · Every day', 'Quran', '5 pages · Every day', 'Asr', 'Walk, 3 times a week', 'Walk', '3 times a week', 'Maghrib', 'Isha', 'Add to your routine', 'Add to your routine', 'Drag them into the order of your day. Today follows it, every day.', 'Other routines', 'They’re on beside your main one, as many as you like.', 'Travel, On until 8 January · 2 things', 'Travel', 'On until 8 January · 2 things', 'Make another routine', 'Make another routine', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm', 'Rhythm', 'Quick', 'Quick']
+closed by itself: 0
