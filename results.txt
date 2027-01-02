@@ -1,0 +1,8 @@
+PASS note 1 has its room (“It’s Jumu’ah” ends at 235, the day begins at 248)
+PASS closed
+PASS note 2 has its room (“Welcome back” ends at 235, the day begins at 248)
+PASS closed
+PASS note 3 has its room (“Welcome back” ends at 235, the day begins at 248)
+PASS closed
+PASS note 4 has its room (“Welcome back” ends at 235, the day begins at 248)
+PASS closed
