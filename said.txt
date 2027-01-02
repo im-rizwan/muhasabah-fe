@@ -1,0 +1,5 @@
+touch /dev/input/event2
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+== FAIL water is there to pull
+== PASS nothing crashed
+== PASS no errors from the app’s code
