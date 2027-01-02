@@ -1,0 +1,7 @@
+touch /dev/input/event2
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+the day: Fajr, Prayed. 17 left  | Morning adhkar, Done. 17 left  | No phone before Fajr, When you’re ready. 17 left  | Sunscreen, When you’re ready. 17 left  | Istighfar before Fajr, 100 times. 17 left  | Quran, 1 of 2 pages. 17 left  | Dhuhr, Not logged yet. 17 left  | Istighfar, 100 of 300 times. 17 left  | Learn, 15 minutes. 17 left  | Fast, When you’re ready. 17 left  | Drink water, 8 glasses. 17 left  | Asr, Now · Not logged yet. 17 left  | Vitamin D, Done. 17 left  | The white tablet, 1 of 2. 17 left  | Water the plants, Done. 17 left  | Read with the children, When you’re ready. 17 left  | Maghrib, Begins at 6:04 PM. 17 left  | Before I sleep, 4 adhkar. 17 left  | Night cream, When you’re ready. 17 left  | Tahajjud, 2 rakahs. 17 left  | Call my mother, When you’re ready. 17 left  | Isha, Begins at 7:32 PM. 17 left 
+THUMBS Android new: tap 21 of 30, up 24 of 24, down 24 of 24 tap 3 on Learn: another; tap 5 on Fast: another; tap 7 on Drink water: another; tap 14 on Istighfar: nothing; tap 16 on Learn: another; tap 18 on Fast: another; tap 20 on Drink water: another; tap 24 on Vitamin D: nothing; tap 29 on Learn: another
+== FAIL a thumb’s touches do what they mean ({'tap': 21, 'up': 24, 'down': 24} of {'tap': 30, 'up': 24, 'down': 24})
+== PASS nothing crashed
+== PASS no errors from the app’s code
