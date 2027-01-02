@@ -1,0 +1,36 @@
+Test Muhasabah: Screen time on your own iPhone, by cable
+
+A second app beside the one from TestFlight, for your own iPhone only. It needs the paid team
+Sanad Technologies LLC, and a role there that may sign: Account Holder or Admin, or App Manager
+or Developer with "Access to Certificates, Identifiers & Profiles".
+
+Your iPhone needs a passcode, because Apple asks for it. iOS 26.5 or later shows everything.
+
+1. Open Xcode, then Xcode > Settings > Accounts, and add the Apple Account that you accepted the invite with. Sanad Technologies LLC should be in its list of teams.
+2. Connect the iPhone with the cable. If it asks, tap Trust.
+3. Unzip the download and open Muhasabah.xcodeproj in the folder.
+4. Click the blue Muhasabah at the top left. In the list beside it, click Muhasabah under PROJECT, not under TARGETS.
+5. Open Build Settings, choose All, and search for Development Team. Choose Sanad Technologies LLC. That holds for the app and its four parts.
+6. Now click Muhasabah under TARGETS, and open Signing & Capabilities. Under Team it should say Sanad Technologies LLC, without red text. Look at the four below it too.
+7. At the top of the window, choose your iPhone, and press the Play button.
+8. If the iPhone asks for Developer Mode: Settings > Privacy & Security > Developer Mode, turn it on and let it restart. Then press Play again.
+
+If the Mac asks for a password for "codesign", it's the password of your Mac. Choose Always Allow.
+
+You don't have to register the names yourself: Xcode does that in step 6. If it can't, the list is further down.
+
+
+- Red text about the account, a certificate or "permission": your role isn't enough. The team can also have blocked new names and devices for Developers (on developer.apple.com, Account, Automatic Signing Controls). Then an Admin adds what's below, or switches that off.
+- "Failed to register bundle identifier" or "App Group": an Admin, the Account Holder or an App Manager with that access can add them on developer.apple.com, under Certificates, Identifiers & Profiles > Identifiers. First the App Group, then five App IDs of the type App. Each gets Family Controls (Development), and the first four also App Groups with that group:
+
+  App Group: group.com.muhasabah.screentime
+  The app: com.muhasabah.screentime
+  The page: com.muhasabah.screentime.pausepage
+  Its buttons: com.muhasabah.screentime.pausebuttons
+  The limit: com.muhasabah.screentime.pausemonitor
+  The time: com.muhasabah.screentime.pausereport
+
+- "Personal Team" is chosen: a free account can't use Screen Time. It has to be Sanad Technologies LLC.
+- iOS isn't installed, or the iPhone isn't in the list: Xcode > Settings > Components, and get the iOS your iPhone has.
+
+These names are only for this test. The five requests to Apple stay exactly as they are, for com.muhasabah.app.
