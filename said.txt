@@ -1,0 +1,8 @@
+touch /dev/input/event2
+shot day
+shot week
+shot weeks
+shot week
+shot weeks
+== PASS nothing crashed
+== PASS no errors from the app’s code
