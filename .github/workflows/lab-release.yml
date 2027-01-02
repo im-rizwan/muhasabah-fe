@@ -1,0 +1,41 @@
+# Builds the release APK and the web app from exactly the reviewed commit. Runs only on this branch, which is never merged. Publishes nothing.
+name: Release build
+on:
+  push:
+    branches: [lab15-release]
+permissions:
+  contents: read
+env:
+  REVIEWED: b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.REVIEWED }}' }
+      - run: test "$(git rev-parse HEAD)" = "$REVIEWED" && test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --clean
+      - name: Nothing of the source was changed
+        run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
+      - run: cd android && df -h / | tail -1; ./gradlew --stacktrace assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.5.0-${REVIEWED:0:7}-release.apk"
+          sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
+          $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
+      - name: What is in the file
+        run: |
+          apk=$(ls muhasabah-*.apk); b=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          $b/aapt2 dump badging $apk | grep -E "^package|sdkVersion|targetSdk|application-label:|debuggable|native-code"
+          $b/aapt2 dump permissions $apk; $b/aapt2 dump xmltree $apk --file AndroidManifest.xml | grep -iE "allowBackup|debuggable|cleartext|extractNative|gwpAsan" || true
+          unzip -lv $apk | sort -k3 -rn | head -45
+          unzip -p $apk assets/index.android.bundle > /tmp/b; head -c 8 /tmp/b | xxd
+          for w in SHOW_LAB qzclinic localhost:3611 muhasabah-api.onrender.com track-your-life.onrender.com access-demo web-demo qzhabit "end-to-end"; do echo "$w: $(grep -aoF "$w" /tmp/b | wc -l)"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: 'muhasabah-*.apk', retention-days: 14, compression-level: 0, if-no-files-found: error }
