@@ -10,7 +10,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['41f007ad4c7dd48c06537d0e92c7b2413dd290eb', '4144216c7af3bd152817529329232a12bc9a5347'] } }
+    strategy: { matrix: { commit: ['41f007ad4c7dd48c06537d0e92c7b2413dd290eb', 'b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -53,7 +53,7 @@ jobs:
         with: { path: app.apk, key: "over-41f007ad4c7dd48c06537d0e92c7b2413dd290eb-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-4144216c7af3bd152817529329232a12bc9a5347-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk new.apk && npm ci
       - name: Emulator's parts
         run: |
