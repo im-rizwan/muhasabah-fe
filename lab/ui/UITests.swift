@@ -76,14 +76,14 @@ final class UITests: XCTestCase {
   }
   func test3NotDrags() {
     guard plan() else { return }; let was = order(); var wrong: [String] = []
-    for i in 0..<8 { let up = i % 2 == 0, x = CGFloat(60 + (i * 37) % 220); point(x, up ? 560 : 330).press(forDuration: 0.02, thenDragTo: point(x + CGFloat(i), up ? 380 : 510), withVelocity: i % 4 < 2 ? .default : .slow, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.9); if close.exists { wrong.append("\(i) opened"); shut() } }
-    let now = order().filter { was.contains($0) }; check("8 scrolls that begin on a row move no row and open nothing", wrong.isEmpty && now == was.filter { now.contains($0) }, wrong.joined(separator: "; ") + " \(now)")
+    for i in 0..<24 { let before = order(); let up = i % 2 == 0, x = CGFloat(60 + (i * 37) % 220); point(x, up ? 560 : 330).press(forDuration: 0.02, thenDragTo: point(x + CGFloat(i), up ? 380 : 510), withVelocity: i % 4 < 2 ? .default : .slow, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.9); if close.exists { wrong.append("\(i) opened"); shut() }; let after = order(); let b = before.filter { after.contains($0) }, a = after.filter { before.contains($0) }; if a != b { wrong.append("\(i) \(up ? "up" : "down") \(i % 4 < 2 ? "ordinary" : "slow"): \(b) then \(a)"); shot("moved-\(i)") }; if up == false && i % 6 == 5 { guard plan() else { return } } }
+    let now = order().filter { was.contains($0) }; check("24 scrolls that begin on a row move no row and open nothing", wrong.isEmpty, wrong.joined(separator: "; ") + " \(now)")
     guard plan() else { return }; var h = rows(); point(h[2].1.maxX + 24, h[2].1.midY).tap(); Thread.sleep(forTimeInterval: 0.9); check("a tap on the grip does nothing", !close.exists && order() == h.map { $0.0 })
     point(150, h[2].1.midY).tap(); check("a tap on the row opens it", close.waitForExistence(timeout: 4)); Thread.sleep(forTimeInterval: 0.8); shot("sheet"); shut()
     h = rows(); let to = h[3].1.midY; point(140, h[1].1.midY).press(forDuration: 0.6, thenDragTo: point(150, to), withVelocity: .slow, thenHoldForDuration: 0.2); Thread.sleep(forTimeInterval: 0.8); check("held on the row itself, it lifts too", abs((stands(h[1].0) ?? -1) - to) < 62 && !close.exists, "\(h[1].0) to \(Int(to)), stands at \(Int(stands(h[1].0) ?? -1))")
   }
   func test4Edges() {
-    guard plan() else { return }; let h = rows(), a = h[0]; pull(a.1, to: app.frame.height - 110, 500, hold: 2.6); shot("after-the-foot"); let now = order()
+    guard plan() else { return }; let h = rows(), a = h[0]; pull(a.1, to: app.frame.height - 110, 500, hold: 2.6); shot("after-the-foot"); let now = app.buttons.matching(NSPredicate(format: "label CONTAINS ', '")).allElementsBoundByIndex.filter { $0.frame.midY > 60 && $0.frame.midY < 700 }.compactMap { e in names.first { e.label.hasPrefix($0) } }
     check("near the foot the page goes on, with the row", now.contains(a.0) && !now.contains(h[1].0), "\(h.map { $0.0 }) then \(now)")
     if let r = rows().first(where: { $0.0 == a.0 }) { pull(r.1, to: 85, 500, hold: 3); shot("after-the-top"); let b = order(); check("and near the top it goes back", b.first == a.0, "\(b)") }
   }
@@ -91,7 +91,7 @@ final class UITests: XCTestCase {
     guard plan("rich") else { return }; let h = rows(); guard let a = h.first(where: { $0.0 == "Istighfar" }) else { check("Istighfar is there", false); return }
     say("FILM \(Int(Date().timeIntervalSince1970))"); pull(a.1, to: h.last!.1.midY, 160, hold: 0.5); shot("dragged"); drag(0.7, 0.5, slow: true); let mine = order(); say("routine \(mine)")
     app.buttons["Today"].firstMatch.tap(); Thread.sleep(forTimeInterval: 2.5); drag(0.8, 0.2); drag(0.8, 0.4); shot("today")
-    let seen = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", ".*: (Done|Not yet).*")).allElementsBoundByIndex.sorted { $0.frame.minY < $1.frame.minY }.compactMap { e in names.first { e.label.hasPrefix($0) } }
+    let seen = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", ".*: (Done|Not yet).*")).allElementsBoundByIndex.sorted { $0.frame.minY < $1.frame.minY }.compactMap { e in names.first { e.label.hasPrefix($0 + ":") } }
     var once: [String] = []; for s in seen where !once.contains(s) { once.append(s) }; let want = mine.filter { once.contains($0) }; check("Today has the same order", want.count > 2 && once.filter { want.contains($0) } == want, "\(once) / \(want)")
   }
 }
