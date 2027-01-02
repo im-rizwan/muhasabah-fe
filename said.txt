@@ -1,0 +1,34 @@
+touch /dev/input/event2
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+held 1 Morning adhkar | Morning adhkar | Close | Today · Done | Done | Done | Clear what’s ticked here | Clear what’s ticked here | Change its size or days | Change its size or days
+the bar: PPttttPttttPttttPttttP [120, 185, 238, 274, 310, 344, 393, 442, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 2 No phone before Fajr | No phone before Fajr | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+the bar: PtPtttPttttPttttPttttP [120, 168, 220, 274, 310, 344, 393, 442, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 3 Sunscreen | Sunscreen | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+the bar: PttPttPttttPttttPttttP [120, 168, 204, 256, 310, 344, 393, 442, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 4 Istighfar before Fajr | Istighfar before Fajr | Close | Today · 100 times | Count one more. Istighfar before Fajr, 100 of 100 | 100 | One round of 100 | Add 10 | +10 | Add 33 | +33 | Add 100 | +100 | Done | Done | Change its size or days | Change its size or d
+the bar: PtttPtPttttPttttPttttP [120, 168, 204, 240, 292, 344, 393, 442, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 5 Quran | Quran | Close | Today · 1 of 2 pages | 1 page | Your size: 2 | pages, one page fewer | pages | 1 | pages, one page more | Mark 2 pages done | Mark 2 pages done | Clear what’s ticked here | Clear what’s ticked here | Change its size or days | Change its
+the bar: PttttPPttttPttttPttttP [120, 168, 204, 240, 276, 328, 393, 442, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 7 Istighfar | Istighfar | Close | Today · 100 of 300 times | Count one more. Istighfar, 100 of 300 | أَسْتَغْفِرُ اللَّهَ | 100 | of 300 | Add 10 | +10 | Add 33 | +33 | Add 100 | +100 | Mark 300 times done | Mark 300 times done | Change its size or days | Change
+the bar: PtttttPPtttPttttPttttP [120, 168, 204, 240, 276, 310, 359, 424, 478, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 8 Learn | Learn | Close | Today · 15 minutes | 0 minutes | Your size: 15 | minutes, one minute fewer | minutes | 0 | minutes, one minute more | Mark 15 minutes done | Mark 15 minutes done | Change its size or days | Change its size or days
+the bar: PtttttPtPttPttttPttttP [120, 168, 204, 240, 276, 310, 359, 408, 460, 513, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 9 Fast | Fast | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+the bar: PtttttPttPtPttttPttttP [120, 168, 204, 240, 276, 310, 359, 408, 443, 496, 548, 597, 646, 680, 716, 752, 800, 849, 884, 920, 956, 1004]
+held 10 Drink water | Drink water | Close | Today · 8 glasses | 0 glasses | Your size: 8 | glasses, one glass fewer | glasses | 0 | glasses, one glass more | Mark 8 glasses done | Mark 8 glasses done | Change its size or days | Change its size or days
+shot filling
+film fill
+shot filled
+== PASS water is filled by hand ( 4 of 8 glasses ;  Your day, Drink water, 4 of 8 glasses. 17 left )
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+== PASS held and taken along, nothing is done and nothing is asked (ming | Isha, 7:32 PM, Upcoming | Isha | العشاء | 7:32 PM | Beyond the five | 2 of 6 done | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Fast: Not yet | Fast | Fast | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick)
+shot along
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+shot carrying
+film carry
+== PASS a thing is carried to after Maghrib (done | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 times | Fast: Not yet | Fast | Fast | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | No phone before Fajr is after Maghrib today | Every day | Every day | Undo | Undo)
+shot carried
+== PASS nothing crashed
+== PASS no errors from the app’s code
