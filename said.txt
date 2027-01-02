@@ -1,0 +1,10 @@
+touch /dev/input/event2
+== PASS a finger that stops the page as it runs opens nothing on the bar: 40 times, 0 wrong
+== PASS slides do nothing: 40 times, 0 wrong
+== PASS small slips of two fingers are nothing: 25 times, 0 wrong
+== PASS scrolls are the page’s: 25 times, 0 wrong
+== FAIL held and along, off the bar, is nothing: 15 times, 12 wrong (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16 ; Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16 ; Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16)
+sliding Total frames rendered: 29 Janky frames: 29 (100.00%) 50th percentile: 150ms 90th percentile: 150ms 95th percentile: 300ms 99th percentile: 350ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+zooming Total frames rendered: 184 Janky frames: 176 (95.65%) 50th percentile: 117ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 300ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== PASS nothing crashed
+== PASS no errors from the app’s code

@@ -1,0 +1,7 @@
+PASS a finger that stops the page as it runs opens nothing on the bar: 40 times, 0 wrong
+PASS slides do nothing: 40 times, 0 wrong
+PASS small slips of two fingers are nothing: 25 times, 0 wrong
+PASS scrolls are the page’s: 25 times, 0 wrong
+FAIL held and along, off the bar, is nothing: 15 times, 12 wrong (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16 ; Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16 ; Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 16 left | 16)
+PASS nothing crashed
+PASS no errors from the app’s code
