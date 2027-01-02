@@ -1,0 +1,21 @@
+touch /dev/input/event2
+shot coming
+film yesterday
+== PASS slid to the arrow, yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Options for Fajr | Fajr | Prayed | More ways to use the bar | Your day, Fajr,)
+shot yesterday
+film back
+== PASS and back
+== PASS turned back, today stays
+film week
+== PASS a pinch is the week (week)
+shot week
+film weeks
+== PASS another is the weeks (weeks)
+shot weeks
+film into
+== PASS a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Friday 27 November | Back to today | Today | Options for Istighfar | Istighfar | 220 of 300 times | More ways to )
+shot into
+shot ways
+shot how
+== PASS nothing crashed
+== PASS no errors from the app’s code
