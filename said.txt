@@ -1,0 +1,23 @@
+touch /dev/input/event2
+the bar: PtttttPttttPttttPttttP [120, 170, 206, 242, 280, 316, 366, 416, 452, 489, 526, 580, 636, 672, 708, 746, 794, 844, 882, 918, 955, 1004]
+held 1 Morning adhkar | Morning adhkar | Close | Today · Done | Done | Done | Clear what’s ticked here | Clear what’s ticked here | Change its size or days | Change its size or days
+held 2 Morning adhkar | Morning adhkar | Close | Today · Done | Done | Done | Clear what’s ticked here | Clear what’s ticked here | Change its size or days | Change its size or days
+held 3 No phone before Fajr | No phone before Fajr | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+held 4 Sunscreen | Sunscreen | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+held 5 Istighfar before Fajr | Istighfar before Fajr | Close | Today · 100 times | Count one more. Istighfar before Fajr, 100 of 100 | 100 | One round of 100 | Add 10 | +10 | Add 33 | +33 | Add 100 | +100 | Done | Done | Change its size or days | Change its size or d
+held 7 Dhuhr | Dhuhr | Close | Today at 12:33 PM · everything here is optional | How it went | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when you can | Made up, A missed prayer, prayed after its time
+held 8 Learn | Learn | Close | Today · 15 minutes | 0 minutes | Your size: 15 | minutes, one minute fewer | minutes | 0 | minutes, one minute more | Mark 15 minutes done | Mark 15 minutes done | Change its size or days | Change its size or days
+held 9 Learn | Learn | Close | Today · 15 minutes | 0 minutes | Your size: 15 | minutes, one minute fewer | minutes | 0 | minutes, one minute more | Mark 15 minutes done | Mark 15 minutes done | Change its size or days | Change its size or days
+held 10 Fast | Fast | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+held 12 Vitamin D | Vitamin D | Close | Medicines · Every day | When | When, 3:51 PM | 3:51 PM | Day | Day, Today, Monday 14 December | Today, Monday 14 December | Note | Note | Anything you want to remember | Lately | Done at 8:10 AM, today | Done at 8:10 AM | today 
+held 13 The white tablet | The white tablet | Close | Medicines · Every day, twice | When | When, 3:51 PM | 3:51 PM | Day | Day, Today, Monday 14 December | Today, Monday 14 December | Note | Note | Anything you want to remember | Lately | Done at 1:20 PM, today | Don
+held 14 Water the plants | Water the plants | Close | Where it stands | Where it stands | To do | To do | Doing | Doing | Done | Done | Task | Task | Water the plants | When | Today, Monday 14 December | When | Today | Today | Tomorrow | Tomorrow | Wednesday | Wednesd
+held 15 Read with the children | Read with the children | Close | Where it stands | Where it stands | To do | To do | Doing | Doing | Done | Done | Task | Task | Read with the children | When | Today, Monday 14 December | When | Today | Today | Tomorrow | Tomorrow | W
+held 17 Before I sleep | Before I sleep | Close | Today · 4 adhkar | Before I sleep | Ayat al-Kursi, 1 time: Not yet | Ayat al-Kursi | 1 time | Subhanallah, 33 times: Not yet | Subhanallah | 33 times | Alhamdulillah, 33 times: Not yet | Alhamdulillah | 33 times | Alla
+held 18 Night cream | Night cream | Close | Today · Not done yet | Mark it done | Mark it done | Change its size or days | Change its size or days
+held 19 Tahajjud | Tahajjud | Close | Today · 2 rakahs | 0 rakahs | Your size: 2 | rakahs, one rakah fewer | rakahs | 0 | rakahs, one rakah more | Mark 2 rakahs done | Mark 2 rakahs done | Change its size or days | Change its size or days
+held 20 Call my mother | Call my mother | Close | Where it stands | Where it stands | To do | To do | Doing | Doing | Done | Done | Task | Task | Call my mother | When | Today, Monday 14 December | When | Today | Today | Tomorrow | Tomorrow | Wednesday | Wednesday | T
+shot no-water
+== FAIL water is there to pull
+== PASS nothing crashed
+== PASS no errors from the app’s code
