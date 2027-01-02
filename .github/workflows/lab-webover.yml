@@ -1,0 +1,36 @@
+# The website updated under a Chrome that is signed in. Runs only on this branch, which is never merged. Publishes nothing.
+name: Website over the old one
+on:
+  push:
+    branches: [lab15-webover]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  over:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: c738e12bb96285ec53853165c6335db368a87384, path: old }
+      - uses: actions/checkout@v4
+        with: { ref: b6e32a8e2b701a7d7a480ba53cd8d9ff317695f9, path: new }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - name: Both websites
+        run: |
+          npm ci --no-audit --no-fund & 
+          for v in old new; do (cd $v && cp -r ../lab lab && npm ci --no-audit --no-fund && python3 lab/patch.py && npx expo export --platform web --output-dir dist --clear) > /tmp/$v.log 2>&1 & done; wait
+          tail -n 3 /tmp/old.log; tail -n 3 /tmp/new.log; mv old/dist dist-old; mv new/dist dist-new; if grep -rlq muhasabah-api.onrender.com dist-old dist-new; then echo 'the live address is in it'; exit 1; fi
+      - name: Chrome
+        run: |
+          mkdir -p shots; echo dist-old > /tmp/now; (node lab/serve.mjs > /tmp/serve.log 2>&1 &)
+          (npx jest --rootDir . --testMatch '**/lab/server.test.ts' --testPathIgnorePatterns '/node_modules/' '/old/' '/new/' --modulePathIgnorePatterns '/old/' '/new/' --forceExit > shots/server.txt 2>&1 &)
+          for u in localhost:3611/about localhost:8123; do for i in $(seq 90); do curl -sf $u > /dev/null && break; sleep 1; done; done; curl -s localhost:3611/about || cat shots/server.txt
+          node lab/over.mjs
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh webover
