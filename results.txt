@@ -1,0 +1,72 @@
+slow -20.0 default -10.0 fast -30.0
+AT 1901.054 first 0 ordinary begins
+AT 1910.395 first 1 ordinary begins
+AT 1919.350 first 2 slow begins
+AT 1927.563 first 3 slow begins
+AT 1933.207 first 3 MOVED A ROW
+AT 1936.781 first 4 ordinary begins
+AT 1945.969 first 5 ordinary begins
+AT 1977.903 first 6 slow begins
+AT 1987.985 first 7 slow begins
+AT 1998.380 first 8 ordinary begins
+AT 2009.272 first 9 ordinary begins
+AT 2018.956 first 10 slow begins
+AT 2027.517 first 11 slow begins
+AT 2091.783 again 0 ordinary begins
+AT 2104.353 again 1 ordinary begins
+AT 2116.792 again 2 slow begins
+AT 2123.493 again 2 MOVED A ROW
+AT 2128.075 again 3 slow begins
+AT 2134.475 again 3 MOVED A ROW
+AT 2138.191 again 4 ordinary begins
+AT 2148.388 again 5 ordinary begins
+AT 2181.593 again 6 slow begins
+AT 2191.059 again 7 slow begins
+AT 2200.283 again 8 ordinary begins
+AT 2211.487 again 9 ordinary begins
+AT 2222.723 again 10 slow begins
+AT 2232.150 again 11 slow begins
+AT 2264.278 again 12 ordinary begins
+AT 2274.528 again 13 ordinary begins
+AT 2284.496 again 14 slow begins
+AT 2293.189 again 15 slow begins
+AT 2302.294 again 16 ordinary begins
+AT 2312.862 again 17 ordinary begins
+AT 2345.935 again 18 slow begins
+AT 2354.594 again 19 slow begins
+AT 2363.500 again 20 ordinary begins
+AT 2373.180 again 21 ordinary begins
+AT 2383.403 again 22 slow begins
+AT 2392.509 again 23 slow begins
+FAIL again: 24 scrolls that begin on a row move no row and open nothing (2 up slow: ["Morning adhkar", "No phone before Fajr", "Quran", "Istighfar", "Learn", "Fast", "Gym"] then ["Morning adhkar", "No phone before Fajr", "Quran", "Fast", "Istighfar", "Learn", "Gym"]; 3 down slow: ["Morning adhkar", "No phone before Fajr", "Quran", "Fast", "Istighfar", "Learn", "Gym"] then ["Morning adhkar", "No phone before Fajr", "Fast", "Istighfar", "Quran", "Learn", "Gym"])
+AT 2446.597 third 0 ordinary begins
+AT 2456.882 third 1 ordinary begins
+AT 2468.173 third 2 slow begins
+AT 2474.400 third 2 MOVED A ROW
+AT 2477.636 third 3 slow begins
+AT 2483.429 third 3 MOVED A ROW
+AT 2486.871 third 4 ordinary begins
+AT 2497.351 third 5 ordinary begins
+AT 2544.798 third 6 slow begins
+AT 2554.336 third 7 slow begins
+AT 2563.391 third 8 ordinary begins
+AT 2574.266 third 9 ordinary begins
+AT 2584.669 third 10 slow begins
+AT 2594.383 third 11 slow begins
+AT 2626.322 third 12 ordinary begins
+AT 2636.857 third 13 ordinary begins
+AT 2647.302 third 14 slow begins
+AT 2656.386 third 15 slow begins
+AT 2665.781 third 16 ordinary begins
+AT 2676.345 third 17 ordinary begins
+AT 2708.799 third 18 slow begins
+AT 2717.875 third 19 slow begins
+AT 2727.320 third 20 ordinary begins
+AT 2736.911 third 21 ordinary begins
+AT 2747.475 third 22 slow begins
+AT 2756.723 third 23 slow begins
+FAIL third: 24 scrolls that begin on a row move no row and open nothing (2 up slow: ["Morning adhkar", "No phone before Fajr", "Quran", "Istighfar", "Learn", "Fast", "Gym"] then ["Morning adhkar", "No phone before Fajr", "Quran", "Fast", "Istighfar", "Learn", "Gym"]; 3 down slow: ["Morning adhkar", "No phone before Fajr", "Quran", "Fast", "Istighfar", "Learn", "Gym"] then ["Morning adhkar", "No phone before Fajr", "Fast", "Istighfar", "Quran", "Learn", "Gym"])
+FAIL typed at the machine's speed, at once (Bes | Buy dates | Btesuy da | Btesuy da | Buy dates)
+PASS typed at the machine's speed, keyboard at rest (Buy dates | Buy dates | Buy dates | Buy dates | Buy dates)
+PASS typed letter by letter (Buy dates | Buy dates | Buy dates | Buy dates | Buy dates)
+PASS dark: the page is yesterday's

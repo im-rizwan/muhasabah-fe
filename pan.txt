@@ -1,0 +1,876 @@
+Filtering the log data using "composedMessage CONTAINS "LABPAN""
+Timestamp               Ty Process[PID:TID]
+2027-01-02 10:16:35.644 Df Muhasabah[53389:22fbc] LABPAN stood 293 ms until 1878.065
+2027-01-02 10:16:41.690 Df Muhasabah[53389:22fbc] LABPAN stood 337 ms until 1884.112
+2027-01-02 10:16:44.957 Df Muhasabah[53389:22fbc] LABPAN stood 3266 ms until 1887.378
+2027-01-02 10:16:45.327 Df Muhasabah[53389:22fbc] LABPAN stood 133 ms until 1887.748
+2027-01-02 10:16:51.053 Df Muhasabah[53389:22fbc] LABPAN stood 260 ms until 1893.475
+2027-01-02 10:16:52.099 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 began touch=1894.450 now=1894.521 at=611.7
+2027-01-02 10:16:52.125 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 move touch=1894.534 now=1894.547 at=608.7 moved=-3.0 state=0
+2027-01-02 10:16:52.146 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 move touch=1894.550 now=1894.568 at=605.7 moved=-6.0 state=0
+2027-01-02 10:16:52.163 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 move touch=1894.567 now=1894.584 at=602.0 moved=-9.7 state=0
+2027-01-02 10:16:52.182 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 move touch=1894.584 now=1894.603 at=598.7 moved=-13.0 state=0
+2027-01-02 10:16:53.300 Df Muhasabah[53389:22fbc] LABPAN 0x11bb6bb60 reset now=1895.721 state=0
+2027-01-02 10:16:53.304 Df Muhasabah[53389:22fbc] LABPAN stood 1109 ms until 1895.725
+2027-01-02 10:16:59.088 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 began touch=1901.497 now=1901.509 at=560.0
+2027-01-02 10:16:59.147 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1901.547 now=1901.568 at=553.7 moved=-6.3 state=0
+2027-01-02 10:16:59.163 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1901.580 now=1901.584 at=538.3 moved=-21.7 state=0
+2027-01-02 10:16:59.486 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 reset now=1901.907 state=0
+2027-01-02 10:17:01.400 Df Muhasabah[53389:22fbc] LABPAN stood 2228 ms until 1903.822
+2027-01-02 10:17:02.471 Df Muhasabah[53389:22fbc] LABPAN stood 158 ms until 1904.892
+2027-01-02 10:17:08.418 Df Muhasabah[53389:22fbc] LABPAN 0x11bb64e40 began touch=1910.820 now=1910.839 at=330.0
+2027-01-02 10:17:08.466 Df Muhasabah[53389:22fbc] LABPAN 0x11bb64e40 move touch=1910.870 now=1910.888 at=336.3 moved=6.3 state=0
+2027-01-02 10:17:08.480 Df Muhasabah[53389:22fbc] LABPAN 0x11bb64e40 move touch=1910.887 now=1910.901 at=343.7 moved=13.7 state=0
+2027-01-02 10:17:08.819 Df Muhasabah[53389:22fbc] LABPAN 0x11bb64e40 reset now=1911.240 state=0
+2027-01-02 10:17:10.631 Df Muhasabah[53389:22fbc] LABPAN stood 2139 ms until 1913.053
+2027-01-02 10:17:11.677 Df Muhasabah[53389:22fbc] LABPAN stood 145 ms until 1914.099
+2027-01-02 10:17:17.432 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 began touch=1919.845 now=1919.853 at=560.0
+2027-01-02 10:17:17.480 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1919.894 now=1919.901 at=557.0 moved=-3.0 state=0
+2027-01-02 10:17:17.498 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1919.912 now=1919.919 at=553.7 moved=-6.3 state=0
+2027-01-02 10:17:17.529 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1919.945 now=1919.951 at=546.3 moved=-13.7 state=0
+2027-01-02 10:17:18.216 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 reset now=1920.637 state=0
+2027-01-02 10:17:18.225 Df Muhasabah[53389:22fbc] LABPAN stood 712 ms until 1920.646
+2027-01-02 10:17:20.096 Df Muhasabah[53389:22fbc] LABPAN stood 225 ms until 1922.518
+2027-01-02 10:17:25.684 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 began touch=1928.091 now=1928.105 at=330.0
+2027-01-02 10:17:25.730 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.141 now=1928.151 at=333.0 moved=3.0 state=0
+2027-01-02 10:17:25.747 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.158 now=1928.168 at=336.3 moved=6.3 state=0
+2027-01-02 10:17:25.764 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.174 now=1928.185 at=340.0 moved=10.0 state=0
+2027-01-02 10:17:25.780 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.191 now=1928.201 at=343.7 moved=3.7 state=1
+2027-01-02 10:17:25.855 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.258 now=1928.276 at=360.0 moved=20.0 state=2
+2027-01-02 10:17:25.863 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.274 now=1928.285 at=364.3 moved=24.3 state=2
+2027-01-02 10:17:25.898 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.307 now=1928.320 at=373.3 moved=33.3 state=2
+2027-01-02 10:17:25.930 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.324 now=1928.352 at=377.7 moved=37.7 state=2
+2027-01-02 10:17:25.950 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.358 now=1928.372 at=387.0 moved=47.0 state=2
+2027-01-02 10:17:25.968 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.374 now=1928.390 at=391.7 moved=51.7 state=2
+2027-01-02 10:17:25.997 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.391 now=1928.419 at=396.3 moved=56.3 state=2
+2027-01-02 10:17:26.014 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.424 now=1928.436 at=406.0 moved=66.0 state=2
+2027-01-02 10:17:26.037 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.441 now=1928.458 at=410.7 moved=70.7 state=2
+2027-01-02 10:17:26.042 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 HELD now=1928.463 state=2 moved=70.7 at=410.7 moves=13
+2027-01-02 10:17:26.047 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.458 now=1928.469 at=415.3 moved=75.3 state=2
+2027-01-02 10:17:26.064 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.474 now=1928.485 at=420.3 moved=80.3 state=2
+2027-01-02 10:17:26.080 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.491 now=1928.501 at=425.0 moved=85.0 state=2
+2027-01-02 10:17:26.097 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.508 now=1928.518 at=429.7 moved=89.7 state=2
+2027-01-02 10:17:26.117 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.524 now=1928.539 at=434.7 moved=94.7 state=2
+2027-01-02 10:17:26.130 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.541 now=1928.551 at=439.3 moved=99.3 state=2
+2027-01-02 10:17:26.147 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.558 now=1928.568 at=444.0 moved=104.0 state=2
+2027-01-02 10:17:26.163 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.574 now=1928.584 at=448.7 moved=108.7 state=2
+2027-01-02 10:17:26.180 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.591 now=1928.601 at=453.3 moved=113.3 state=2
+2027-01-02 10:17:26.199 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.608 now=1928.620 at=457.7 moved=117.7 state=2
+2027-01-02 10:17:26.216 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.624 now=1928.637 at=462.3 moved=122.3 state=2
+2027-01-02 10:17:26.230 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.641 now=1928.652 at=466.7 moved=126.7 state=2
+2027-01-02 10:17:26.247 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.658 now=1928.668 at=471.0 moved=131.0 state=2
+2027-01-02 10:17:26.263 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.674 now=1928.685 at=475.3 moved=135.3 state=2
+2027-01-02 10:17:26.280 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.691 now=1928.701 at=479.7 moved=139.7 state=2
+2027-01-02 10:17:26.297 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.708 now=1928.718 at=483.7 moved=143.7 state=2
+2027-01-02 10:17:26.313 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.724 now=1928.734 at=487.7 moved=147.7 state=2
+2027-01-02 10:17:26.330 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.741 now=1928.751 at=491.3 moved=151.3 state=2
+2027-01-02 10:17:26.346 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.758 now=1928.768 at=495.0 moved=155.0 state=2
+2027-01-02 10:17:26.363 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.774 now=1928.785 at=498.7 moved=158.7 state=2
+2027-01-02 10:17:26.379 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.791 now=1928.801 at=501.7 moved=161.7 state=2
+2027-01-02 10:17:26.396 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.808 now=1928.818 at=504.7 moved=164.7 state=2
+2027-01-02 10:17:26.414 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.823 now=1928.835 at=507.3 moved=167.3 state=2
+2027-01-02 10:17:26.431 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.841 now=1928.852 at=509.7 moved=169.7 state=2
+2027-01-02 10:17:26.446 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 move touch=1928.858 now=1928.868 at=510.0 moved=170.0 state=2
+2027-01-02 10:17:26.451 Df Muhasabah[53389:22fbc] LABPAN 0x11bb78dd0 reset now=1928.872 state=0
+2027-01-02 10:17:27.785 Df Muhasabah[53389:22fbc] LABPAN stood 211 ms until 1930.206
+2027-01-02 10:17:34.946 Df Muhasabah[53389:22fbc] LABPAN 0x11bb67620 began touch=1937.339 now=1937.367 at=560.0
+2027-01-02 10:17:34.980 Df Muhasabah[53389:22fbc] LABPAN 0x11bb67620 move touch=1937.389 now=1937.401 at=553.7 moved=-6.3 state=0
+2027-01-02 10:17:34.999 Df Muhasabah[53389:22fbc] LABPAN 0x11bb67620 move touch=1937.406 now=1937.420 at=546.3 moved=-13.7 state=0
+2027-01-02 10:17:35.333 Df Muhasabah[53389:22fbc] LABPAN 0x11bb67620 reset now=1937.755 state=0
+2027-01-02 10:17:37.149 Df Muhasabah[53389:22fbc] LABPAN stood 2155 ms until 1939.570
+2027-01-02 10:17:38.196 Df Muhasabah[53389:22fbc] LABPAN stood 144 ms until 1940.617
+2027-01-02 10:17:43.964 Df Muhasabah[53389:22fbc] LABPAN 0x11bb706c0 began touch=1946.382 now=1946.386 at=330.0
+2027-01-02 10:17:44.030 Df Muhasabah[53389:22fbc] LABPAN 0x11bb706c0 move touch=1946.448 now=1946.452 at=343.7 moved=13.7 state=0
+2027-01-02 10:17:44.383 Df Muhasabah[53389:22fbc] LABPAN 0x11bb706c0 reset now=1946.805 state=0
+2027-01-02 10:17:46.181 Df Muhasabah[53389:22fbc] LABPAN stood 2148 ms until 1948.603
+2027-01-02 10:17:52.768 Df Muhasabah[55332:244a5] LABPAN stood 222 ms until 1955.189
+2027-01-02 10:17:58.591 Df Muhasabah[55332:244a5] LABPAN stood 865 ms until 1961.013
+2027-01-02 10:17:59.292 Df Muhasabah[55332:244a5] LABPAN stood 365 ms until 1961.714
+2027-01-02 10:18:00.250 Df Muhasabah[55332:244a5] LABPAN stood 232 ms until 1962.672
+2027-01-02 10:18:08.072 Df Muhasabah[55332:244a5] LABPAN stood 206 ms until 1970.494
+2027-01-02 10:18:08.212 Df Muhasabah[55332:244a5] LABPAN stood 124 ms until 1970.633
+2027-01-02 10:18:08.874 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 began touch=1971.240 now=1971.295 at=611.7
+2027-01-02 10:18:08.913 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 move touch=1971.323 now=1971.334 at=608.7 moved=-3.0 state=0
+2027-01-02 10:18:08.930 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 move touch=1971.340 now=1971.351 at=605.7 moved=-6.0 state=0
+2027-01-02 10:18:08.947 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 move touch=1971.357 now=1971.368 at=602.0 moved=-9.7 state=0
+2027-01-02 10:18:08.964 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 move touch=1971.373 now=1971.386 at=598.7 moved=-13.0 state=0
+2027-01-02 10:18:10.083 Df Muhasabah[55332:244a5] LABPAN 0x11fdd34e0 reset now=1972.504 state=0
+2027-01-02 10:18:10.086 Df Muhasabah[55332:244a5] LABPAN stood 1138 ms until 1972.507
+2027-01-02 10:18:14.854 Df Muhasabah[55332:244a5] LABPAN stood 126 ms until 1977.275
+2027-01-02 10:18:16.220 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 began touch=1978.622 now=1978.641 at=560.0
+2027-01-02 10:18:16.265 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=1978.672 now=1978.687 at=557.0 moved=-3.0 state=0
+2027-01-02 10:18:16.282 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=1978.689 now=1978.703 at=553.7 moved=-6.3 state=0
+2027-01-02 10:18:16.302 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=1978.706 now=1978.723 at=550.0 moved=-10.0 state=0
+2027-01-02 10:18:16.983 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 reset now=1979.404 state=0
+2027-01-02 10:18:16.986 Df Muhasabah[55332:244a5] LABPAN stood 679 ms until 1979.408
+2027-01-02 10:18:18.409 Df Muhasabah[55332:244a5] LABPAN stood 302 ms until 1980.831
+2027-01-02 10:18:19.066 Df Muhasabah[55332:244a5] LABPAN stood 120 ms until 1981.487
+2027-01-02 10:18:21.322 Df Muhasabah[55332:244a5] LABPAN stood 134 ms until 1983.743
+2027-01-02 10:18:24.844 Df Muhasabah[55332:244a5] LABPAN stood 136 ms until 1987.265
+2027-01-02 10:18:26.253 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 began touch=1988.657 now=1988.675 at=330.0
+2027-01-02 10:18:26.297 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=1988.707 now=1988.718 at=333.0 moved=3.0 state=0
+2027-01-02 10:18:26.314 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=1988.724 now=1988.735 at=336.3 moved=6.3 state=0
+2027-01-02 10:18:26.331 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=1988.740 now=1988.752 at=340.0 moved=10.0 state=0
+2027-01-02 10:18:27.015 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 reset now=1989.437 state=0
+2027-01-02 10:18:27.018 Df Muhasabah[55332:244a5] LABPAN stood 692 ms until 1989.440
+2027-01-02 10:18:28.682 Df Muhasabah[55332:244a5] LABPAN stood 275 ms until 1991.104
+2027-01-02 10:18:36.650 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 began touch=1999.058 now=1999.072 at=560.0
+2027-01-02 10:18:36.697 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=1999.108 now=1999.118 at=553.7 moved=-6.3 state=0
+2027-01-02 10:18:36.714 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=1999.124 now=1999.135 at=546.3 moved=-13.7 state=0
+2027-01-02 10:18:37.050 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 reset now=1999.471 state=0
+2027-01-02 10:18:38.850 Df Muhasabah[55332:244a5] LABPAN stood 2124 ms until 2001.272
+2027-01-02 10:18:39.980 Df Muhasabah[55332:244a5] LABPAN stood 234 ms until 2002.401
+2027-01-02 10:18:40.227 Df Muhasabah[55332:244a5] LABPAN stood 120 ms until 2002.648
+2027-01-02 10:18:47.419 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4880 began touch=2009.830 now=2009.841 at=330.0
+2027-01-02 10:18:47.480 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4880 move touch=2009.880 now=2009.902 at=336.3 moved=6.3 state=0
+2027-01-02 10:18:47.498 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4880 move touch=2009.897 now=2009.919 at=343.7 moved=13.7 state=0
+2027-01-02 10:18:47.835 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4880 reset now=2010.256 state=0
+2027-01-02 10:18:49.632 Df Muhasabah[55332:244a5] LABPAN stood 2126 ms until 2012.054
+2027-01-02 10:18:50.722 Df Muhasabah[55332:244a5] LABPAN stood 194 ms until 2013.144
+2027-01-02 10:18:57.014 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 began touch=2019.433 now=2019.436 at=560.0
+2027-01-02 10:18:57.080 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=2019.483 now=2019.501 at=557.0 moved=-3.0 state=0
+2027-01-02 10:18:57.096 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=2019.500 now=2019.518 at=553.7 moved=-6.3 state=0
+2027-01-02 10:18:57.097 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=2019.516 now=2019.518 at=550.3 moved=-9.7 state=0
+2027-01-02 10:18:57.130 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 move touch=2019.533 now=2019.551 at=546.3 moved=-13.7 state=0
+2027-01-02 10:18:57.800 Df Muhasabah[55332:244a5] LABPAN 0x11fdd4270 reset now=2020.222 state=0
+2027-01-02 10:18:57.803 Df Muhasabah[55332:244a5] LABPAN stood 677 ms until 2020.224
+2027-01-02 10:18:59.116 Df Muhasabah[55332:244a5] LABPAN stood 208 ms until 2021.538
+2027-01-02 10:19:01.248 Df Muhasabah[55332:244a5] LABPAN stood 121 ms until 2023.670
+2027-01-02 10:19:05.649 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 began touch=2028.060 now=2028.070 at=330.0
+2027-01-02 10:19:05.698 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=2028.109 now=2028.119 at=333.0 moved=3.0 state=0
+2027-01-02 10:19:05.730 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=2028.127 now=2028.151 at=336.3 moved=6.3 state=0
+2027-01-02 10:19:05.746 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=2028.144 now=2028.168 at=339.7 moved=9.7 state=0
+2027-01-02 10:19:05.748 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 move touch=2028.160 now=2028.169 at=343.7 moved=13.7 state=0
+2027-01-02 10:19:06.418 Df Muhasabah[55332:244a5] LABPAN 0x11fdd3af0 reset now=2028.839 state=0
+2027-01-02 10:19:06.423 Df Muhasabah[55332:244a5] LABPAN stood 693 ms until 2028.844
+2027-01-02 10:19:08.137 Df Muhasabah[55332:244a5] LABPAN stood 209 ms until 2030.558
+2027-01-02 10:19:46.554 Df Muhasabah[57588:269d7] LABPAN stood 265 ms until 2068.975
+2027-01-02 10:19:51.902 Df Muhasabah[57588:269d7] LABPAN stood 771 ms until 2074.323
+2027-01-02 10:19:53.473 Df Muhasabah[57588:269d7] LABPAN stood 193 ms until 2075.895
+2027-01-02 10:20:02.137 Df Muhasabah[57588:269d7] LABPAN stood 166 ms until 2084.559
+2027-01-02 10:20:03.924 Df Muhasabah[57588:269d7] LABPAN 0x11e03ba40 began touch=2085.203 now=2086.345 at=611.7
+2027-01-02 10:20:03.931 Df Muhasabah[57588:269d7] LABPAN 0x11e03ba40 move touch=2085.287 now=2086.353 at=608.7 moved=-3.0 state=0
+2027-01-02 10:20:03.932 Df Muhasabah[57588:269d7] LABPAN 0x11e03ba40 move touch=2086.337 now=2086.354 at=393.3 moved=-218.3 state=0
+2027-01-02 10:20:04.048 Df Muhasabah[57588:269d7] LABPAN 0x11e03ba40 reset now=2086.469 state=0
+2027-01-02 10:20:04.050 Df Muhasabah[57588:269d7] LABPAN stood 1260 ms until 2086.471
+2027-01-02 10:20:06.216 Df Muhasabah[57588:269d7] LABPAN stood 146 ms until 2088.637
+2027-01-02 10:20:07.553 Df Muhasabah[57588:269d7] LABPAN stood 122 ms until 2089.975
+2027-01-02 10:20:07.697 Df Muhasabah[57588:269d7] LABPAN stood 126 ms until 2090.118
+2027-01-02 10:20:10.136 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 began touch=2092.543 now=2092.558 at=560.0
+2027-01-02 10:20:10.180 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2092.593 now=2092.602 at=553.7 moved=-6.3 state=0
+2027-01-02 10:20:10.213 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2092.627 now=2092.635 at=538.3 moved=-21.7 state=0
+2027-01-02 10:20:10.535 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 reset now=2092.957 state=0
+2027-01-02 10:20:12.335 Df Muhasabah[57588:269d7] LABPAN stood 2123 ms until 2094.756
+2027-01-02 10:20:13.501 Df Muhasabah[57588:269d7] LABPAN stood 250 ms until 2095.923
+2027-01-02 10:20:14.330 Df Muhasabah[57588:269d7] LABPAN stood 158 ms until 2096.751
+2027-01-02 10:20:14.476 Df Muhasabah[57588:269d7] LABPAN stood 126 ms until 2096.898
+2027-01-02 10:20:15.612 Df Muhasabah[57588:269d7] LABPAN stood 121 ms until 2098.034
+2027-01-02 10:20:22.606 Df Muhasabah[57588:269d7] LABPAN 0x11e03cf50 began touch=2105.014 now=2105.027 at=330.0
+2027-01-02 10:20:22.664 Df Muhasabah[57588:269d7] LABPAN 0x11e03cf50 move touch=2105.064 now=2105.086 at=336.3 moved=6.3 state=0
+2027-01-02 10:20:22.680 Df Muhasabah[57588:269d7] LABPAN 0x11e03cf50 move touch=2105.081 now=2105.102 at=343.7 moved=13.7 state=0
+2027-01-02 10:20:23.016 Df Muhasabah[57588:269d7] LABPAN 0x11e03cf50 reset now=2105.438 state=0
+2027-01-02 10:20:24.816 Df Muhasabah[57588:269d7] LABPAN stood 2127 ms until 2107.238
+2027-01-02 10:20:26.066 Df Muhasabah[57588:269d7] LABPAN stood 315 ms until 2108.488
+2027-01-02 10:20:26.843 Df Muhasabah[57588:269d7] LABPAN stood 131 ms until 2109.264
+2027-01-02 10:20:28.274 Df Muhasabah[57588:269d7] LABPAN stood 122 ms until 2110.695
+2027-01-02 10:20:31.679 Df Muhasabah[57588:269d7] LABPAN stood 128 ms until 2114.101
+2027-01-02 10:20:32.954 Df Muhasabah[57588:269d7] LABPAN stood 124 ms until 2115.376
+2027-01-02 10:20:33.114 Df Muhasabah[57588:269d7] LABPAN stood 123 ms until 2115.535
+2027-01-02 10:20:33.671 Df Muhasabah[57588:269d7] LABPAN stood 140 ms until 2116.092
+2027-01-02 10:20:35.118 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 began touch=2117.517 now=2117.539 at=560.0
+2027-01-02 10:20:35.164 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.567 now=2117.585 at=557.0 moved=-3.0 state=0
+2027-01-02 10:20:35.182 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.584 now=2117.604 at=553.7 moved=-6.3 state=0
+2027-01-02 10:20:35.197 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.600 now=2117.619 at=550.0 moved=-10.0 state=0
+2027-01-02 10:20:35.225 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.634 now=2117.647 at=542.7 moved=-7.3 state=1
+2027-01-02 10:20:35.233 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.650 now=2117.654 at=538.3 moved=-4.3 state=1
+2027-01-02 10:20:35.332 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.734 now=2117.754 at=516.7 moved=-26.0 state=2
+2027-01-02 10:20:35.350 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.767 now=2117.771 at=507.7 moved=-35.0 state=2
+2027-01-02 10:20:35.380 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.784 now=2117.802 at=503.0 moved=-39.7 state=2
+2027-01-02 10:20:35.397 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.800 now=2117.818 at=498.3 moved=-44.3 state=2
+2027-01-02 10:20:35.414 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.817 now=2117.835 at=493.7 moved=-49.0 state=2
+2027-01-02 10:20:35.429 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.834 now=2117.851 at=488.7 moved=-54.0 state=2
+2027-01-02 10:20:35.447 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.850 now=2117.869 at=484.0 moved=-58.7 state=2
+2027-01-02 10:20:35.464 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.867 now=2117.885 at=479.3 moved=-63.3 state=2
+2027-01-02 10:20:35.470 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 HELD now=2117.891 state=2 moved=-63.3 at=479.3 moves=13
+2027-01-02 10:20:35.480 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.884 now=2117.901 at=474.7 moved=-68.0 state=2
+2027-01-02 10:20:35.496 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.900 now=2117.918 at=469.7 moved=-73.0 state=2
+2027-01-02 10:20:35.514 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.917 now=2117.935 at=465.0 moved=-77.7 state=2
+2027-01-02 10:20:35.530 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.934 now=2117.951 at=460.3 moved=-82.3 state=2
+2027-01-02 10:20:35.547 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.950 now=2117.969 at=455.3 moved=-87.3 state=2
+2027-01-02 10:20:35.563 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.967 now=2117.985 at=450.7 moved=-92.0 state=2
+2027-01-02 10:20:35.580 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2117.984 now=2118.001 at=446.0 moved=-96.7 state=2
+2027-01-02 10:20:35.596 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.000 now=2118.018 at=441.3 moved=-101.3 state=2
+2027-01-02 10:20:35.614 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.017 now=2118.035 at=436.7 moved=-106.0 state=2
+2027-01-02 10:20:35.631 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.034 now=2118.052 at=432.3 moved=-110.3 state=2
+2027-01-02 10:20:35.648 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.050 now=2118.069 at=427.7 moved=-115.0 state=2
+2027-01-02 10:20:35.663 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.067 now=2118.085 at=423.3 moved=-119.3 state=2
+2027-01-02 10:20:35.681 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.084 now=2118.102 at=419.0 moved=-123.7 state=2
+2027-01-02 10:20:35.696 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.100 now=2118.118 at=414.7 moved=-128.0 state=2
+2027-01-02 10:20:35.713 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.117 now=2118.134 at=410.3 moved=-132.3 state=2
+2027-01-02 10:20:35.730 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.134 now=2118.151 at=406.3 moved=-136.3 state=2
+2027-01-02 10:20:35.747 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.149 now=2118.168 at=402.3 moved=-140.3 state=2
+2027-01-02 10:20:35.765 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.167 now=2118.187 at=398.7 moved=-144.0 state=2
+2027-01-02 10:20:35.780 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.184 now=2118.201 at=395.0 moved=-147.7 state=2
+2027-01-02 10:20:35.797 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.200 now=2118.218 at=391.3 moved=-151.3 state=2
+2027-01-02 10:20:35.813 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.217 now=2118.235 at=388.3 moved=-154.3 state=2
+2027-01-02 10:20:35.829 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.233 now=2118.251 at=385.3 moved=-157.3 state=2
+2027-01-02 10:20:35.847 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.250 now=2118.268 at=382.7 moved=-160.0 state=2
+2027-01-02 10:20:35.864 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.267 now=2118.285 at=380.3 moved=-162.3 state=2
+2027-01-02 10:20:35.879 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 move touch=2118.284 now=2118.301 at=380.0 moved=-162.7 state=2
+2027-01-02 10:20:35.890 Df Muhasabah[57588:269d7] LABPAN 0x11e03c7d0 reset now=2118.312 state=0
+2027-01-02 10:20:37.276 Df Muhasabah[57588:269d7] LABPAN stood 244 ms until 2119.698
+2027-01-02 10:20:39.584 Df Muhasabah[57588:269d7] LABPAN stood 132 ms until 2122.005
+2027-01-02 10:20:43.278 Df Muhasabah[57588:269d7] LABPAN stood 126 ms until 2125.699
+2027-01-02 10:20:43.439 Df Muhasabah[57588:269d7] LABPAN stood 129 ms until 2125.861
+2027-01-02 10:20:46.217 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 began touch=2128.616 now=2128.638 at=330.0
+2027-01-02 10:20:46.248 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.666 now=2128.670 at=333.0 moved=3.0 state=0
+2027-01-02 10:20:46.284 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.683 now=2128.705 at=336.3 moved=6.3 state=0
+2027-01-02 10:20:46.297 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.700 now=2128.718 at=340.0 moved=10.0 state=0
+2027-01-02 10:20:46.314 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.716 now=2128.735 at=343.7 moved=3.7 state=1
+2027-01-02 10:20:46.381 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.782 now=2128.803 at=360.0 moved=20.0 state=2
+2027-01-02 10:20:46.397 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.800 now=2128.818 at=364.3 moved=24.3 state=2
+2027-01-02 10:20:46.420 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.833 now=2128.841 at=373.3 moved=33.3 state=2
+2027-01-02 10:20:46.447 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.850 now=2128.868 at=377.7 moved=37.7 state=2
+2027-01-02 10:20:46.467 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.866 now=2128.889 at=382.3 moved=42.3 state=2
+2027-01-02 10:20:46.480 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.883 now=2128.902 at=387.0 moved=47.0 state=2
+2027-01-02 10:20:46.497 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.900 now=2128.918 at=391.7 moved=51.7 state=2
+2027-01-02 10:20:46.513 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.916 now=2128.935 at=396.3 moved=56.3 state=2
+2027-01-02 10:20:46.530 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.933 now=2128.952 at=401.3 moved=61.3 state=2
+2027-01-02 10:20:46.547 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.965 now=2128.968 at=410.7 moved=70.7 state=2
+2027-01-02 10:20:46.570 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 HELD now=2128.991 state=2 moved=70.7 at=410.7 moves=14
+2027-01-02 10:20:46.580 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2128.983 now=2129.001 at=415.3 moved=75.3 state=2
+2027-01-02 10:20:46.596 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.000 now=2129.018 at=420.3 moved=80.3 state=2
+2027-01-02 10:20:46.613 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.032 now=2129.035 at=429.7 moved=89.7 state=2
+2027-01-02 10:20:46.647 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.050 now=2129.069 at=434.7 moved=94.7 state=2
+2027-01-02 10:20:46.663 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.066 now=2129.085 at=439.3 moved=99.3 state=2
+2027-01-02 10:20:46.680 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.083 now=2129.101 at=444.0 moved=104.0 state=2
+2027-01-02 10:20:46.697 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.100 now=2129.118 at=448.7 moved=108.7 state=2
+2027-01-02 10:20:46.713 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.116 now=2129.134 at=453.3 moved=113.3 state=2
+2027-01-02 10:20:46.730 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.133 now=2129.151 at=457.7 moved=117.7 state=2
+2027-01-02 10:20:46.746 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.150 now=2129.168 at=462.3 moved=122.3 state=2
+2027-01-02 10:20:46.764 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.166 now=2129.185 at=466.7 moved=126.7 state=2
+2027-01-02 10:20:46.780 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.183 now=2129.202 at=471.0 moved=131.0 state=2
+2027-01-02 10:20:46.797 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.200 now=2129.218 at=475.3 moved=135.3 state=2
+2027-01-02 10:20:46.813 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.216 now=2129.234 at=479.7 moved=139.7 state=2
+2027-01-02 10:20:46.830 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.233 now=2129.251 at=483.7 moved=143.7 state=2
+2027-01-02 10:20:46.847 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.250 now=2129.268 at=487.7 moved=147.7 state=2
+2027-01-02 10:20:46.863 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.266 now=2129.285 at=491.3 moved=151.3 state=2
+2027-01-02 10:20:46.880 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.283 now=2129.301 at=495.0 moved=155.0 state=2
+2027-01-02 10:20:46.897 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.300 now=2129.318 at=498.7 moved=158.7 state=2
+2027-01-02 10:20:46.913 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.316 now=2129.334 at=501.7 moved=161.7 state=2
+2027-01-02 10:20:46.929 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.333 now=2129.351 at=504.7 moved=164.7 state=2
+2027-01-02 10:20:46.946 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.350 now=2129.368 at=507.3 moved=167.3 state=2
+2027-01-02 10:20:46.964 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 move touch=2129.383 now=2129.385 at=510.0 moved=170.0 state=2
+2027-01-02 10:20:46.983 Df Muhasabah[57588:269d7] LABPAN 0x11e03b430 reset now=2129.405 state=0
+2027-01-02 10:20:48.341 Df Muhasabah[57588:269d7] LABPAN stood 250 ms until 2130.763
+2027-01-02 10:20:56.377 Df Muhasabah[57588:269d7] LABPAN 0x11e03c050 began touch=2138.778 now=2138.799 at=560.0
+2027-01-02 10:20:56.413 Df Muhasabah[57588:269d7] LABPAN 0x11e03c050 move touch=2138.828 now=2138.835 at=553.7 moved=-6.3 state=0
+2027-01-02 10:20:56.447 Df Muhasabah[57588:269d7] LABPAN 0x11e03c050 move touch=2138.845 now=2138.869 at=546.3 moved=-13.7 state=0
+2027-01-02 10:20:56.784 Df Muhasabah[57588:269d7] LABPAN 0x11e03c050 reset now=2139.205 state=0
+2027-01-02 10:20:58.649 Df Muhasabah[57588:269d7] LABPAN stood 2219 ms until 2141.071
+2027-01-02 10:20:59.776 Df Muhasabah[57588:269d7] LABPAN stood 166 ms until 2142.198
+2027-01-02 10:21:00.043 Df Muhasabah[57588:269d7] LABPAN stood 132 ms until 2142.464
+2027-01-02 10:21:00.199 Df Muhasabah[57588:269d7] LABPAN stood 128 ms until 2142.621
+2027-01-02 10:21:08.731 Df Muhasabah[57588:269d7] LABPAN stood 2119 ms until 2151.153
+2027-01-02 10:21:09.936 Df Muhasabah[57588:269d7] LABPAN stood 305 ms until 2152.358
+2027-01-02 10:21:17.100 Df Muhasabah[62857:29082] LABPAN stood 238 ms until 2159.521
+2027-01-02 10:21:22.185 Df Muhasabah[62857:29082] LABPAN stood 161 ms until 2164.607
+2027-01-02 10:21:23.195 Df Muhasabah[62857:29082] LABPAN stood 1010 ms until 2165.617
+2027-01-02 10:21:23.411 Df Muhasabah[62857:29082] LABPAN stood 216 ms until 2165.833
+2027-01-02 10:21:23.868 Df Muhasabah[62857:29082] LABPAN stood 223 ms until 2166.289
+2027-01-02 10:21:24.507 Df Muhasabah[62857:29082] LABPAN stood 262 ms until 2166.929
+2027-01-02 10:21:32.315 Df Muhasabah[62857:29082] LABPAN stood 170 ms until 2174.736
+2027-01-02 10:21:32.452 Df Muhasabah[62857:29082] LABPAN stood 128 ms until 2174.873
+2027-01-02 10:21:32.921 Df Muhasabah[62857:29082] LABPAN 0x11fe41250 began touch=2175.296 now=2175.342 at=611.7
+2027-01-02 10:21:32.980 Df Muhasabah[62857:29082] LABPAN 0x11fe41250 move touch=2175.380 now=2175.401 at=608.7 moved=-3.0 state=0
+2027-01-02 10:21:32.997 Df Muhasabah[62857:29082] LABPAN 0x11fe41250 move touch=2175.396 now=2175.419 at=605.7 moved=-6.0 state=0
+2027-01-02 10:21:33.014 Df Muhasabah[62857:29082] LABPAN 0x11fe41250 move touch=2175.430 now=2175.435 at=598.7 moved=-13.0 state=0
+2027-01-02 10:21:34.149 Df Muhasabah[62857:29082] LABPAN 0x11fe41250 reset now=2176.570 state=0
+2027-01-02 10:21:34.152 Df Muhasabah[62857:29082] LABPAN stood 1148 ms until 2176.574
+2027-01-02 10:21:39.787 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 began touch=2182.193 now=2182.208 at=560.0
+2027-01-02 10:21:39.830 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2182.243 now=2182.251 at=557.0 moved=-3.0 state=0
+2027-01-02 10:21:39.848 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2182.260 now=2182.269 at=553.7 moved=-6.3 state=0
+2027-01-02 10:21:39.865 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2182.276 now=2182.286 at=550.0 moved=-10.0 state=0
+2027-01-02 10:21:40.549 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 reset now=2182.971 state=0
+2027-01-02 10:21:40.550 Df Muhasabah[62857:29082] LABPAN stood 679 ms until 2182.972
+2027-01-02 10:21:42.487 Df Muhasabah[62857:29082] LABPAN stood 204 ms until 2184.908
+2027-01-02 10:21:49.185 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 began touch=2191.598 now=2191.606 at=330.0
+2027-01-02 10:21:49.247 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2191.648 now=2191.668 at=333.0 moved=3.0 state=0
+2027-01-02 10:21:49.267 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2191.664 now=2191.688 at=336.3 moved=6.3 state=0
+2027-01-02 10:21:49.281 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2191.681 now=2191.702 at=340.0 moved=10.0 state=0
+2027-01-02 10:21:49.968 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 reset now=2192.389 state=0
+2027-01-02 10:21:49.971 Df Muhasabah[62857:29082] LABPAN stood 685 ms until 2192.393
+2027-01-02 10:21:51.261 Df Muhasabah[62857:29082] LABPAN stood 197 ms until 2193.682
+2027-01-02 10:21:58.366 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 began touch=2200.780 now=2200.787 at=560.0
+2027-01-02 10:21:58.430 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2200.830 now=2200.852 at=553.7 moved=-6.3 state=0
+2027-01-02 10:21:58.447 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2200.846 now=2200.868 at=546.3 moved=-13.7 state=0
+2027-01-02 10:21:58.785 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 reset now=2201.207 state=0
+2027-01-02 10:22:00.651 Df Muhasabah[62857:29082] LABPAN stood 2205 ms until 2203.072
+2027-01-02 10:22:01.798 Df Muhasabah[62857:29082] LABPAN stood 236 ms until 2204.220
+2027-01-02 10:22:09.802 Df Muhasabah[62857:29082] LABPAN 0x11fe72c60 began touch=2212.208 now=2212.224 at=330.0
+2027-01-02 10:22:09.848 Df Muhasabah[62857:29082] LABPAN 0x11fe72c60 move touch=2212.258 now=2212.269 at=336.3 moved=6.3 state=0
+2027-01-02 10:22:09.868 Df Muhasabah[62857:29082] LABPAN 0x11fe72c60 move touch=2212.274 now=2212.289 at=343.7 moved=13.7 state=0
+2027-01-02 10:22:10.202 Df Muhasabah[62857:29082] LABPAN 0x11fe72c60 reset now=2212.623 state=0
+2027-01-02 10:22:11.999 Df Muhasabah[62857:29082] LABPAN stood 2129 ms until 2214.421
+2027-01-02 10:22:13.143 Df Muhasabah[62857:29082] LABPAN stood 219 ms until 2215.565
+2027-01-02 10:22:20.856 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 began touch=2223.266 now=2223.278 at=560.0
+2027-01-02 10:22:20.915 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2223.316 now=2223.336 at=557.0 moved=-3.0 state=0
+2027-01-02 10:22:20.930 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2223.333 now=2223.352 at=553.7 moved=-6.3 state=0
+2027-01-02 10:22:20.947 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2223.349 now=2223.368 at=550.3 moved=-9.7 state=0
+2027-01-02 10:22:20.967 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 move touch=2223.366 now=2223.388 at=546.3 moved=-13.7 state=0
+2027-01-02 10:22:21.633 Df Muhasabah[62857:29082] LABPAN 0x11fe41fe0 reset now=2224.055 state=0
+2027-01-02 10:22:21.636 Df Muhasabah[62857:29082] LABPAN stood 692 ms until 2224.058
+2027-01-02 10:22:23.310 Df Muhasabah[62857:29082] LABPAN stood 206 ms until 2225.732
+2027-01-02 10:22:30.270 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 began touch=2232.670 now=2232.692 at=330.0
+2027-01-02 10:22:30.313 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2232.720 now=2232.735 at=333.0 moved=3.0 state=0
+2027-01-02 10:22:30.330 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2232.737 now=2232.751 at=336.3 moved=6.3 state=0
+2027-01-02 10:22:30.346 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2232.753 now=2232.768 at=339.7 moved=9.7 state=0
+2027-01-02 10:22:30.363 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 move touch=2232.770 now=2232.785 at=343.7 moved=13.7 state=0
+2027-01-02 10:22:31.034 Df Muhasabah[62857:29082] LABPAN 0x11fe41860 reset now=2233.455 state=0
+2027-01-02 10:22:31.038 Df Muhasabah[62857:29082] LABPAN stood 693 ms until 2233.459
+2027-01-02 10:22:32.922 Df Muhasabah[62857:29082] LABPAN stood 258 ms until 2235.343
+2027-01-02 10:22:33.044 Df Muhasabah[62857:29082] LABPAN stood 122 ms until 2235.465
+2027-01-02 10:22:39.744 Df Muhasabah[66505:2b527] LABPAN stood 244 ms until 2242.165
+2027-01-02 10:22:46.244 Df Muhasabah[66505:2b527] LABPAN stood 761 ms until 2248.665
+2027-01-02 10:22:46.825 Df Muhasabah[66505:2b527] LABPAN stood 344 ms until 2249.246
+2027-01-02 10:22:47.189 Df Muhasabah[66505:2b527] LABPAN stood 126 ms until 2249.610
+2027-01-02 10:22:48.026 Df Muhasabah[66505:2b527] LABPAN stood 244 ms until 2250.447
+2027-01-02 10:22:54.946 Df Muhasabah[66505:2b527] LABPAN stood 144 ms until 2257.368
+2027-01-02 10:22:55.500 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 began touch=2257.894 now=2257.921 at=611.7
+2027-01-02 10:22:55.564 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 move touch=2257.977 now=2257.985 at=608.7 moved=-3.0 state=0
+2027-01-02 10:22:55.580 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 move touch=2257.994 now=2258.001 at=605.7 moved=-6.0 state=0
+2027-01-02 10:22:55.597 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 move touch=2258.010 now=2258.018 at=602.0 moved=-9.7 state=0
+2027-01-02 10:22:55.613 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 move touch=2258.027 now=2258.035 at=598.7 moved=-13.0 state=0
+2027-01-02 10:22:56.733 Df Muhasabah[66505:2b527] LABPAN 0x1202e23a0 reset now=2259.155 state=0
+2027-01-02 10:22:56.735 Df Muhasabah[66505:2b527] LABPAN stood 1133 ms until 2259.156
+2027-01-02 10:22:59.857 Df Muhasabah[66505:2b527] LABPAN stood 135 ms until 2262.278
+2027-01-02 10:23:02.398 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 began touch=2264.811 now=2264.820 at=560.0
+2027-01-02 10:23:02.446 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2264.861 now=2264.868 at=553.7 moved=-6.3 state=0
+2027-01-02 10:23:02.463 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2264.877 now=2264.885 at=546.3 moved=-13.7 state=0
+2027-01-02 10:23:02.816 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 reset now=2265.237 state=0
+2027-01-02 10:23:04.633 Df Muhasabah[66505:2b527] LABPAN stood 2172 ms until 2267.054
+2027-01-02 10:23:05.916 Df Muhasabah[66505:2b527] LABPAN stood 374 ms until 2268.337
+2027-01-02 10:23:14.866 Df Muhasabah[66505:2b527] LABPAN stood 2144 ms until 2277.287
+2027-01-02 10:23:15.972 Df Muhasabah[66505:2b527] LABPAN stood 190 ms until 2278.394
+2027-01-02 10:23:22.535 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 began touch=2284.945 now=2284.956 at=560.0
+2027-01-02 10:23:22.580 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2284.995 now=2285.001 at=557.0 moved=-3.0 state=0
+2027-01-02 10:23:22.597 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2285.011 now=2285.018 at=553.7 moved=-6.3 state=0
+2027-01-02 10:23:22.630 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2285.028 now=2285.052 at=550.3 moved=-9.7 state=0
+2027-01-02 10:23:22.634 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2285.045 now=2285.055 at=546.3 moved=-13.7 state=0
+2027-01-02 10:23:23.301 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 reset now=2285.723 state=0
+2027-01-02 10:23:23.305 Df Muhasabah[66505:2b527] LABPAN stood 683 ms until 2285.727
+2027-01-02 10:23:24.649 Df Muhasabah[66505:2b527] LABPAN stood 227 ms until 2287.070
+2027-01-02 10:23:31.319 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 began touch=2293.719 now=2293.740 at=330.0
+2027-01-02 10:23:31.364 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 move touch=2293.769 now=2293.786 at=333.0 moved=3.0 state=0
+2027-01-02 10:23:31.381 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 move touch=2293.785 now=2293.802 at=336.3 moved=6.3 state=0
+2027-01-02 10:23:31.397 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 move touch=2293.802 now=2293.818 at=339.7 moved=9.7 state=0
+2027-01-02 10:23:31.414 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 move touch=2293.819 now=2293.835 at=343.7 moved=13.7 state=0
+2027-01-02 10:23:32.084 Df Muhasabah[66505:2b527] LABPAN 0x1202e29b0 reset now=2294.505 state=0
+2027-01-02 10:23:32.087 Df Muhasabah[66505:2b527] LABPAN stood 685 ms until 2294.508
+2027-01-02 10:23:33.442 Df Muhasabah[66505:2b527] LABPAN stood 242 ms until 2295.864
+2027-01-02 10:23:40.381 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 began touch=2302.795 now=2302.803 at=560.0
+2027-01-02 10:23:40.447 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2302.845 now=2302.868 at=553.7 moved=-6.3 state=0
+2027-01-02 10:23:40.464 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 move touch=2302.862 now=2302.885 at=546.3 moved=-13.7 state=0
+2027-01-02 10:23:40.799 Df Muhasabah[66505:2b527] LABPAN 0x1202e3130 reset now=2303.221 state=0
+2027-01-02 10:23:42.683 Df Muhasabah[66505:2b527] LABPAN stood 2221 ms until 2305.104
+2027-01-02 10:23:43.902 Df Muhasabah[66505:2b527] LABPAN stood 301 ms until 2306.324
+2027-01-02 10:23:51.002 Df Muhasabah[66505:2b527] LABPAN 0x1202e3f50 began touch=2313.405 now=2313.424 at=330.0
+2027-01-02 10:23:51.046 Df Muhasabah[66505:2b527] LABPAN 0x1202e3f50 move touch=2313.455 now=2313.468 at=336.3 moved=6.3 state=0
+2027-01-02 10:23:51.066 Df Muhasabah[66505:2b527] LABPAN 0x1202e3f50 move touch=2313.472 now=2313.488 at=343.7 moved=13.7 state=0
+2027-01-02 10:23:51.400 Df Muhasabah[66505:2b527] LABPAN 0x1202e3f50 reset now=2313.822 state=0
+2027-01-02 10:23:53.200 Df Muhasabah[66505:2b527] LABPAN stood 2137 ms until 2315.621
+2027-01-02 10:23:54.368 Df Muhasabah[66505:2b527] LABPAN stood 228 ms until 2316.790
+2027-01-02 10:24:01.909 Df Muhasabah[69930:2d72a] LABPAN stood 314 ms until 2324.330
+2027-01-02 10:24:09.493 Df Muhasabah[69930:2d72a] LABPAN stood 1176 ms until 2331.914
+2027-01-02 10:24:09.693 Df Muhasabah[69930:2d72a] LABPAN stood 201 ms until 2332.115
+2027-01-02 10:24:10.095 Df Muhasabah[69930:2d72a] LABPAN stood 254 ms until 2332.516
+2027-01-02 10:24:10.681 Df Muhasabah[69930:2d72a] LABPAN stood 187 ms until 2333.103
+2027-01-02 10:24:17.115 Df Muhasabah[69930:2d72a] LABPAN stood 137 ms until 2339.536
+2027-01-02 10:24:17.666 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 began touch=2340.049 now=2340.087 at=611.7
+2027-01-02 10:24:17.730 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 move touch=2340.132 now=2340.151 at=608.7 moved=-3.0 state=0
+2027-01-02 10:24:17.747 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 move touch=2340.149 now=2340.168 at=605.7 moved=-6.0 state=0
+2027-01-02 10:24:17.763 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 move touch=2340.166 now=2340.185 at=602.0 moved=-9.7 state=0
+2027-01-02 10:24:17.780 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 move touch=2340.182 now=2340.201 at=598.7 moved=-13.0 state=0
+2027-01-02 10:24:18.899 Df Muhasabah[69930:2d72a] LABPAN 0x11f168c80 reset now=2341.320 state=0
+2027-01-02 10:24:18.904 Df Muhasabah[69930:2d72a] LABPAN stood 1128 ms until 2341.325
+2027-01-02 10:24:24.031 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 began touch=2346.448 now=2346.453 at=560.0
+2027-01-02 10:24:24.098 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2346.498 now=2346.519 at=557.0 moved=-3.0 state=0
+2027-01-02 10:24:24.113 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2346.514 now=2346.534 at=553.7 moved=-6.3 state=0
+2027-01-02 10:24:24.130 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2346.531 now=2346.552 at=550.3 moved=-9.7 state=0
+2027-01-02 10:24:24.147 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2346.548 now=2346.568 at=546.7 moved=-13.3 state=0
+2027-01-02 10:24:24.816 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 reset now=2347.238 state=0
+2027-01-02 10:24:24.818 Df Muhasabah[69930:2d72a] LABPAN stood 681 ms until 2347.240
+2027-01-02 10:24:26.104 Df Muhasabah[69930:2d72a] LABPAN stood 208 ms until 2348.525
+2027-01-02 10:24:32.652 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 began touch=2355.062 now=2355.074 at=330.0
+2027-01-02 10:24:32.697 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2355.112 now=2355.118 at=333.0 moved=3.0 state=0
+2027-01-02 10:24:32.713 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2355.129 now=2355.135 at=336.3 moved=6.3 state=0
+2027-01-02 10:24:32.749 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2355.161 now=2355.171 at=343.3 moved=13.3 state=0
+2027-01-02 10:24:33.432 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 reset now=2355.853 state=0
+2027-01-02 10:24:33.435 Df Muhasabah[69930:2d72a] LABPAN stood 697 ms until 2355.856
+2027-01-02 10:24:34.905 Df Muhasabah[69930:2d72a] LABPAN stood 268 ms until 2357.327
+2027-01-02 10:24:41.632 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 began touch=2364.048 now=2364.053 at=560.0
+2027-01-02 10:24:41.698 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2364.114 now=2364.120 at=546.7 moved=-13.3 state=0
+2027-01-02 10:24:42.050 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 reset now=2364.471 state=0
+2027-01-02 10:24:43.867 Df Muhasabah[69930:2d72a] LABPAN stood 2166 ms until 2366.288
+2027-01-02 10:24:44.973 Df Muhasabah[69930:2d72a] LABPAN stood 196 ms until 2367.395
+2027-01-02 10:24:53.500 Df Muhasabah[69930:2d72a] LABPAN stood 2142 ms until 2375.921
+2027-01-02 10:24:54.562 Df Muhasabah[69930:2d72a] LABPAN stood 167 ms until 2376.984
+2027-01-02 10:24:59.548 Df Muhasabah[69930:2d72a] LABPAN stood 131 ms until 2381.970
+2027-01-02 10:25:01.592 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 began touch=2383.993 now=2384.013 at=560.0
+2027-01-02 10:25:01.633 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2384.043 now=2384.054 at=557.0 moved=-3.0 state=0
+2027-01-02 10:25:01.664 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2384.076 now=2384.086 at=550.3 moved=-9.7 state=0
+2027-01-02 10:25:01.684 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 move touch=2384.093 now=2384.106 at=546.7 moved=-13.3 state=0
+2027-01-02 10:25:02.352 Df Muhasabah[69930:2d72a] LABPAN 0x11f16a120 reset now=2384.774 state=0
+2027-01-02 10:25:02.355 Df Muhasabah[69930:2d72a] LABPAN stood 678 ms until 2384.776
+2027-01-02 10:25:03.683 Df Muhasabah[69930:2d72a] LABPAN stood 226 ms until 2386.104
+2027-01-02 10:25:10.635 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 began touch=2393.049 now=2393.056 at=330.0
+2027-01-02 10:25:10.697 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2393.099 now=2393.119 at=333.0 moved=3.0 state=0
+2027-01-02 10:25:10.715 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2393.132 now=2393.136 at=339.7 moved=9.7 state=0
+2027-01-02 10:25:10.747 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 move touch=2393.149 now=2393.168 at=343.3 moved=13.3 state=0
+2027-01-02 10:25:11.418 Df Muhasabah[69930:2d72a] LABPAN 0x11f1699a0 reset now=2393.839 state=0
+2027-01-02 10:25:11.420 Df Muhasabah[69930:2d72a] LABPAN stood 683 ms until 2393.841
+2027-01-02 10:25:12.844 Df Muhasabah[69930:2d72a] LABPAN stood 206 ms until 2395.265
+2027-01-02 10:25:19.690 Df Muhasabah[72285:2ef46] LABPAN stood 272 ms until 2402.112
+2027-01-02 10:25:26.234 Df Muhasabah[72285:2ef46] LABPAN stood 1055 ms until 2408.656
+2027-01-02 10:25:26.604 Df Muhasabah[72285:2ef46] LABPAN stood 359 ms until 2409.026
+2027-01-02 10:25:27.637 Df Muhasabah[72285:2ef46] LABPAN stood 239 ms until 2410.058
+2027-01-02 10:25:34.937 Df Muhasabah[72285:2ef46] LABPAN stood 197 ms until 2417.359
+2027-01-02 10:25:35.533 Df Muhasabah[72285:2ef46] LABPAN 0x11cf82230 began touch=2417.915 now=2417.954 at=611.7
+2027-01-02 10:25:35.597 Df Muhasabah[72285:2ef46] LABPAN 0x11cf82230 move touch=2417.998 now=2418.018 at=608.7 moved=-3.0 state=0
+2027-01-02 10:25:35.613 Df Muhasabah[72285:2ef46] LABPAN 0x11cf82230 move touch=2418.015 now=2418.034 at=605.7 moved=-6.0 state=0
+2027-01-02 10:25:35.632 Df Muhasabah[72285:2ef46] LABPAN 0x11cf82230 move touch=2418.048 now=2418.053 at=598.7 moved=-13.0 state=0
+2027-01-02 10:25:36.767 Df Muhasabah[72285:2ef46] LABPAN 0x11cf82230 reset now=2419.189 state=0
+2027-01-02 10:25:36.771 Df Muhasabah[72285:2ef46] LABPAN stood 1153 ms until 2419.193
+2027-01-02 10:25:42.345 Df Muhasabah[72801:2f57e] LABPAN stood 234 ms until 2424.766
+2027-01-02 10:25:48.883 Df Muhasabah[72801:2f57e] LABPAN stood 850 ms until 2431.304
+2027-01-02 10:25:49.047 Df Muhasabah[72801:2f57e] LABPAN stood 165 ms until 2431.469
+2027-01-02 10:25:49.401 Df Muhasabah[72801:2f57e] LABPAN stood 131 ms until 2431.822
+2027-01-02 10:25:50.300 Df Muhasabah[72801:2f57e] LABPAN stood 138 ms until 2432.721
+2027-01-02 10:25:57.549 Df Muhasabah[72801:2f57e] LABPAN stood 136 ms until 2439.970
+2027-01-02 10:25:58.093 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa7b0 began touch=2440.478 now=2440.515 at=611.7
+2027-01-02 10:25:58.147 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa7b0 move touch=2440.561 now=2440.568 at=608.7 moved=-3.0 state=0
+2027-01-02 10:25:58.182 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa7b0 move touch=2440.595 now=2440.603 at=602.0 moved=-9.7 state=0
+2027-01-02 10:25:58.196 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa7b0 move touch=2440.611 now=2440.618 at=598.7 moved=-13.0 state=0
+2027-01-02 10:25:59.317 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa7b0 reset now=2441.738 state=0
+2027-01-02 10:25:59.320 Df Muhasabah[72801:2f57e] LABPAN stood 1126 ms until 2441.741
+2027-01-02 10:26:04.704 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 began touch=2447.116 now=2447.125 at=560.0
+2027-01-02 10:26:04.763 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2447.166 now=2447.184 at=553.7 moved=-6.3 state=0
+2027-01-02 10:26:04.780 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2447.183 now=2447.201 at=546.3 moved=-13.7 state=0
+2027-01-02 10:26:05.118 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 reset now=2447.539 state=0
+2027-01-02 10:26:06.915 Df Muhasabah[72801:2f57e] LABPAN stood 2122 ms until 2449.337
+2027-01-02 10:26:08.044 Df Muhasabah[72801:2f57e] LABPAN stood 231 ms until 2450.465
+2027-01-02 10:26:14.148 Df Muhasabah[72801:2f57e] LABPAN stood 134 ms until 2456.569
+2027-01-02 10:26:14.317 Df Muhasabah[72801:2f57e] LABPAN stood 125 ms until 2456.739
+2027-01-02 10:26:15.050 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 began touch=2457.453 now=2457.471 at=330.0
+2027-01-02 10:26:15.098 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 move touch=2457.503 now=2457.520 at=336.3 moved=6.3 state=0
+2027-01-02 10:26:15.115 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 move touch=2457.520 now=2457.536 at=343.7 moved=13.7 state=0
+2027-01-02 10:26:15.455 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 reset now=2457.877 state=0
+2027-01-02 10:26:17.249 Df Muhasabah[72801:2f57e] LABPAN stood 2132 ms until 2459.671
+2027-01-02 10:26:18.396 Df Muhasabah[72801:2f57e] LABPAN stood 242 ms until 2460.817
+2027-01-02 10:26:26.443 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 began touch=2468.847 now=2468.864 at=560.0
+2027-01-02 10:26:26.497 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2468.897 now=2468.918 at=557.0 moved=-3.0 state=0
+2027-01-02 10:26:26.514 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2468.914 now=2468.935 at=553.7 moved=-6.3 state=0
+2027-01-02 10:26:26.531 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2468.931 now=2468.952 at=550.0 moved=-10.0 state=0
+2027-01-02 10:26:26.546 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2468.947 now=2468.968 at=546.3 moved=-3.7 state=1
+2027-01-02 10:26:26.599 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2468.997 now=2469.021 at=534.3 moved=-15.7 state=2
+2027-01-02 10:26:26.613 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.014 now=2469.035 at=530.0 moved=-20.0 state=2
+2027-01-02 10:26:26.630 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.047 now=2469.051 at=521.3 moved=-28.7 state=2
+2027-01-02 10:26:26.664 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.064 now=2469.085 at=516.7 moved=-33.3 state=2
+2027-01-02 10:26:26.680 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.081 now=2469.101 at=512.3 moved=-37.7 state=2
+2027-01-02 10:26:26.696 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.097 now=2469.118 at=507.7 moved=-42.3 state=2
+2027-01-02 10:26:26.713 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.114 now=2469.135 at=503.0 moved=-47.0 state=2
+2027-01-02 10:26:26.729 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.131 now=2469.151 at=498.3 moved=-51.7 state=2
+2027-01-02 10:26:26.746 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.164 now=2469.167 at=488.7 moved=-61.3 state=2
+2027-01-02 10:26:26.779 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.181 now=2469.201 at=484.0 moved=-66.0 state=2
+2027-01-02 10:26:26.794 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 HELD now=2469.215 state=2 moved=-66.0 at=484.0 moves=14
+2027-01-02 10:26:26.796 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.197 now=2469.218 at=479.3 moved=-70.7 state=2
+2027-01-02 10:26:26.813 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.214 now=2469.234 at=474.7 moved=-75.3 state=2
+2027-01-02 10:26:26.829 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.231 now=2469.251 at=469.7 moved=-80.3 state=2
+2027-01-02 10:26:26.846 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.247 now=2469.268 at=465.0 moved=-85.0 state=2
+2027-01-02 10:26:26.863 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.264 now=2469.285 at=460.3 moved=-89.7 state=2
+2027-01-02 10:26:26.879 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.281 now=2469.301 at=455.3 moved=-94.7 state=2
+2027-01-02 10:26:26.896 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.297 now=2469.317 at=450.7 moved=-99.3 state=2
+2027-01-02 10:26:26.913 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.314 now=2469.334 at=446.0 moved=-104.0 state=2
+2027-01-02 10:26:26.929 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.331 now=2469.351 at=441.3 moved=-108.7 state=2
+2027-01-02 10:26:26.946 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.347 now=2469.368 at=436.7 moved=-113.3 state=2
+2027-01-02 10:26:26.963 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.380 now=2469.384 at=427.7 moved=-122.3 state=2
+2027-01-02 10:26:26.996 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.397 now=2469.417 at=423.3 moved=-126.7 state=2
+2027-01-02 10:26:27.013 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.431 now=2469.434 at=414.7 moved=-135.3 state=2
+2027-01-02 10:26:27.046 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.447 now=2469.468 at=410.3 moved=-139.7 state=2
+2027-01-02 10:26:27.063 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.464 now=2469.485 at=406.3 moved=-143.7 state=2
+2027-01-02 10:26:27.080 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.481 now=2469.501 at=402.3 moved=-147.7 state=2
+2027-01-02 10:26:27.096 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.497 now=2469.518 at=398.7 moved=-151.3 state=2
+2027-01-02 10:26:27.113 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.514 now=2469.534 at=395.0 moved=-155.0 state=2
+2027-01-02 10:26:27.130 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.547 now=2469.551 at=388.3 moved=-161.7 state=2
+2027-01-02 10:26:27.163 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.564 now=2469.584 at=385.3 moved=-164.7 state=2
+2027-01-02 10:26:27.180 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.581 now=2469.601 at=382.7 moved=-167.3 state=2
+2027-01-02 10:26:27.196 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.597 now=2469.618 at=380.3 moved=-169.7 state=2
+2027-01-02 10:26:27.213 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 move touch=2469.614 now=2469.634 at=380.0 moved=-170.0 state=2
+2027-01-02 10:26:27.218 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fb540 reset now=2469.639 state=0
+2027-01-02 10:26:28.561 Df Muhasabah[72801:2f57e] LABPAN stood 248 ms until 2470.982
+2027-01-02 10:26:35.734 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 began touch=2478.143 now=2478.156 at=330.0
+2027-01-02 10:26:35.780 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.193 now=2478.202 at=333.0 moved=3.0 state=0
+2027-01-02 10:26:35.796 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.210 now=2478.218 at=336.3 moved=6.3 state=0
+2027-01-02 10:26:35.813 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.226 now=2478.235 at=340.0 moved=10.0 state=0
+2027-01-02 10:26:35.830 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.243 now=2478.252 at=343.7 moved=3.7 state=1
+2027-01-02 10:26:35.847 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.260 now=2478.268 at=347.3 moved=3.7 state=1
+2027-01-02 10:26:35.875 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.276 now=2478.296 at=351.7 moved=8.0 state=2
+2027-01-02 10:26:35.880 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.293 now=2478.301 at=355.7 moved=12.0 state=2
+2027-01-02 10:26:35.896 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.310 now=2478.318 at=360.0 moved=16.3 state=2
+2027-01-02 10:26:35.913 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.326 now=2478.334 at=364.3 moved=20.7 state=2
+2027-01-02 10:26:35.930 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.343 now=2478.351 at=368.7 moved=25.0 state=2
+2027-01-02 10:26:35.946 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.359 now=2478.368 at=373.3 moved=29.7 state=2
+2027-01-02 10:26:35.963 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.376 now=2478.385 at=377.7 moved=34.0 state=2
+2027-01-02 10:26:35.980 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.393 now=2478.401 at=382.3 moved=38.7 state=2
+2027-01-02 10:26:35.997 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.410 now=2478.418 at=387.0 moved=43.3 state=2
+2027-01-02 10:26:36.013 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.426 now=2478.435 at=391.7 moved=48.0 state=2
+2027-01-02 10:26:36.029 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.443 now=2478.451 at=396.3 moved=52.7 state=2
+2027-01-02 10:26:36.046 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.460 now=2478.468 at=401.3 moved=57.7 state=2
+2027-01-02 10:26:36.064 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.476 now=2478.485 at=406.0 moved=62.3 state=2
+2027-01-02 10:26:36.079 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.493 now=2478.501 at=410.7 moved=67.0 state=2
+2027-01-02 10:26:36.086 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 HELD now=2478.508 state=2 moved=67.0 at=410.7 moves=19
+2027-01-02 10:26:36.097 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.510 now=2478.518 at=415.3 moved=71.7 state=2
+2027-01-02 10:26:36.113 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.526 now=2478.534 at=420.3 moved=76.7 state=2
+2027-01-02 10:26:36.129 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.543 now=2478.551 at=425.0 moved=81.3 state=2
+2027-01-02 10:26:36.146 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.560 now=2478.568 at=429.7 moved=86.0 state=2
+2027-01-02 10:26:36.163 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.576 now=2478.584 at=434.7 moved=91.0 state=2
+2027-01-02 10:26:36.180 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.593 now=2478.601 at=439.3 moved=95.7 state=2
+2027-01-02 10:26:36.196 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.610 now=2478.618 at=444.0 moved=100.3 state=2
+2027-01-02 10:26:36.213 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.626 now=2478.635 at=448.7 moved=105.0 state=2
+2027-01-02 10:26:36.230 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.643 now=2478.651 at=453.3 moved=109.7 state=2
+2027-01-02 10:26:36.247 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.660 now=2478.668 at=457.7 moved=114.0 state=2
+2027-01-02 10:26:36.263 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.676 now=2478.684 at=462.3 moved=118.7 state=2
+2027-01-02 10:26:36.280 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.693 now=2478.701 at=466.7 moved=123.0 state=2
+2027-01-02 10:26:36.296 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.710 now=2478.717 at=471.0 moved=127.3 state=2
+2027-01-02 10:26:36.313 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.726 now=2478.734 at=475.3 moved=131.7 state=2
+2027-01-02 10:26:36.329 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.743 now=2478.751 at=479.7 moved=136.0 state=2
+2027-01-02 10:26:36.348 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.760 now=2478.769 at=483.7 moved=140.0 state=2
+2027-01-02 10:26:36.363 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.776 now=2478.784 at=487.7 moved=144.0 state=2
+2027-01-02 10:26:36.380 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.793 now=2478.801 at=491.3 moved=147.7 state=2
+2027-01-02 10:26:36.396 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.810 now=2478.818 at=495.0 moved=151.3 state=2
+2027-01-02 10:26:36.413 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.826 now=2478.834 at=498.7 moved=155.0 state=2
+2027-01-02 10:26:36.430 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 move touch=2478.843 now=2478.851 at=501.7 moved=158.0 state=2
+2027-01-02 10:26:36.500 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fa1a0 reset now=2478.922 state=0
+2027-01-02 10:26:37.753 Df Muhasabah[72801:2f57e] LABPAN stood 159 ms until 2480.174
+2027-01-02 10:26:45.033 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fadc0 began touch=2487.439 now=2487.454 at=560.0
+2027-01-02 10:26:45.080 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fadc0 move touch=2487.489 now=2487.501 at=553.7 moved=-6.3 state=0
+2027-01-02 10:26:45.097 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fadc0 move touch=2487.506 now=2487.519 at=546.3 moved=-13.7 state=0
+2027-01-02 10:26:45.433 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fadc0 reset now=2487.855 state=0
+2027-01-02 10:26:47.232 Df Muhasabah[72801:2f57e] LABPAN stood 2140 ms until 2489.654
+2027-01-02 10:26:48.431 Df Muhasabah[72801:2f57e] LABPAN stood 278 ms until 2490.853
+2027-01-02 10:26:55.532 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 began touch=2497.943 now=2497.954 at=330.0
+2027-01-02 10:26:55.580 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 move touch=2497.993 now=2498.001 at=336.3 moved=6.3 state=0
+2027-01-02 10:26:55.598 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 move touch=2498.010 now=2498.019 at=343.7 moved=13.7 state=0
+2027-01-02 10:26:55.932 Df Muhasabah[72801:2f57e] LABPAN 0x11b5fbb50 reset now=2498.353 state=0
+2027-01-02 10:26:57.750 Df Muhasabah[72801:2f57e] LABPAN stood 2156 ms until 2500.172
+2027-01-02 10:26:58.880 Df Muhasabah[72801:2f57e] LABPAN stood 227 ms until 2501.302
+2027-01-02 10:27:00.143 Df Muhasabah[72801:2f57e] LABPAN stood 149 ms until 2502.564
+2027-01-02 10:27:20.606 Df Muhasabah[76274:31dbf] LABPAN stood 225 ms until 2523.027
+2027-01-02 10:27:27.694 Df Muhasabah[76274:31dbf] LABPAN stood 1470 ms until 2530.115
+2027-01-02 10:27:27.912 Df Muhasabah[76274:31dbf] LABPAN stood 219 ms until 2530.334
+2027-01-02 10:27:28.329 Df Muhasabah[76274:31dbf] LABPAN stood 186 ms until 2530.750
+2027-01-02 10:27:28.750 Df Muhasabah[76274:31dbf] LABPAN stood 265 ms until 2531.171
+2027-01-02 10:27:35.855 Df Muhasabah[76274:31dbf] LABPAN stood 172 ms until 2538.276
+2027-01-02 10:27:36.509 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 began touch=2538.885 now=2538.930 at=611.7
+2027-01-02 10:27:36.563 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 move touch=2538.968 now=2538.984 at=608.7 moved=-3.0 state=0
+2027-01-02 10:27:36.580 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 move touch=2538.985 now=2539.002 at=605.7 moved=-6.0 state=0
+2027-01-02 10:27:36.597 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 move touch=2539.002 now=2539.019 at=602.0 moved=-9.7 state=0
+2027-01-02 10:27:36.613 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 move touch=2539.018 now=2539.035 at=598.7 moved=-13.0 state=0
+2027-01-02 10:27:37.731 Df Muhasabah[76274:31dbf] LABPAN 0x11d241ba0 reset now=2540.152 state=0
+2027-01-02 10:27:37.732 Df Muhasabah[76274:31dbf] LABPAN stood 1129 ms until 2540.153
+2027-01-02 10:27:42.898 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 began touch=2545.315 now=2545.320 at=560.0
+2027-01-02 10:27:42.964 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2545.382 now=2545.386 at=553.7 moved=-6.3 state=0
+2027-01-02 10:27:42.997 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2545.415 now=2545.418 at=546.3 moved=-13.7 state=0
+2027-01-02 10:27:43.683 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 reset now=2546.104 state=0
+2027-01-02 10:27:43.685 Df Muhasabah[76274:31dbf] LABPAN stood 702 ms until 2546.106
+2027-01-02 10:27:45.727 Df Muhasabah[76274:31dbf] LABPAN stood 223 ms until 2548.148
+2027-01-02 10:27:51.044 Df Muhasabah[76274:31dbf] LABPAN stood 120 ms until 2553.465
+2027-01-02 10:27:52.467 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 began touch=2554.881 now=2554.888 at=330.0
+2027-01-02 10:27:52.530 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2554.947 now=2554.951 at=336.3 moved=6.3 state=0
+2027-01-02 10:27:52.563 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2554.964 now=2554.984 at=340.0 moved=10.0 state=0
+2027-01-02 10:27:53.250 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 reset now=2555.671 state=0
+2027-01-02 10:27:53.253 Df Muhasabah[76274:31dbf] LABPAN stood 710 ms until 2555.674
+2027-01-02 10:27:54.685 Df Muhasabah[76274:31dbf] LABPAN stood 183 ms until 2557.107
+2027-01-02 10:28:01.517 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 began touch=2563.922 now=2563.938 at=560.0
+2027-01-02 10:28:01.563 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2563.972 now=2563.985 at=553.7 moved=-6.3 state=0
+2027-01-02 10:28:01.582 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2563.989 now=2564.003 at=546.3 moved=-13.7 state=0
+2027-01-02 10:28:01.919 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 reset now=2564.341 state=0
+2027-01-02 10:28:03.717 Df Muhasabah[76274:31dbf] LABPAN stood 2133 ms until 2566.138
+2027-01-02 10:28:04.937 Df Muhasabah[76274:31dbf] LABPAN stood 314 ms until 2567.359
+2027-01-02 10:28:12.402 Df Muhasabah[76274:31dbf] LABPAN 0x11d242f40 began touch=2574.817 now=2574.823 at=330.0
+2027-01-02 10:28:12.463 Df Muhasabah[76274:31dbf] LABPAN 0x11d242f40 move touch=2574.883 now=2574.884 at=343.7 moved=13.7 state=0
+2027-01-02 10:28:12.819 Df Muhasabah[76274:31dbf] LABPAN 0x11d242f40 reset now=2575.240 state=0
+2027-01-02 10:28:14.615 Df Muhasabah[76274:31dbf] LABPAN stood 2151 ms until 2577.037
+2027-01-02 10:28:15.854 Df Muhasabah[76274:31dbf] LABPAN stood 330 ms until 2578.275
+2027-01-02 10:28:22.802 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 began touch=2585.207 now=2585.224 at=560.0
+2027-01-02 10:28:22.847 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2585.257 now=2585.268 at=557.0 moved=-3.0 state=0
+2027-01-02 10:28:22.864 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2585.273 now=2585.285 at=553.7 moved=-6.3 state=0
+2027-01-02 10:28:22.880 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2585.290 now=2585.301 at=550.3 moved=-9.7 state=0
+2027-01-02 10:28:22.903 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 move touch=2585.307 now=2585.324 at=546.3 moved=-13.7 state=0
+2027-01-02 10:28:23.567 Df Muhasabah[76274:31dbf] LABPAN 0x11d242930 reset now=2585.988 state=0
+2027-01-02 10:28:23.568 Df Muhasabah[76274:31dbf] LABPAN stood 686 ms until 2585.990
+2027-01-02 10:28:25.241 Df Muhasabah[76274:31dbf] LABPAN stood 317 ms until 2587.662
+2027-01-02 10:28:32.611 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 began touch=2595.007 now=2595.033 at=330.0
+2027-01-02 10:28:32.646 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2595.057 now=2595.068 at=333.0 moved=3.0 state=0
+2027-01-02 10:28:32.663 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2595.074 now=2595.085 at=336.3 moved=6.3 state=0
+2027-01-02 10:28:32.680 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2595.090 now=2595.102 at=339.7 moved=9.7 state=0
+2027-01-02 10:28:32.698 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 move touch=2595.107 now=2595.119 at=343.7 moved=13.7 state=0
+2027-01-02 10:28:33.367 Df Muhasabah[76274:31dbf] LABPAN 0x11d2421b0 reset now=2595.789 state=0
+2027-01-02 10:28:33.371 Df Muhasabah[76274:31dbf] LABPAN stood 662 ms until 2595.793
+2027-01-02 10:28:35.418 Df Muhasabah[76274:31dbf] LABPAN stood 175 ms until 2597.840
+2027-01-02 10:28:41.969 Df Muhasabah[79259:33477] LABPAN stood 268 ms until 2604.391
+2027-01-02 10:28:49.005 Df Muhasabah[79259:33477] LABPAN stood 842 ms until 2611.426
+2027-01-02 10:28:49.752 Df Muhasabah[79259:33477] LABPAN stood 408 ms until 2612.174
+2027-01-02 10:28:50.093 Df Muhasabah[79259:33477] LABPAN stood 167 ms until 2612.515
+2027-01-02 10:28:50.546 Df Muhasabah[79259:33477] LABPAN stood 123 ms until 2612.968
+2027-01-02 10:28:50.739 Df Muhasabah[79259:33477] LABPAN stood 193 ms until 2613.160
+2027-01-02 10:28:51.235 Df Muhasabah[79259:33477] LABPAN stood 130 ms until 2613.656
+2027-01-02 10:28:57.174 Df Muhasabah[79259:33477] LABPAN stood 150 ms until 2619.595
+2027-01-02 10:28:57.762 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 began touch=2620.152 now=2620.183 at=611.7
+2027-01-02 10:28:57.830 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 move touch=2620.235 now=2620.251 at=608.7 moved=-3.0 state=0
+2027-01-02 10:28:57.847 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 move touch=2620.251 now=2620.268 at=605.7 moved=-6.0 state=0
+2027-01-02 10:28:57.864 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 move touch=2620.268 now=2620.285 at=602.0 moved=-9.7 state=0
+2027-01-02 10:28:57.882 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 move touch=2620.285 now=2620.303 at=598.7 moved=-13.0 state=0
+2027-01-02 10:28:58.997 Df Muhasabah[79259:33477] LABPAN 0x11fe74da0 reset now=2621.419 state=0
+2027-01-02 10:28:58.998 Df Muhasabah[79259:33477] LABPAN stood 1134 ms until 2621.420
+2027-01-02 10:29:04.452 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 began touch=2626.851 now=2626.873 at=560.0
+2027-01-02 10:29:04.497 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2626.901 now=2626.918 at=553.7 moved=-6.3 state=0
+2027-01-02 10:29:04.520 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2626.918 now=2626.941 at=546.3 moved=-13.7 state=0
+2027-01-02 10:29:04.848 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 reset now=2627.270 state=0
+2027-01-02 10:29:06.664 Df Muhasabah[79259:33477] LABPAN stood 2137 ms until 2629.086
+2027-01-02 10:29:07.792 Df Muhasabah[79259:33477] LABPAN stood 209 ms until 2630.213
+2027-01-02 10:29:10.429 Df Muhasabah[79259:33477] LABPAN stood 126 ms until 2632.851
+2027-01-02 10:29:17.183 Df Muhasabah[79259:33477] LABPAN stood 2140 ms until 2639.604
+2027-01-02 10:29:18.343 Df Muhasabah[79259:33477] LABPAN stood 260 ms until 2640.765
+2027-01-02 10:29:25.404 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 began touch=2647.803 now=2647.826 at=560.0
+2027-01-02 10:29:25.447 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2647.853 now=2647.868 at=557.0 moved=-3.0 state=0
+2027-01-02 10:29:25.463 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2647.870 now=2647.884 at=553.7 moved=-6.3 state=0
+2027-01-02 10:29:25.481 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2647.886 now=2647.902 at=550.3 moved=-9.7 state=0
+2027-01-02 10:29:25.502 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2647.903 now=2647.923 at=546.3 moved=-13.7 state=0
+2027-01-02 10:29:26.165 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 reset now=2648.587 state=0
+2027-01-02 10:29:26.168 Df Muhasabah[79259:33477] LABPAN stood 685 ms until 2648.590
+2027-01-02 10:29:27.596 Df Muhasabah[79259:33477] LABPAN stood 213 ms until 2650.018
+2027-01-02 10:29:29.086 Df Muhasabah[79259:33477] LABPAN stood 123 ms until 2651.507
+2027-01-02 10:29:34.536 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 began touch=2656.942 now=2656.957 at=330.0
+2027-01-02 10:29:34.582 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 move touch=2656.992 now=2657.003 at=333.0 moved=3.0 state=0
+2027-01-02 10:29:34.596 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 move touch=2657.009 now=2657.018 at=336.3 moved=6.3 state=0
+2027-01-02 10:29:34.614 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 move touch=2657.025 now=2657.035 at=339.7 moved=9.7 state=0
+2027-01-02 10:29:34.633 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 move touch=2657.042 now=2657.054 at=343.7 moved=13.7 state=0
+2027-01-02 10:29:35.297 Df Muhasabah[79259:33477] LABPAN 0x11fe753b0 reset now=2657.719 state=0
+2027-01-02 10:29:35.302 Df Muhasabah[79259:33477] LABPAN stood 679 ms until 2657.724
+2027-01-02 10:29:36.809 Df Muhasabah[79259:33477] LABPAN stood 226 ms until 2659.231
+2027-01-02 10:29:43.867 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 began touch=2666.284 now=2666.289 at=560.0
+2027-01-02 10:29:43.930 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2666.334 now=2666.352 at=553.7 moved=-6.3 state=0
+2027-01-02 10:29:43.947 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 move touch=2666.350 now=2666.368 at=546.3 moved=-13.7 state=0
+2027-01-02 10:29:44.283 Df Muhasabah[79259:33477] LABPAN 0x11fe75b30 reset now=2666.704 state=0
+2027-01-02 10:29:46.099 Df Muhasabah[79259:33477] LABPAN stood 2133 ms until 2668.521
+2027-01-02 10:29:47.236 Df Muhasabah[79259:33477] LABPAN stood 234 ms until 2669.657
+2027-01-02 10:29:56.733 Df Muhasabah[79259:33477] LABPAN stood 2149 ms until 2679.154
+2027-01-02 10:29:57.858 Df Muhasabah[79259:33477] LABPAN stood 196 ms until 2680.280
+2027-01-02 10:30:04.954 Df Muhasabah[82332:3521d] LABPAN stood 232 ms until 2687.376
+2027-01-02 10:30:10.710 Df Muhasabah[82332:3521d] LABPAN stood 207 ms until 2693.132
+2027-01-02 10:30:11.168 Df Muhasabah[82332:3521d] LABPAN stood 457 ms until 2693.589
+2027-01-02 10:30:11.959 Df Muhasabah[82332:3521d] LABPAN stood 443 ms until 2694.380
+2027-01-02 10:30:12.909 Df Muhasabah[82332:3521d] LABPAN stood 205 ms until 2695.331
+2027-01-02 10:30:20.170 Df Muhasabah[82332:3521d] LABPAN stood 167 ms until 2702.592
+2027-01-02 10:30:20.761 Df Muhasabah[82332:3521d] LABPAN 0x1211f8970 began touch=2703.147 now=2703.183 at=611.7
+2027-01-02 10:30:20.830 Df Muhasabah[82332:3521d] LABPAN 0x1211f8970 move touch=2703.230 now=2703.251 at=608.7 moved=-3.0 state=0
+2027-01-02 10:30:20.846 Df Muhasabah[82332:3521d] LABPAN 0x1211f8970 move touch=2703.247 now=2703.268 at=605.7 moved=-6.0 state=0
+2027-01-02 10:30:20.864 Df Muhasabah[82332:3521d] LABPAN 0x1211f8970 move touch=2703.280 now=2703.286 at=598.7 moved=-13.0 state=0
+2027-01-02 10:30:21.982 Df Muhasabah[82332:3521d] LABPAN 0x1211f8970 reset now=2704.404 state=0
+2027-01-02 10:30:21.984 Df Muhasabah[82332:3521d] LABPAN stood 1140 ms until 2704.405
+2027-01-02 10:30:26.899 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 began touch=2709.316 now=2709.320 at=560.0
+2027-01-02 10:30:26.946 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2709.366 now=2709.368 at=557.0 moved=-3.0 state=0
+2027-01-02 10:30:26.979 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2709.382 now=2709.401 at=553.7 moved=-6.3 state=0
+2027-01-02 10:30:26.996 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2709.399 now=2709.418 at=550.3 moved=-9.7 state=0
+2027-01-02 10:30:26.998 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2709.416 now=2709.419 at=546.7 moved=-13.3 state=0
+2027-01-02 10:30:27.683 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 reset now=2710.104 state=0
+2027-01-02 10:30:27.685 Df Muhasabah[82332:3521d] LABPAN stood 702 ms until 2710.106
+2027-01-02 10:30:29.000 Df Muhasabah[82332:3521d] LABPAN stood 217 ms until 2711.421
+2027-01-02 10:30:36.016 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 began touch=2718.424 now=2718.437 at=330.0
+2027-01-02 10:30:36.063 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2718.474 now=2718.484 at=333.0 moved=3.0 state=0
+2027-01-02 10:30:36.080 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2718.490 now=2718.501 at=336.3 moved=6.3 state=0
+2027-01-02 10:30:36.097 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2718.507 now=2718.518 at=339.7 moved=9.7 state=0
+2027-01-02 10:30:36.114 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2718.524 now=2718.535 at=343.3 moved=13.3 state=0
+2027-01-02 10:30:36.785 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 reset now=2719.206 state=0
+2027-01-02 10:30:36.789 Df Muhasabah[82332:3521d] LABPAN stood 684 ms until 2719.210
+2027-01-02 10:30:38.368 Df Muhasabah[82332:3521d] LABPAN stood 185 ms until 2720.789
+2027-01-02 10:30:45.400 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 began touch=2727.814 now=2727.821 at=560.0
+2027-01-02 10:30:45.463 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2727.864 now=2727.885 at=553.7 moved=-6.3 state=0
+2027-01-02 10:30:45.481 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2727.881 now=2727.902 at=546.7 moved=-13.3 state=0
+2027-01-02 10:30:45.817 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 reset now=2728.238 state=0
+2027-01-02 10:30:47.647 Df Muhasabah[82332:3521d] LABPAN stood 2163 ms until 2730.069
+2027-01-02 10:30:48.765 Df Muhasabah[82332:3521d] LABPAN stood 221 ms until 2731.186
+2027-01-02 10:30:57.183 Df Muhasabah[82332:3521d] LABPAN stood 2159 ms until 2739.605
+2027-01-02 10:30:58.249 Df Muhasabah[82332:3521d] LABPAN stood 166 ms until 2740.671
+2027-01-02 10:31:03.436 Df Muhasabah[82332:3521d] LABPAN stood 131 ms until 2745.857
+2027-01-02 10:31:05.617 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 began touch=2748.023 now=2748.038 at=560.0
+2027-01-02 10:31:05.663 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2748.073 now=2748.085 at=557.0 moved=-3.0 state=0
+2027-01-02 10:31:05.680 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2748.090 now=2748.101 at=553.7 moved=-6.3 state=0
+2027-01-02 10:31:05.697 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2748.107 now=2748.118 at=550.3 moved=-9.7 state=0
+2027-01-02 10:31:05.716 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 move touch=2748.123 now=2748.137 at=546.7 moved=-13.3 state=0
+2027-01-02 10:31:06.386 Df Muhasabah[82332:3521d] LABPAN 0x1211f9700 reset now=2748.807 state=0
+2027-01-02 10:31:06.390 Df Muhasabah[82332:3521d] LABPAN stood 686 ms until 2748.811
+2027-01-02 10:31:07.721 Df Muhasabah[82332:3521d] LABPAN stood 238 ms until 2750.142
+2027-01-02 10:31:14.833 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 began touch=2757.237 now=2757.254 at=330.0
+2027-01-02 10:31:14.880 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2757.287 now=2757.302 at=333.0 moved=3.0 state=0
+2027-01-02 10:31:14.897 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2757.304 now=2757.318 at=336.3 moved=6.3 state=0
+2027-01-02 10:31:14.913 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2757.321 now=2757.334 at=339.7 moved=9.7 state=0
+2027-01-02 10:31:14.930 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 move touch=2757.337 now=2757.352 at=343.3 moved=13.3 state=0
+2027-01-02 10:31:15.601 Df Muhasabah[82332:3521d] LABPAN 0x1211f8f80 reset now=2758.022 state=0
+2027-01-02 10:31:15.605 Df Muhasabah[82332:3521d] LABPAN stood 681 ms until 2758.027
+2027-01-02 10:31:17.120 Df Muhasabah[82332:3521d] LABPAN stood 178 ms until 2759.542
+2027-01-02 10:31:23.614 Df Muhasabah[85719:3721a] LABPAN stood 274 ms until 2766.035
+2027-01-02 10:31:29.697 Df Muhasabah[85719:3721a] LABPAN stood 798 ms until 2772.119
+2027-01-02 10:31:29.875 Df Muhasabah[85719:3721a] LABPAN stood 178 ms until 2772.296
+2027-01-02 10:31:30.157 Df Muhasabah[85719:3721a] LABPAN stood 136 ms until 2772.579
+2027-01-02 10:31:31.229 Df Muhasabah[85719:3721a] LABPAN stood 163 ms until 2773.650
+2027-01-02 10:31:38.798 Df Muhasabah[85719:3721a] LABPAN stood 137 ms until 2781.219
+2027-01-02 10:31:38.933 Df Muhasabah[85719:3721a] LABPAN stood 134 ms until 2781.355
+2027-01-02 10:31:39.404 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 began touch=2781.802 now=2781.826 at=611.7
+2027-01-02 10:31:39.480 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 move touch=2781.886 now=2781.902 at=608.7 moved=-3.0 state=0
+2027-01-02 10:31:39.497 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 move touch=2781.902 now=2781.918 at=605.7 moved=-6.0 state=0
+2027-01-02 10:31:39.513 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 move touch=2781.919 now=2781.935 at=602.0 moved=-9.7 state=0
+2027-01-02 10:31:39.530 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 move touch=2781.936 now=2781.951 at=598.7 moved=-13.0 state=0
+2027-01-02 10:31:40.648 Df Muhasabah[85719:3721a] LABPAN 0x11f156fc0 reset now=2783.070 state=0
+2027-01-02 10:31:40.651 Df Muhasabah[85719:3721a] LABPAN stood 1129 ms until 2783.072
+2027-01-02 10:31:45.585 Df Muhasabah[86468:37993] LABPAN stood 202 ms until 2788.006
+2027-01-02 10:31:51.513 Df Muhasabah[86468:37993] LABPAN stood 690 ms until 2793.935
+2027-01-02 10:31:52.107 Df Muhasabah[86468:37993] LABPAN stood 287 ms until 2794.528
+2027-01-02 10:31:58.870 Df Muhasabah[86468:37993] LABPAN stood 146 ms until 2801.292
+2027-01-02 10:32:02.057 Df Muhasabah[86468:37993] LABPAN stood 774 ms until 2804.479
+2027-01-02 10:32:04.065 Df Muhasabah[86468:37993] LABPAN stood 418 ms until 2806.486
+2027-01-02 10:32:07.877 Df Muhasabah[87365:3829f] LABPAN stood 231 ms until 2810.298
+2027-01-02 10:32:13.455 Df Muhasabah[87365:3829f] LABPAN stood 610 ms until 2815.877
+2027-01-02 10:32:13.967 Df Muhasabah[87365:3829f] LABPAN stood 301 ms until 2816.389
+2027-01-02 10:32:19.059 Df Muhasabah[87365:3829f] LABPAN stood 131 ms until 2821.480
+2027-01-02 10:32:24.631 Df Muhasabah[87365:3829f] LABPAN stood 485 ms until 2827.052
+2027-01-02 10:32:30.297 Df Muhasabah[88340:38ba3] LABPAN stood 165 ms until 2832.719
+2027-01-02 10:32:35.748 Df Muhasabah[88340:38ba3] LABPAN stood 694 ms until 2838.170
+2027-01-02 10:32:35.893 Df Muhasabah[88340:38ba3] LABPAN stood 145 ms until 2838.315
+2027-01-02 10:32:36.206 Df Muhasabah[88340:38ba3] LABPAN stood 212 ms until 2838.628
+2027-01-02 10:32:41.513 Df Muhasabah[88340:38ba3] LABPAN stood 140 ms until 2843.935
+2027-01-02 10:32:43.583 Df Muhasabah[88340:38ba3] LABPAN stood 127 ms until 2846.005
+2027-01-02 10:32:46.382 Df Muhasabah[88340:38ba3] LABPAN stood 410 ms until 2848.804
+2027-01-02 10:32:47.763 Df Muhasabah[88340:38ba3] LABPAN stood 130 ms until 2850.184
+2027-01-02 10:32:48.244 Df Muhasabah[88340:38ba3] LABPAN stood 230 ms until 2850.666
+2027-01-02 10:32:52.426 Df Muhasabah[88905:391cc] LABPAN stood 203 ms until 2854.847
+2027-01-02 10:32:58.438 Df Muhasabah[88905:391cc] LABPAN stood 693 ms until 2860.860
+2027-01-02 10:32:58.947 Df Muhasabah[88905:391cc] LABPAN stood 262 ms until 2861.368
+2027-01-02 10:33:03.627 Df Muhasabah[88905:391cc] LABPAN stood 122 ms until 2866.048
+2027-01-02 10:33:05.167 Df Muhasabah[88905:391cc] LABPAN stood 122 ms until 2867.588
+2027-01-02 10:33:05.724 Df Muhasabah[88905:391cc] LABPAN stood 259 ms until 2868.146
+2027-01-02 10:33:05.931 Df Muhasabah[88905:391cc] LABPAN stood 146 ms until 2868.352
+2027-01-02 10:33:08.596 Df Muhasabah[88905:391cc] LABPAN stood 473 ms until 2871.018
+2027-01-02 10:33:10.368 Df Muhasabah[88905:391cc] LABPAN stood 121 ms until 2872.790
+2027-01-02 10:33:18.639 Df Muhasabah[89376:39b35] LABPAN stood 177 ms until 2881.060
+2027-01-02 10:33:24.281 Df Muhasabah[89376:39b35] LABPAN stood 636 ms until 2886.702
+2027-01-02 10:33:24.844 Df Muhasabah[89376:39b35] LABPAN stood 299 ms until 2887.265
+2027-01-02 10:33:29.824 Df Muhasabah[89376:39b35] LABPAN stood 120 ms until 2892.246
+2027-01-02 10:33:35.269 Df Muhasabah[89376:39b35] LABPAN stood 486 ms until 2897.691
+2027-01-02 10:33:41.162 Df Muhasabah[91107:3a82b] LABPAN stood 216 ms until 2903.584
+2027-01-02 10:33:46.593 Df Muhasabah[91107:3a82b] LABPAN stood 545 ms until 2909.014
+2027-01-02 10:33:47.160 Df Muhasabah[91107:3a82b] LABPAN stood 292 ms until 2909.581
+2027-01-02 10:33:52.363 Df Muhasabah[91107:3a82b] LABPAN stood 135 ms until 2914.785
+2027-01-02 10:33:53.557 Df Muhasabah[91107:3a82b] LABPAN stood 149 ms until 2915.978
+2027-01-02 10:33:54.564 Df Muhasabah[91107:3a82b] LABPAN stood 136 ms until 2916.986
+2027-01-02 10:33:57.567 Df Muhasabah[91107:3a82b] LABPAN stood 658 ms until 2919.988
+2027-01-02 10:34:01.253 Df Muhasabah[91107:3a82b] LABPAN stood 126 ms until 2923.675
+2027-01-02 10:34:01.492 Df Muhasabah[91107:3a82b] LABPAN stood 184 ms until 2923.914
+2027-01-02 10:34:05.674 Df Muhasabah[91884:3afd8] LABPAN stood 209 ms until 2928.095
+2027-01-02 10:34:12.071 Df Muhasabah[91884:3afd8] LABPAN stood 984 ms until 2934.493
+2027-01-02 10:34:16.924 Df Muhasabah[91884:3afd8] LABPAN stood 137 ms until 2939.346
+2027-01-02 10:34:19.067 Df Muhasabah[91884:3afd8] LABPAN stood 161 ms until 2941.488
+2027-01-02 10:34:21.938 Df Muhasabah[91884:3afd8] LABPAN stood 490 ms until 2944.359
+2027-01-02 10:34:25.510 Df Muhasabah[91884:3afd8] LABPAN stood 123 ms until 2947.931
+2027-01-02 10:34:25.806 Df Muhasabah[91884:3afd8] LABPAN stood 139 ms until 2948.228
+2027-01-02 10:34:30.092 Df Muhasabah[93021:3bbf7] LABPAN stood 228 ms until 2952.514
+2027-01-02 10:34:35.848 Df Muhasabah[93021:3bbf7] LABPAN stood 623 ms until 2958.270
+2027-01-02 10:34:36.459 Df Muhasabah[93021:3bbf7] LABPAN stood 231 ms until 2958.880
+2027-01-02 10:34:41.297 Df Muhasabah[93021:3bbf7] LABPAN stood 131 ms until 2963.719
+2027-01-02 10:34:42.853 Df Muhasabah[93021:3bbf7] LABPAN stood 127 ms until 2965.275
+2027-01-02 10:34:43.160 Df Muhasabah[93021:3bbf7] LABPAN stood 134 ms until 2965.582
+2027-01-02 10:34:43.471 Df Muhasabah[93021:3bbf7] LABPAN stood 125 ms until 2965.892
+2027-01-02 10:34:46.284 Df Muhasabah[93021:3bbf7] LABPAN stood 457 ms until 2968.705
+2027-01-02 10:34:50.079 Df Muhasabah[93021:3bbf7] LABPAN stood 133 ms until 2972.500
+2027-01-02 10:34:54.013 Df Muhasabah[93777:3c3dd] LABPAN stood 197 ms until 2976.435
+2027-01-02 10:34:59.869 Df Muhasabah[93777:3c3dd] LABPAN stood 853 ms until 2982.291
+2027-01-02 10:35:00.249 Df Muhasabah[93777:3c3dd] LABPAN stood 372 ms until 2982.670
+2027-01-02 10:35:06.567 Df Muhasabah[93777:3c3dd] LABPAN stood 128 ms until 2988.988
+2027-01-02 10:35:07.353 Df Muhasabah[93777:3c3dd] LABPAN stood 175 ms until 2989.774
+2027-01-02 10:35:10.215 Df Muhasabah[93777:3c3dd] LABPAN stood 538 ms until 2992.637
+2027-01-02 10:35:13.900 Df Muhasabah[93777:3c3dd] LABPAN stood 122 ms until 2996.321
+2027-01-02 10:35:14.210 Df Muhasabah[93777:3c3dd] LABPAN stood 154 ms until 2996.632
+2027-01-02 10:35:18.191 Df Muhasabah[94730:3cdb7] LABPAN stood 194 ms until 3000.612
+2027-01-02 10:35:24.169 Df Muhasabah[94730:3cdb7] LABPAN stood 850 ms until 3006.591
+2027-01-02 10:35:24.379 Df Muhasabah[94730:3cdb7] LABPAN stood 210 ms until 3006.800
+2027-01-02 10:35:24.500 Df Muhasabah[94730:3cdb7] LABPAN stood 122 ms until 3006.922
+2027-01-02 10:35:24.772 Df Muhasabah[94730:3cdb7] LABPAN stood 152 ms until 3007.194
+2027-01-02 10:35:29.430 Df Muhasabah[94730:3cdb7] LABPAN stood 171 ms until 3011.851
+2027-01-02 10:35:31.488 Df Muhasabah[94730:3cdb7] LABPAN stood 129 ms until 3013.910
+2027-01-02 10:35:34.385 Df Muhasabah[94730:3cdb7] LABPAN stood 548 ms until 3016.807
+2027-01-02 10:35:37.927 Df Muhasabah[94730:3cdb7] LABPAN stood 128 ms until 3020.348
+2027-01-02 10:35:38.220 Df Muhasabah[94730:3cdb7] LABPAN stood 141 ms until 3020.642
+2027-01-02 10:35:38.466 Df Muhasabah[94730:3cdb7] LABPAN stood 127 ms until 3020.887
+2027-01-02 10:35:42.516 Df Muhasabah[95957:3d975] LABPAN stood 178 ms until 3024.937
+2027-01-02 10:35:47.988 Df Muhasabah[95957:3d975] LABPAN stood 609 ms until 3030.409
+2027-01-02 10:35:48.540 Df Muhasabah[95957:3d975] LABPAN stood 321 ms until 3030.961
+2027-01-02 10:35:55.664 Df Muhasabah[95957:3d975] LABPAN stood 126 ms until 3038.085
+2027-01-02 10:35:58.589 Df Muhasabah[95957:3d975] LABPAN stood 450 ms until 3041.010
+2027-01-02 10:36:00.063 Df Muhasabah[95957:3d975] LABPAN stood 123 ms until 3042.484
+2027-01-02 10:36:01.506 Df Muhasabah[95957:3d975] LABPAN stood 127 ms until 3043.927
+2027-01-02 10:36:02.772 Df Muhasabah[95957:3d975] LABPAN stood 131 ms until 3045.193
+2027-01-02 10:36:02.945 Df Muhasabah[95957:3d975] LABPAN stood 145 ms until 3045.367
+2027-01-02 10:36:03.488 Df Muhasabah[95957:3d975] LABPAN stood 148 ms until 3045.909
+2027-01-02 10:36:08.011 Df Muhasabah[96954:3e40e] LABPAN stood 168 ms until 3050.432
+2027-01-02 10:36:13.703 Df Muhasabah[96954:3e40e] LABPAN stood 678 ms until 3056.124
+2027-01-02 10:36:13.893 Df Muhasabah[96954:3e40e] LABPAN stood 190 ms until 3056.314
+2027-01-02 10:36:14.283 Df Muhasabah[96954:3e40e] LABPAN stood 279 ms until 3056.704
+2027-01-02 10:36:21.328 Df Muhasabah[96954:3e40e] LABPAN stood 145 ms until 3063.750
+2027-01-02 10:36:24.081 Df Muhasabah[96954:3e40e] LABPAN stood 357 ms until 3066.503
+2027-01-02 10:36:28.835 Df Muhasabah[96954:3e40e] LABPAN stood 130 ms until 3071.256
+2027-01-02 10:36:33.321 Df Muhasabah[98387:3f168] LABPAN stood 225 ms until 3075.742
+2027-01-02 10:36:38.989 Df Muhasabah[98387:3f168] LABPAN stood 757 ms until 3081.410
+2027-01-02 10:36:39.219 Df Muhasabah[98387:3f168] LABPAN stood 142 ms until 3081.641
+2027-01-02 10:36:49.862 Df Muhasabah[98387:3f168] LABPAN stood 425 ms until 3092.283
+2027-01-02 10:36:51.857 Df Muhasabah[98387:3f168] LABPAN stood 141 ms until 3094.278
+2027-01-02 10:36:52.363 Df Muhasabah[98387:3f168] LABPAN stood 126 ms until 3094.785
+2027-01-02 10:36:53.301 Df Muhasabah[98387:3f168] LABPAN stood 123 ms until 3095.722
+2027-01-02 10:36:53.763 Df Muhasabah[98387:3f168] LABPAN stood 126 ms until 3096.185
+2027-01-02 10:36:59.257 Df Muhasabah[99557:3fc54] LABPAN stood 256 ms until 3101.678
+2027-01-02 10:37:05.466 Df Muhasabah[99557:3fc54] LABPAN stood 931 ms until 3107.887
+2027-01-02 10:37:10.467 Df Muhasabah[99557:3fc54] LABPAN stood 126 ms until 3112.889
+2027-01-02 10:37:11.890 Df Muhasabah[99557:3fc54] LABPAN stood 126 ms until 3114.311
+2027-01-02 10:37:12.642 Df Muhasabah[99557:3fc54] LABPAN stood 139 ms until 3115.064
+2027-01-02 10:37:15.506 Df Muhasabah[99557:3fc54] LABPAN stood 502 ms until 3117.927
+2027-01-02 10:37:17.201 Df Muhasabah[99557:3fc54] LABPAN stood 126 ms until 3119.623
+2027-01-02 10:37:18.307 Df Muhasabah[99557:3fc54] LABPAN stood 124 ms until 3120.728
+2027-01-02 10:37:18.451 Df Muhasabah[99557:3fc54] LABPAN stood 129 ms until 3120.873
+2027-01-02 10:37:18.947 Df Muhasabah[99557:3fc54] LABPAN stood 123 ms until 3121.368
+2027-01-02 10:37:25.098 Df Muhasabah[1007:4074c] LABPAN stood 199 ms until 3127.519
+2027-01-02 10:37:30.442 Df Muhasabah[1007:4074c] LABPAN stood 122 ms until 3132.864
+2027-01-02 10:37:31.322 Df Muhasabah[1007:4074c] LABPAN stood 880 ms until 3133.744
+2027-01-02 10:37:31.591 Df Muhasabah[1007:4074c] LABPAN stood 170 ms until 3134.012
+2027-01-02 10:37:36.282 Df Muhasabah[1007:4074c] LABPAN stood 121 ms until 3138.703
+2027-01-02 10:37:41.793 Df Muhasabah[1007:4074c] LABPAN stood 533 ms until 3144.215
+2027-01-02 10:37:45.578 Df Muhasabah[1007:4074c] LABPAN stood 137 ms until 3147.999
+2027-01-02 10:37:46.524 Df Muhasabah[1007:4074c] LABPAN stood 124 ms until 3148.945
+2027-01-02 10:37:47.002 Df Muhasabah[1007:4074c] LABPAN stood 121 ms until 3149.424
+2027-01-02 10:37:54.884 Df Muhasabah[1983:41052] LABPAN stood 240 ms until 3157.305
+2027-01-02 10:38:01.028 Df Muhasabah[1983:41052] LABPAN stood 643 ms until 3163.449
+2027-01-02 10:38:01.688 Df Muhasabah[1983:41052] LABPAN stood 352 ms until 3164.110
+2027-01-02 10:38:02.040 Df Muhasabah[1983:41052] LABPAN stood 133 ms until 3164.461
+2027-01-02 10:38:08.079 Df Muhasabah[1983:41052] LABPAN stood 155 ms until 3170.500
+2027-01-02 10:38:10.917 Df Muhasabah[1983:41052] LABPAN stood 2174 ms until 3173.339
+2027-01-02 10:38:14.799 Df Muhasabah[1983:41052] LABPAN stood 2174 ms until 3177.221
+2027-01-02 10:38:18.565 Df Muhasabah[1983:41052] LABPAN stood 2179 ms until 3180.986
+2027-01-02 10:38:23.182 Df Muhasabah[1983:41052] LABPAN stood 2537 ms until 3185.604
+2027-01-02 10:38:27.183 Df Muhasabah[1983:41052] LABPAN stood 2538 ms until 3189.605
+2027-01-02 10:38:29.869 Df Muhasabah[1983:41052] LABPAN stood 1303 ms until 3192.290
+2027-01-02 10:38:32.617 Df Muhasabah[1983:41052] LABPAN stood 1291 ms until 3195.038
+2027-01-02 10:38:35.565 Df Muhasabah[1983:41052] LABPAN stood 1299 ms until 3197.986
+2027-01-02 10:38:37.364 Df Muhasabah[1983:41052] LABPAN stood 121 ms until 3199.786
+2027-01-02 10:38:39.401 Df Muhasabah[1983:41052] LABPAN stood 156 ms until 3201.823
+2027-01-02 10:38:45.813 Df Muhasabah[1983:41052] LABPAN stood 227 ms until 3208.234
+2027-01-02 10:38:46.577 Df Muhasabah[1983:41052] LABPAN stood 199 ms until 3208.999
+
