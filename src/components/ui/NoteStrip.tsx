@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isHovered, usePressFade } from '@/components/web/hover';
@@ -41,33 +41,47 @@ const LARGE_TEXT = 1.5;
  * and what is under it comes up to its place.
  */
 export function NoteStrip({ note, onClose, gap = 0 }: NoteStripProps) {
-  const theme = useTheme();
-  const styles = useStyles();
   const last = useRef(note);
   if (note) last.current = note;
-  const [gone, setGone] = useState(!note);
-  if (note && gone) setGone(false);
-  const shown = note ?? (gone ? null : last.current);
-  const going = !note && !gone;
+  const [{ stands, time }, setNow] = useState<{ stands: 'no' | 'yes' | 'going'; time: number }>({ stands: note ? 'yes' : 'no', time: 0 });
+  // Each note that comes gets a room of its own: the one before left its room closed
+  if (note && stands !== 'yes') setNow({ stands: 'yes', time: time + 1 });
+  if (!note && stands === 'yes') setNow({ stands: 'going', time });
+  const shown = note ?? last.current;
+  if (stands === 'no' || !shown) return null;
+  return (
+    <Room key={time} going={!note} gap={gap} onGone={() => setNow((was) => (was.stands === 'going' && was.time === time ? { stands: 'no', time } : was))}>
+      {(measured) => <Strip note={shown} onClose={() => onClose(shown.id)} onHeight={measured} />}
+    </Room>
+  );
+}
+
+/**
+ * The room a note takes on the page: whole, or closing up. One that has begun to
+ * close never opens again. Reanimated doesn't take back a height or a margin
+ * that a style stops naming, so the next note would stand in a closed room, and
+ * the page would lie over it.
+ */
+function Room({ going, gap, onGone, children }: { going: boolean; gap: number; onGone: () => void; children: (measured: (height: number) => void) => ReactNode }) {
+  const theme = useTheme();
+  const styles = useStyles();
   const height = useRef(0);
+  const gone = useRef(onGone);
+  useEffect(() => void (gone.current = onGone));
   const left = useSharedValue(1);
   const full = useSharedValue(0);
   useEffect(() => {
-    if (!going) {
-      left.value = 1;
-      return undefined;
-    }
+    if (!going) return undefined;
     if (theme.reduceMotion) {
-      setGone(true);
+      gone.current();
       return undefined;
     }
     full.value = height.current;
     left.value = withTiming(0, { duration: theme.duration.base, easing: theme.easing.standard });
-    const after = setTimeout(() => setGone(true), theme.duration.base);
+    const after = setTimeout(() => gone.current(), theme.duration.base);
     return () => clearTimeout(after);
   }, [going, left, full, theme]);
   const closing = useAnimatedStyle(() => (left.value === 1 ? { opacity: 1 } : { opacity: Math.max(0, left.value * 2 - 1), height: full.value * left.value, marginBottom: -gap * (1 - left.value) }));
-  if (!shown) return null;
   return (
     <Animated.View
       style={[going && styles.going, closing]}
@@ -77,7 +91,7 @@ export function NoteStrip({ note, onClose, gap = 0 }: NoteStripProps) {
       accessibilityElementsHidden={going}
       testID={going ? undefined : 'note-strip'}
     >
-      <Strip note={shown} onClose={() => onClose(shown.id)} onHeight={(h) => void (height.current = h)} />
+      {children((h) => void (height.current = h))}
     </Animated.View>
   );
 }
