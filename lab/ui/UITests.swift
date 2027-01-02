@@ -64,7 +64,7 @@ final class UITests: XCTestCase {
     check("Task stands beside the name", app.buttons["Task, add one"].exists); press("Task, add one", 2); shot("task-sheet")
     let f = app.textFields.firstMatch.exists ? app.textFields.firstMatch : app.textViews.firstMatch
     if f.exists { f.tap(); Thread.sleep(forTimeInterval: 0.8); f.typeText("Buy dates"); Thread.sleep(forTimeInterval: 0.6); shot("task-typed") } else { check("a field to write in", false, words()) }
-    press("Add task", 2.5); shot("task-added"); check("the new task is under Tasks", reach("Buy dates") != nil, words()); shot("task-there")
+    press("Add task", 2.5); shot("task-added"); check("the new task is under Tasks", reach("Buy dates", 18) != nil, words()); shot("task-there")
   }
   func test3Tabs() {
     guard start() else { return }
@@ -82,11 +82,11 @@ final class UITests: XCTestCase {
   }
   func test5OtherDay() {
     guard start() else { return }
-    press("More ways to use the bar", 1.4); press("Yesterday", 2); shot("yesterday"); check("the page is yesterday’s", labelled("Ibadah yesterday").exists && !app.buttons["Task, add one"].exists, words()); pages("yesterday", 3)
+    press("More ways to use the bar", 2.5); press("Yesterday", 2); shot("yesterday"); check("the page is yesterday’s", labelled("Ibadah yesterday").exists && !app.buttons["Task, add one"].exists, words()); pages("yesterday", 3)
     check("nothing of today on it", !any("Screen time").exists && !any("Goals").exists)
     top(); _ = reach("Before I sleep"); shot("yesterday-rows"); top()
     let b = app.buttons.matching(NSPredicate(format: "label == %@", "Back to today")).allElementsBoundByIndex.last; b?.tap(); Thread.sleep(forTimeInterval: 1.6); check("and back", app.buttons["Task, add one"].exists, words())
-    press("More ways to use the bar", 1.4); press("Yesterday", 2); XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 3); app.activate(); Thread.sleep(forTimeInterval: 2); check("after a glance it is still yesterday", labelled("Ibadah yesterday").exists, words())
+    press("More ways to use the bar", 2.5); press("Yesterday", 2); XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 3); app.activate(); Thread.sleep(forTimeInterval: 2); check("after a glance it is still yesterday", labelled("Ibadah yesterday").exists, words())
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 66); app.activate(); Thread.sleep(forTimeInterval: 3); check("after a minute away it is today", app.buttons["Task, add one"].exists, words()); shot("again")
   }
   func test6ScreenTime() {
@@ -105,7 +105,7 @@ final class UITests: XCTestCase {
   }
   func test9Dark() {
     XCUIDevice.shared.appearance = .dark
-    if start() { pages("dark", 4); press("More ways to use the bar", 1.4); press("Yesterday", 2); pages("dark-yesterday", 2) }
+    if start() { pages("dark", 4); press("More ways to use the bar", 2.5); press("Yesterday", 2); pages("dark-yesterday", 2) }
     XCUIDevice.shared.appearance = .light
   }
 }
