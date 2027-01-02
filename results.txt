@@ -1,0 +1,17 @@
+PASS light: note 1 has its room ({"title":"Close “It’s Jumu’ah”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 2 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 3 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS light: note 4 has its room ({"title":"Close “Welcome back”","top":102,"bottom":186,"day":198,"height":84})
+PASS light: closed
+PASS dark: note 1 has its room ({"title":"Close “It’s Jumu’ah”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 2 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 3 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS dark: note 4 has its room ({"title":"Close “Welcome back”","top":130,"bottom":194,"day":206,"height":64})
+PASS dark: closed
+PASS no errors
