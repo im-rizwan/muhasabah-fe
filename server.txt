@@ -1,0 +1,12 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+ran 009_agreed.sql
+ran 010_newest.sql
+the database is up to date
+{"time":"2027-01-02T10:29:34.491372Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
